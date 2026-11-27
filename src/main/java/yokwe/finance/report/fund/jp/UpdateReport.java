@@ -223,15 +223,21 @@ public class UpdateReport extends UpdateBase {
 					int nOffset = 0;
 
 					if (monthlyStats.contains(nMonth, nOffset)) {
-						report.sd10Y    = BigDecimal.valueOf(monthlyStats.risk(nMonth, nOffset));
-						report.div10Y   = BigDecimal.valueOf(monthlyStats.dividend(nMonth, nOffset));
-						report.yield10Y = BigDecimal.valueOf(monthlyStats.yield(nMonth, nOffset));
-						report.ror10Y   = BigDecimal.valueOf(monthlyStats.rateOfReturn(nMonth, nOffset));
+						var sd10Y = monthlyStats.risk(nMonth, nOffset);
+						if (Double.isFinite(sd10Y)) {
+							report.sd10Y    = BigDecimal.valueOf(monthlyStats.risk(nMonth, nOffset));
+							report.div10Y   = BigDecimal.valueOf(monthlyStats.dividend(nMonth, nOffset));
+							report.yield10Y = BigDecimal.valueOf(monthlyStats.yield(nMonth, nOffset));
+							report.ror10Y   = BigDecimal.valueOf(monthlyStats.rateOfReturn(nMonth, nOffset));
+						} else {
+							logger.warn("sd10Y is no finite  {}  {}", isinCode, fundInfo.name);
+						}
 					}
 				}
 
 			}
 
+			var yieldError = false;
 			{
 				var fundDiv = fundDivMap.get(isinCode);
 				if (fundDiv == null) {
@@ -258,6 +264,7 @@ public class UpdateReport extends UpdateBase {
 						var percent  = diff / yield1Y;
 						if (10 < percent) {
 							logger.info("{}", String.format("XX  %s  %s  %5s %8.4f%%  %8.4f%%  %8.2f%%  %s", fundInfo.isinCode, fundInfo.fundCode, fundInfo.stockCode, yield1Y, divYield, percent, fundInfo.name));
+							yieldError = true;
 						}
 					}
 				}
@@ -324,6 +331,23 @@ public class UpdateReport extends UpdateBase {
 			if (report.div10Y == null || report.div10Y.compareTo(BigDecimal.ZERO) == 0) {
 				report.yield10Y    = null;
 				report.divScore10Y = null;
+			}
+
+			if (yieldError) {
+				report.yield1Y  = null;
+				report.yield3Y  = null;
+				report.yield5Y  = null;
+				report.yield10Y = null;
+
+				report.divScore1Y  = null;
+				report.divScore3Y  = null;
+				report.divScore5Y  = null;
+				report.divScore10Y = null;
+
+				report.ror1Y       = BigDecimal.ONE.negate();
+				report.ror3Y       = null;
+				report.ror5Y       = null;
+				report.ror10Y      = null;
 			}
 
 			list.add(report);
