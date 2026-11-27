@@ -62,4 +62,27 @@ public class StorageJPX {
 	// reit
 	public static final Storage.LoadSaveFileList<CodeName>
 		REIT = new Storage.LoadSaveFileList<>(CodeName.class,  storage, "reit.csv");
+
+	// market maker
+	public static final Storage.LoadSaveFileBinary
+		MarketMakerXLSX = new Storage.LoadSaveFileBinary(storage, "market-maker.xlsx");
+	public static final Storage.LoadSaveFileList<MarketMaker>
+		MarketMakerCSV = new Storage.LoadSaveFileList<>(MarketMaker.class,  storage, "market-maker.csv");
+
+	// price history day
+	public static final Storage.LoadSaveDirectoryString
+		PriceHistoryDayJSON = new Storage.LoadSaveDirectoryString(storage, "price-history-day-json",  o -> o + ".json");
+	public static final Storage.LoadSaveDirectoryList<OHLCV>
+		PriceHistoryDayCSV = new Storage.LoadSaveDirectoryList<OHLCV>(OHLCV.class, storage, "price-history-day", o -> o + ".csv");
+	// price history week
+	public static final Storage.LoadSaveDirectoryString
+		PriceHistoryWeekJSON = new Storage.LoadSaveDirectoryString(storage, "price-history-week-json",  o -> o + ".json");
+	public static final Storage.LoadSaveDirectoryList<OHLCV>
+		PriceHistoryWeekCSV = new Storage.LoadSaveDirectoryList<OHLCV>(OHLCV.class, storage, "price-history-week", o -> o + ".csv");
+	// price history month
+	public static final Storage.LoadSaveDirectoryString
+		PriceHistoryMonthJSON = new Storage.LoadSaveDirectoryString(storage, "price-history-month-json",  o -> o + ".json");
+	public static final Storage.LoadSaveDirectoryList<OHLCV>
+		PriceHistoryMonthCSV = new Storage.LoadSaveDirectoryList<OHLCV>(OHLCV.class, storage, "price-history-month", o -> o + ".csv");
+
 }
