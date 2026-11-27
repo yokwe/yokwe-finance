@@ -66,7 +66,7 @@ public class UpdateStockPriceOHLCV  extends UpdateBase {
 				var date = newValue.date;
 				if (oldMap.containsKey(date)) {
 					var oldValue = oldMap.get(date);
-					if (oldValue.equals(newValue)) {
+					if (oldValue.compareTo(newValue) == 0) {
 						// expected
 					} else {
 						// stock split
