@@ -3,6 +3,8 @@ package yokwe.finance.data.type;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import yokwe.util.BigDecimalUtil;
+
 public class OHLCV implements Comparable<OHLCV> {
 	public LocalDate  date;
 	public BigDecimal open;
@@ -10,17 +12,17 @@ public class OHLCV implements Comparable<OHLCV> {
 	public BigDecimal low;
 	public BigDecimal close;
 	public long       volume;
-	
+
 	public OHLCV(LocalDate date, BigDecimal open, BigDecimal high, BigDecimal low, BigDecimal close, long volume) {
 		this.date   = date;
-		this.open   = open;
-		this.high   = high;
-		this.low    = low;
-		this.close  = close;
+		this.open   = BigDecimalUtil.normalize(open);
+		this.high   = BigDecimalUtil.normalize(high);
+		this.low    = BigDecimalUtil.normalize(low);
+		this.close  = BigDecimalUtil.normalize(close);
 		this.volume = volume;
 	}
 	public OHLCV() {}
-	
+
 	public boolean isEmpty() {
 		return
 			open.compareTo(BigDecimal.ZERO) == 0 &&
@@ -29,11 +31,11 @@ public class OHLCV implements Comparable<OHLCV> {
 			close.compareTo(BigDecimal.ZERO) == 0 &&
 			volume == 0;
 	}
-	
+
 	public LocalDate getKey() {
 		return date;
 	}
-	
+
 	@Override
 	public String toString() {
 		return String.format("{%s %s %s %s %s %d}",
@@ -58,7 +60,7 @@ public class OHLCV implements Comparable<OHLCV> {
 			return false;
 		}
 	}
-	public boolean equalsByValue(OHLCV that) {
+	public boolean equalsByValueZZ(OHLCV that) {
 		return
 			this.date.equals(that.date) &&
 			this.open.compareTo(that.open) == 0 &&
@@ -67,5 +69,5 @@ public class OHLCV implements Comparable<OHLCV> {
 			this.close.compareTo(that.close) == 0 &&
 			this.volume == that.volume;
 	}
-	
+
 }
