@@ -22,6 +22,10 @@ public class StorageFundJP {
 	public static final Storage.LoadSaveDirectoryList<DailyValue>
 		FundPrice = new Storage.LoadSaveDirectoryList<DailyValue>(DailyValue.class, storage, "fund-price", o -> o + ".csv");
 
+	// fund-nav
+	public static final Storage.LoadSaveDirectoryList<DailyValue>
+		FundNAV = new Storage.LoadSaveDirectoryList<DailyValue>(DailyValue.class, storage, "fund-nav", o -> o + ".csv");
+
 	// nisa-info
 	public static final Storage.LoadSaveFileList<NISAInfo>
 		NISAInfo = StorageJITA.NISAInfo;
