@@ -46,7 +46,7 @@ public class Utils {
 		"kessan", "reit", "code", "name", "detail", "json", "list", "ohlcv", "value", "jreit",
 		"trading", "jp", "us", "company", "all", "fx", "rate", "2", "intra", "day", "report",
 		"score", "quotes", "stats", "trade", "webpage", "prestia", "marketmaker",
-		"history", "day", "week"
+		"history", "day", "week", "month"
 	};
 
 	public static String toMakeGroup(Makefile makefile) {
