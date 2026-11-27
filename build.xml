@@ -180,6 +180,34 @@
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
+	<target name="jpx-update-mmarketmaker">
+		<java module="yokwe.finance/yokwe.finance.data.provider.jpx.UpdateMarketMaker" fork="true" failonerror="true">
+			<modulepath refid="build.classpath" />
+			<modulepath refid="target.jar" />
+			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
+		</java>
+	</target>
+	<target name="jpx-update-price-history-day">
+		<java module="yokwe.finance/yokwe.finance.data.provider.jpx.UpdatePriceHistoryDay" fork="true" failonerror="true">
+			<modulepath refid="build.classpath" />
+			<modulepath refid="target.jar" />
+			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
+		</java>
+	</target>
+	<target name="jpx-update-price-history-week">
+		<java module="yokwe.finance/yokwe.finance.data.provider.jpx.UpdatePriceHistoryWeek" fork="true" failonerror="true">
+			<modulepath refid="build.classpath" />
+			<modulepath refid="target.jar" />
+			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
+		</java>
+	</target>
+	<target name="jpx-update-price-history-month">
+		<java module="yokwe.finance/yokwe.finance.data.provider.jpx.UpdatePriceHistoryMonth" fork="true" failonerror="true">
+			<modulepath refid="build.classpath" />
+			<modulepath refid="target.jar" />
+			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
+		</java>
+	</target>
 	
 	<!-- provider jreit -->
 	<target name="jreit-update-jreit-div">
@@ -428,6 +456,15 @@
 	<!-- report stock jp -->
 	<target name="fund-jp-update-report">
 		<java module="yokwe.finance/yokwe.finance.report.fund.jp.UpdateReport" fork="true">
+			<modulepath refid="build.classpath" />
+			<modulepath refid="target.jar" />
+			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
+		</java>
+	</target>
+
+	<!-- trade -->
+	<target name="trade-update-transaction">
+		<java module="yokwe.finance/yokwe.finance.trade.UpdateTransaction" fork="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>

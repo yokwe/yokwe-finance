@@ -138,10 +138,10 @@ update-fx:
 #
 
 update-jpx:
-	ant jpx-update-stock-list jpx-update-etf jpx-update-etn jpx-update-infra jpx-update-reit jpx-update-stock-intra-json
+	ant jpx-update-stock-list jpx-update-etf jpx-update-etn jpx-update-infra jpx-update-reit jpx-update-stock-intra-json jpx-update-mmarketmaker jpx-update-price-history-day jpx-update-price-history-week
 
 update-jita:
-	ant jita-update-fund-info
+	ant jita-update-fund-info jita-update-fund-div-price 
 
 update-moneybu:
 	ant moneybu-update-stock-list moneybu-update-stock-info
