@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -16,7 +17,6 @@ import yokwe.finance.data.provider.jpx.StorageJPX;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.util.Makefile;
 import yokwe.util.ToString;
-import yokwe.util.UnexpectedException;
 import yokwe.util.http.HttpUtil;
 import yokwe.util.json.JSON;
 import yokwe.util.json.JSON.Ignore;
@@ -137,7 +137,11 @@ public class UpdateStockInfo extends UpdateBase {
 				}
 
 				stockInfo.priceDate  = toLocalDate(raw.data.priceDate);
-				stockInfo.priceValue = raw.data.price;
+				stockInfo.priceStock = raw.data.price;
+				stockInfo.priceFund  = (raw.data.nav == null) ? BigDecimal.ZERO  : new BigDecimal(raw.data.nav.replace(",", ""));
+
+				stockInfo.category   = raw.data.categoryName;
+				stockInfo.inav       = raw.data.inav == 1;
 
 				stockInfoList.add(stockInfo);
 			} else {
@@ -154,20 +158,11 @@ public class UpdateStockInfo extends UpdateBase {
 	}
 
 
-	private LocalDate toLocalDate(String string) {
-		// 2026/06/03
-		// 0123456789
-		if (string.length() == 10 && string.charAt(4) == '/' && string.charAt(7) == '/') {
-			var yyyy = string.substring(0, 4);
-			var mm   = string.substring(5, 7);
-			var dd   = string.substring(8);
-			return LocalDate.of(Integer.parseInt(yyyy), Integer.parseInt(mm), Integer.parseInt(dd));
-		} else {
-			logger.error("Unexpected string");
-			logger.error("  string  {}!", string);
-			throw new UnexpectedException("Unexpected string");
-		}
+	private static LocalDate toLocalDate(String string) {
+		return LocalDate.parse(string, DATE_FORMAT);
 	}
+	private static DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy/M/d");
+
 	private int durationInMonth(LocalDate startDate, LocalDate endDate) {
 		// startDate and endDate is inclusive
 		if (startDate.isAfter(endDate)) {

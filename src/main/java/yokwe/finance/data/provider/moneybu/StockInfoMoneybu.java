@@ -21,7 +21,11 @@ public class StockInfoMoneybu implements Comparable<StockInfoMoneybu> {
 	public BigDecimal divYield;
 
 	public LocalDate  priceDate;
-	public BigDecimal priceValue;
+	public BigDecimal priceStock;
+	public BigDecimal priceFund;
+
+	public String     category;
+	public boolean    inav;
 
 	public String     name;
 
@@ -50,6 +54,6 @@ public class StockInfoMoneybu implements Comparable<StockInfoMoneybu> {
 		return priceDate.compareTo(UNKNOWN_DIV_DATE) != 0;
 	}
 	public boolean hasPriceValue() {
-		return priceValue.compareTo(UNKNOWN_DIV_VALUE) != 0;
+		return priceStock.compareTo(UNKNOWN_DIV_VALUE) != 0;
 	}
 }
