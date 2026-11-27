@@ -16,8 +16,16 @@ public class StorageStockJP {
 		StockInfoJP     = new Storage.LoadSaveFileList<StockInfoJP>    (StockInfoJP.class, storage, "stock-info-jp.csv");
 	public static final Storage.LoadSaveDirectoryList<OHLCV>
 		StockPriceOHLCV = StorageJPX.StockPriceOHLCV;
+
+
 	public static final Storage.LoadSaveDirectoryList<DailyValue>
 		StockDiv        = new Storage.LoadSaveDirectoryList<DailyValue>(DailyValue.class,  storage, "stock-div", o -> o + ".csv");
+	public static final Storage.LoadSaveDirectoryList<DailyValue>
+		StockPrice      = new Storage.LoadSaveDirectoryList<DailyValue>(DailyValue.class,  storage, "stock-price", o -> o + ".csv");
+	public static final Storage.LoadSaveDirectoryList<DailyValue>
+		StockVol        = new Storage.LoadSaveDirectoryList<DailyValue>(DailyValue.class,  storage, "stock-vol", o -> o + ".csv");
+
+
 	public static final Storage.LoadSaveFileList<StockValueJP>
 		StockValueJP    = StorageJPX.StockValueJPX;
 	public static final Storage.LoadSaveFileList<StockTradeJP>

@@ -10,6 +10,7 @@ import yokwe.finance.data.provider.jita.StorageJITA;
 import yokwe.finance.data.provider.jpx.StockDetail;
 import yokwe.finance.data.provider.jpx.StorageJPX;
 import yokwe.finance.data.provider.jreit.StorageJREIT;
+import yokwe.finance.data.provider.moneybu.StorageMoneybu;
 import yokwe.finance.data.provider.yahoo.StorageYahoo;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.finance.data.type.StockInfoJP;
@@ -23,7 +24,7 @@ public class UpdateStockInfo extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	protected static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockCodeNameJPX, StorageJITA.FundInfoJITA, StorageJREIT.JREITInfo, StorageYahoo.CompanyInfoJP).
+		input(StorageJPX.StockCodeNameJPX, StorageJITA.FundInfoJITA, StorageJREIT.JREITInfo, StorageYahoo.CompanyInfoJP, StorageMoneybu.StockInfoMoneybu).
 		output(StorageStockJP.StockInfoJP).
 		build();
 
@@ -37,6 +38,7 @@ public class UpdateStockInfo extends UpdateBase {
 		var fundMap        = StorageJITA.FundInfoJITA.getList().stream().filter(o -> !o.stockCode.isEmpty()).collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var jreitMap       = StorageJREIT.JREITInfo.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var companyInfoMap = StorageYahoo.CompanyInfoJP.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
+		var moneybuMap     = StorageMoneybu.StockInfoMoneybu.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 
 
 		var list = new ArrayList<StockInfoJP>(stockList.size());
@@ -72,14 +74,21 @@ public class UpdateStockInfo extends UpdateBase {
 
 						// update sector and industry
 						if (type.isETF() || type.isETN()) {
-							var fundInfo = fundMap.get(stockCode);
-							if (fundInfo == null) {
-								if (!isinCode.startsWith("JP")) {
-									industry = "ETF-外国籍";
+							var foreignRegistered = !isinCode.startsWith("JP");
+							var moneybu = moneybuMap.get(stockCode);
+							if (moneybu == null) {
+								var fundInfo = fundMap.get(stockCode);
+								if (fundInfo == null) {
+									if (foreignRegistered) {
+										industry = "ETF-外国籍";
+									}
+								} else {
+									sector   = "ETF-" + fundInfo.investingAsset;
+									industry = "ETF-" + fundInfo.investingArea;
 								}
 							} else {
-								sector   = "ETF-" + fundInfo.investingAsset;
-								industry = "ETF-" + fundInfo.investingArea;
+								sector = (foreignRegistered ? "外国籍-" : "") + type.simpleType.name();
+								industry = moneybu.category;
 							}
 						} else if (type.isREIT() || type.isInfra()) {
 							var jreitInfo = jreitMap.get(stockCode);
