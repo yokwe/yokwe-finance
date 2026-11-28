@@ -7,6 +7,8 @@ public class StorageReportETF {
 	public static final Storage storage = StorageReport.storage.getStorage("etf");
 
 	public static final Storage.LoadSaveFileList<ReportForm>
-		ReportETF = new Storage.LoadSaveFileList<ReportForm>(ReportForm.class, storage, "etf-info.csv");
+		ReportCSV = new Storage.LoadSaveFileList<ReportForm>(ReportForm.class, storage, "report-etf.csv");
 
+	public static final Storage.LoadSaveFile
+		ReportODS = new Storage.LoadSaveFile(storage, "report-etf.ods");
 }

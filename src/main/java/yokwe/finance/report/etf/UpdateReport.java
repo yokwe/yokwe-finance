@@ -1,10 +1,12 @@
 package yokwe.finance.report.etf;
 
+import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -15,12 +17,31 @@ import yokwe.finance.data.provider.jpx.StorageJPX;
 import yokwe.finance.data.provider.moneybu.StorageMoneybu;
 import yokwe.finance.data.stock.jp.StorageStockJP;
 import yokwe.finance.data.type.DailyValue;
+import yokwe.util.Makefile;
 import yokwe.util.StringUtil;
 import yokwe.util.UnexpectedException;
+import yokwe.util.libreoffice.LibreOffice;
+import yokwe.util.libreoffice.Sheet;
+import yokwe.util.libreoffice.SpreadSheet;
 import yokwe.util.update.UpdateBase;
 
 public class UpdateReport extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
+
+	public static Makefile MAKEFILE = Makefile.builder().
+		input(
+			StorageJPX.StockTradeJPX,
+			StorageJPX.MarketMakerCSV,
+			StorageJPX.PriceHistoryDayCSV,
+			StorageStockJP.StockInfoJP,
+			StorageStockJP.StockDiv,
+			StorageFundJP.FundInfo,
+			StorageFundJP.FundNAV,
+			StorageAnalysis.ForeignTaxAdjusted,
+			StorageMoneybu.StockInfoMoneybu
+			).
+		output(StorageReportETF.ReportCSV, StorageReportETF.ReportODS).
+		build();
 
 	public static void main(String[] args) {
 		logger.info("START");
@@ -34,9 +55,9 @@ public class UpdateReport extends UpdateBase {
 	public void update() {
 		var taxAdjustedSet = StorageAnalysis.ForeignTaxAdjusted.getList().stream().map(o -> o.stockCode).collect(Collectors.toSet());
 		var liquidityMap   = StorageJPX.StockTradeJPX.getList().stream().collect(Collectors.toMap(o -> o.stockCode, o -> o.liquidity));
+		var marketMakerMap = StorageJPX.MarketMakerCSV.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var stockInfoMap   = StorageStockJP.StockInfoJP.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var fundInfoMap    = StorageFundJP.FundInfo.getList().stream().filter(o -> !o.stockCode.isEmpty()).collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
-		var marketMakerMap = StorageJPX.MarketMakerCSV.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var moneybuMap     = StorageMoneybu.StockInfoMoneybu.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 
 		logger.info("taxAdjust   {}", taxAdjustedSet.size());
@@ -170,7 +191,7 @@ public class UpdateReport extends UpdateBase {
 			info.nav       = navList.getLast().value;
 			info.liquidity = liquidity;
 			info.mm        = marketMaker.type.toString();
-			info.inav      = moneybu.inav;
+			info.inav      = moneybu.inav ? "1" : "0";
 
 			info.divc           = e.divFreq;
 			info.divList        = divList.size();
@@ -232,9 +253,44 @@ public class UpdateReport extends UpdateBase {
 		logger.info("countF  {}", countF);
 		logger.info("countG  {}", countG);
 
-		logger.info("save  {}  {}", list.size(), StorageReportETF.ReportETF.getFile());
-		StorageReportETF.ReportETF.saveWithNull(list);
+		logger.info("save  {}  {}", list.size(), StorageReportETF.ReportCSV.getFile());
+		StorageReportETF.ReportCSV.saveWithNull(list);
+
+		report(list);
 	}
+
+	void report(List<ReportForm> reportList) {
+		String urlReport = StringUtil.toURLString(StorageReportETF.ReportODS.getFile());
+		logger.info("urlReport {}", urlReport);
+		logger.info("docLoad   {}", URL_TEMPLATE);
+		try {
+			// start LibreOffice process
+			LibreOffice.initialize();
+
+			SpreadSheet docLoad = new SpreadSheet(URL_TEMPLATE, true);
+			SpreadSheet docSave = new SpreadSheet();
+
+			String sheetName = Sheet.getSheetName(ReportForm.class);
+			logger.info("sheet     {}", sheetName);
+			docSave.importSheet(docLoad, sheetName, docSave.getSheetCount());
+			Sheet.fillSheet(docSave, reportList);
+
+			// remove first sheet
+			docSave.removeSheet(docSave.getSheetName(0));
+
+			docSave.store(urlReport);
+			logger.info("output    {}", urlReport);
+
+			docLoad.close();
+			logger.info("close     docLoad");
+			docSave.close();
+			logger.info("close     docSave");
+		} finally {
+			// stop LibreOffice process
+			LibreOffice.terminate();
+		}
+	}
+	private static final String URL_TEMPLATE  = StringUtil.toURLString(new File("data/form/REPORT-ETF.ods"));
 
 
 	private static String durationInYearMonth(LocalDate startDate, LocalDate endDate) {
