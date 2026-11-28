@@ -109,9 +109,9 @@ public class UpdateStockDivPrice extends UpdateBase {
 		logger.info("countC  {}", countC);
 		logger.info("factor  {}", factorMap);
 
-//		StorageStockJP.StockDiv.touch();
-//		StorageStockJP.StockPrice.touch();
-//		StorageStockJP.StockVol.touch();
+		StorageStockJP.StockDiv.touch();
+		StorageStockJP.StockPrice.touch();
+		StorageStockJP.StockVol.touch();
 	}
 
 	BigDecimal getFactor(StockInfoJP stockInfo, List<DailyValue> fundPriceList) {
