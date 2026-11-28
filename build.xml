@@ -369,8 +369,8 @@
 	</target>
 
 	<!-- stock-jp -->
-	<target name="stock-jp-update-stock-div">
-		<java module="yokwe.finance/yokwe.finance.data.stock.jp.UpdateStockDiv" fork="true" failonerror="true">
+	<target name="stock-jp-update-stock-div-price">
+		<java module="yokwe.finance/yokwe.finance.data.stock.jp.UpdateStockDivPrice" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
