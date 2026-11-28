@@ -435,6 +435,14 @@
 		</java>
 	</target>
 
+	<!-- report etf -->
+	<target name="etf-update-report">
+		<java module="yokwe.finance/yokwe.finance.report.etf.UpdateReport" fork="true">
+			<modulepath refid="build.classpath" />
+			<modulepath refid="target.jar" />
+			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
+		</java>
+	</target>
 	<!-- report stock jp -->
 	<target name="stock-jp-update-report">
 		<java module="yokwe.finance/yokwe.finance.report.stock.jp.UpdateReport" fork="true">
