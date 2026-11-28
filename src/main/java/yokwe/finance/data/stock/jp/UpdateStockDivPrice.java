@@ -1,6 +1,7 @@
 package yokwe.finance.data.stock.jp;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +16,6 @@ import yokwe.finance.data.provider.jreit.StorageJREIT;
 import yokwe.finance.data.provider.moneybu.StockInfoMoneybu;
 import yokwe.finance.data.provider.moneybu.StorageMoneybu;
 import yokwe.finance.data.type.DailyValue;
-import yokwe.finance.data.type.FundInfoJP;
 import yokwe.finance.data.type.StockInfoJP;
 import yokwe.util.Makefile;
 import yokwe.util.UnexpectedException;
@@ -47,7 +47,7 @@ public class UpdateStockDivPrice extends UpdateBase {
 			var stockCode = e.stockCode;
 			var isinCode  = e.isinCode;
 
-			BigDecimal factor = BigDecimal.ONE;
+			int scale = 0;
 
 			var printOHLCVList = StorageJPX.StockPriceOHLCV.getList(stockCode);
 
@@ -69,10 +69,13 @@ public class UpdateStockDivPrice extends UpdateBase {
 //						logger.info("XX  {}  {}  {}", stockCode, isinCode, e.name);
 					} else {
 						countB++;
-						factor = getFactor(e, fundPriceList);
+						var factor = getFactor(e, fundPriceList);
+						scale = factor.scale();
+
+						// use fundPriceList as priceList
 						priceList = fundPriceList;
 						for(var ee: priceList) {
-							ee.value = ee.value.multiply(factor);
+							ee.value = ee.value.movePointLeft(scale);
 						}
 
 						// update factorMap
@@ -91,13 +94,11 @@ public class UpdateStockDivPrice extends UpdateBase {
 					// use StorageJITA.FundDiv
 					divList = StorageJITA.FundDiv.getList(isinCode);
 					for(var ee: divList) {
-						ee.value = ee.value.multiply(factor);
+						ee.value = ee.value.movePointLeft(scale);
 					}
 				} else if (e.type.isREIT()) {
 					// use StorageJREIT.JREITDiv
 					divList = StorageJREIT.JREITDiv.getList(stockCode);
-				} else {
-
 				}
 
 				StorageStockJP.StockDiv.save(e.stockCode, divList);
@@ -108,18 +109,13 @@ public class UpdateStockDivPrice extends UpdateBase {
 		logger.info("countC  {}", countC);
 		logger.info("factor  {}", factorMap);
 
-		StorageStockJP.StockDiv.touch();
-		StorageStockJP.StockPrice.touch();
-		StorageStockJP.StockVol.touch();
+//		StorageStockJP.StockDiv.touch();
+//		StorageStockJP.StockPrice.touch();
+//		StorageStockJP.StockVol.touch();
 	}
 
-	BigDecimal getFactor(StockInfoJP stockInfo, List<DailyValue> list) {
+	BigDecimal getFactor(StockInfoJP stockInfo, List<DailyValue> fundPriceList) {
 		var stockCode = stockInfo.stockCode;
-
-		var fundInfo = FUND_MAP.get(stockCode);
-		if (fundInfo == null) {
-			return BigDecimal.ONE;
-		}
 
 		var moneybu = MONEYBU_MAP.get(stockCode);
 		if (moneybu == null) {
@@ -130,10 +126,17 @@ public class UpdateStockDivPrice extends UpdateBase {
 
 		var priceDate = moneybu.priceDate;
 		var priceFund = moneybu.priceFund;
-		var priceFund2 = list.stream().filter(o -> o.date.equals(priceDate)).findAny().get().value;
+		var priceFund2 = fundPriceList.stream().filter(o -> o.date.equals(priceDate)).findAny().get().value;
 
-		return priceFund.divide(priceFund2, 4, RoundingMode.HALF_EVEN).stripTrailingZeros();
+		var factor = priceFund.divide(priceFund2, 5, RoundingMode.HALF_EVEN).stripTrailingZeros();
+		// sanity check
+		if (!factor.unscaledValue().equals(BigInteger.ONE)) {
+			logger.error("Unexpected factor");
+			logger.error("  {}  {}  {}  {}  {}", stockCode, priceDate, priceFund, priceFund2, factor);
+			throw new UnexpectedException("Unexpected facter");
+		}
+
+		return factor;
 	}
 	private static Map<String, StockInfoMoneybu> MONEYBU_MAP = StorageMoneybu.StockInfoMoneybu.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
-	private static Map<String, FundInfoJP>       FUND_MAP    = StorageFundJP.FundInfo.getList().stream().filter(o -> !o.stockCode.isEmpty()).collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 }
