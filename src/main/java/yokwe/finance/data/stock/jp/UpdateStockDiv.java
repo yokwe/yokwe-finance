@@ -10,8 +10,8 @@ public class UpdateStockDiv extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	protected static Makefile MAKEFILE = Makefile.builder().
-		input(StorageStockJP.StockInfoJP, StorageJPX.StockDiv, StorageFundJP.FundDiv, StorageJREIT.JREITDiv).
-		output(StorageStockJP.StockDiv).
+//		input(StorageStockJP.StockInfoJP, StorageJPX.StockDiv, StorageFundJP.FundDiv, StorageJREIT.JREITDiv).
+//		output(StorageStockJP.StockDiv).
 		build();
 
 	public static void main(String[] args) {
