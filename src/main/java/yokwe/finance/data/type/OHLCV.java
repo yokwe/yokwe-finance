@@ -3,7 +3,7 @@ package yokwe.finance.data.type;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import yokwe.util.BigDecimalUtil;
+import static yokwe.util.BigDecimalUtil.normalize;
 
 public class OHLCV implements Comparable<OHLCV> {
 	public LocalDate  date;
@@ -15,10 +15,10 @@ public class OHLCV implements Comparable<OHLCV> {
 
 	public OHLCV(LocalDate date, BigDecimal open, BigDecimal high, BigDecimal low, BigDecimal close, long volume) {
 		this.date   = date;
-		this.open   = BigDecimalUtil.normalize(open);
-		this.high   = BigDecimalUtil.normalize(high);
-		this.low    = BigDecimalUtil.normalize(low);
-		this.close  = BigDecimalUtil.normalize(close);
+		this.open   = normalize(open);
+		this.high   = normalize(high);
+		this.low    = normalize(low);
+		this.close  = normalize(close);
 		this.volume = volume;
 	}
 	public OHLCV() {}

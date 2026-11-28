@@ -3,19 +3,21 @@ package yokwe.finance.data.type;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import static yokwe.util.BigDecimalUtil.normalize;
+
 public class DailyValue implements Comparable<DailyValue> {
 	public LocalDate  date;
 	public BigDecimal value;
-	
+
 	public DailyValue(LocalDate date, BigDecimal value) {
 		this.date  = date;
-		this.value = value;
+		this.value = normalize(value);
 	}
-	
+
 	public LocalDate getKey() {
 		return date;
 	}
-	
+
 	@Override
 	public String toString() {
 		return String.format("{%s %s}", date.toString(), value.toPlainString());
