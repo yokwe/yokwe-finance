@@ -6,13 +6,79 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
+import yokwe.finance.data.type.DailyValue;
 import yokwe.finance.data.type.OHLCV;
 import yokwe.util.ToString;
 import yokwe.util.UnexpectedException;
 
 public class PriceHistory {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
+
+	public static class Stock implements Comparable<Stock> {
+		public static List<DailyValue> toPriceList(List<Stock> list) {
+			return list.stream().map(o -> o.toPrice()).collect(Collectors.toList());
+		}
+		public static List<DailyValue> toVolumeList(List<Stock> list) {
+			return list.stream().map(o -> o.toVolume()).collect(Collectors.toList());
+		}
+
+		public LocalDate  date;
+		public BigDecimal open;
+		public BigDecimal high;
+		public BigDecimal low;
+		public BigDecimal close;
+		public long       volume;
+
+		@Override
+		public int compareTo(Stock that) {
+			return this.date.compareTo(that.date);
+		}
+
+		@Override
+		public String toString() {
+			return ToString.withFieldName(this);
+		}
+
+		public DailyValue toPrice() {
+			return new DailyValue(date, close);
+		}
+		public DailyValue toVolume() {
+			return new DailyValue(date, BigDecimal.valueOf(volume));
+		}
+	}
+
+	public static class Fund implements Comparable<Fund> {
+		public static List<DailyValue> toPriceList(List<Fund> list) {
+			return list.stream().map(o -> o.toPrice()).collect(Collectors.toList());
+		}
+		public static List<DailyValue> toNAVList(List<Fund> list) {
+			return list.stream().map(o -> o.toNAV()).collect(Collectors.toList());
+		}
+
+		public LocalDate  date;
+		public BigDecimal price;
+		public BigDecimal nav;
+
+		@Override
+		public int compareTo(Fund that) {
+			return this.date.compareTo(that.date);
+		}
+
+		@Override
+		public String toString() {
+			return ToString.withFieldName(this);
+		}
+
+		public DailyValue toPrice() {
+			return new DailyValue(date, price);
+		}
+		public DailyValue toNAV() {
+			return new DailyValue(date, nav);
+		}
+	}
+
 
 	public static class Day {
 		public static class Data {
