@@ -11,10 +11,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import yokwe.finance.data.analysis.StorageAnalysis;
-import yokwe.finance.data.fund.jp.StorageFundJP;
-import yokwe.finance.data.stock.jp.StorageStockJP;
 import yokwe.finance.data.type.OHLCV;
+import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.finance.report.stats.StockStats;
+import yokwe.finance.stock.jp.StorageStockJP;
 import yokwe.util.CSVUtil;
 import yokwe.util.FileUtil;
 import yokwe.util.Makefile;

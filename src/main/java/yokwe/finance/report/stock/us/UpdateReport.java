@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import yokwe.finance.data.provider.rakuten.StorageRakuten;
-import yokwe.finance.data.stock.us.StorageStockUS;
+import yokwe.finance.brokerage.rakuten.StorageRakuten;
 import yokwe.finance.report.stats.StockStats;
+import yokwe.finance.stock.us.StorageStockUS;
 import yokwe.util.CSVUtil;
 import yokwe.util.FileUtil;
 import yokwe.util.Makefile;

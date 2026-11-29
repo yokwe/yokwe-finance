@@ -29,6 +29,10 @@ check-temp-file: check-finance-path
 	find .. $(FINANCE_PATH) -regex '.*/\.DS.*'           -print
 	find .. $(FINANCE_PATH) -regex '.*/\.[^a-zA-Z0-9].*' -print
 
+delete-temp-file: check-finance-path
+	find .. $(FINANCE_PATH) -regex '.*/\.DS.*'           -delete
+	find .. $(FINANCE_PATH) -regex '.*/\.[^a-zA-Z0-9].*' -delete
+
 
 #
 # common task
@@ -59,11 +63,15 @@ maintain-log-file: check-finance-path
 	echo -n >tmp/yokwe-finance.log
 	echo -n >tmp/cron.log
 
-save-all: check-finance-path save-data rsync-to-Backup2T
+save-all: check-finance-path make-tar rsync-to-Backup2T
 
-save-data: check-finance-path
+make-tar: check-finance-path
 	@date +'%F %T TAR START'
-	cd $(FINANCE_PATH); tar cfz save/data_$$(date +%Y%m%d).taz    data
+	cd $(FINANCE_PATH); tar cfz save/brokerage_$$(date +%Y%m%d).taz    brokerage
+	cd $(FINANCE_PATH); tar cfz save/data_$$(date +%Y%m%d).taz         data
+	cd $(FINANCE_PATH); tar cfz save/fund_$$(date +%Y%m%d).taz         fund
+	cd $(FINANCE_PATH); tar cfz save/stock_$$(date +%Y%m%d).taz        stock
+	cd $(FINANCE_PATH); tar cfz save/trade_$$(date +%Y%m%d).taz        trade
 	@date +'%F %T TAR STOP'
 
 rsync-to-Backup2T:
@@ -118,16 +126,18 @@ update-report-us:
 	( make -f tmp/update-all.make    update-report-stock-us )
 	
 
-
-update-data-jp: update-jpx update-jita update-moneybu update-click-jp update-nikko-jp update-rakuten-jp update-smtb-jp update-sony-jp update-prestia
+update-jp: \
+	update-jpx update-jita update-moneybu \
+	update-click-jp update-nikko-jp update-rakuten-jp update-smtb-jp update-sony-jp update-prestia
 	make update-report-jp
 
-update-data-us: update-rakuten-us update-us-exchange update-quotes
+update-us: \
+	update-us-exchange update-quotes \
+	update-rakuten-us
 	make update-report-us
 
 update-quotes:
 	ant stock-us-update-quotes
-
 
 update-fx:
 	ant mizuho-update-fx-rate

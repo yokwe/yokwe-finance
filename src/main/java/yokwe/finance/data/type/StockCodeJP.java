@@ -2,7 +2,7 @@ package yokwe.finance.data.type;
 
 import java.util.regex.Pattern;
 
-import yokwe.finance.data.provider.jpx.StorageJPX;
+import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.util.UnexpectedException;
 
 public class StockCodeJP {

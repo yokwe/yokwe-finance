@@ -1,9 +1,9 @@
 package yokwe.finance.data.type;
 
+import static yokwe.util.BigDecimalUtil.normalize;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
-import static yokwe.util.BigDecimalUtil.normalize;
 
 public class DailyValue implements Comparable<DailyValue> {
 	public LocalDate  date;

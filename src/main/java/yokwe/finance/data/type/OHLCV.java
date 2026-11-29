@@ -1,9 +1,9 @@
 package yokwe.finance.data.type;
 
+import static yokwe.util.BigDecimalUtil.normalize;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
-import static yokwe.util.BigDecimalUtil.normalize;
 
 public class OHLCV implements Comparable<OHLCV> {
 	public LocalDate  date;

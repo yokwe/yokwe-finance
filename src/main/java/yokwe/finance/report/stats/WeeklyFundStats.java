@@ -2,9 +2,9 @@ package yokwe.finance.report.stats;
 
 import java.util.List;
 
-import yokwe.finance.data.fund.jp.StorageFundJP;
-import yokwe.finance.data.provider.jita.StorageJITA;
+import yokwe.finance.data.jita.StorageJITA;
 import yokwe.finance.data.type.DailyValue;
+import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.util.UnexpectedException;
 
 public class WeeklyFundStats extends WeeklyStockStats {

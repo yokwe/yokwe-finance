@@ -12,9 +12,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-import yokwe.finance.data.provider.jita.StorageJITA;
-import yokwe.finance.data.provider.jpx.StorageJPX;
-import yokwe.finance.data.stock.us.StorageStockUS;
+import yokwe.finance.data.jita.StorageJITA;
+import yokwe.finance.data.jpx.StorageJPX;
+import yokwe.finance.stock.us.StorageStockUS;
 import yokwe.finance.trade.type.Currency;
 import yokwe.finance.trade.type.Trade;
 import yokwe.util.StringUtil;

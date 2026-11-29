@@ -11,12 +11,12 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import yokwe.finance.data.analysis.StorageAnalysis;
-import yokwe.finance.data.fund.jp.StorageFundJP;
-import yokwe.finance.data.provider.jita.StorageJITA;
-import yokwe.finance.data.provider.jpx.StorageJPX;
-import yokwe.finance.data.provider.moneybu.StorageMoneybu;
-import yokwe.finance.data.stock.jp.StorageStockJP;
+import yokwe.finance.data.jita.StorageJITA;
+import yokwe.finance.data.jpx.StorageJPX;
+import yokwe.finance.data.moneybu.StorageMoneybu;
 import yokwe.finance.data.type.DailyValue;
+import yokwe.finance.fund.jp.StorageFundJP;
+import yokwe.finance.stock.jp.StorageStockJP;
 import yokwe.util.Makefile;
 import yokwe.util.StringUtil;
 import yokwe.util.UnexpectedException;

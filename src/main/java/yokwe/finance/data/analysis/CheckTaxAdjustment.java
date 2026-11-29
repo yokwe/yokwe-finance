@@ -2,7 +2,7 @@ package yokwe.finance.data.analysis;
 
 import java.util.stream.Collectors;
 
-import yokwe.finance.data.provider.jpx.StorageJPX;
+import yokwe.finance.data.jpx.StorageJPX;
 
 public class CheckTaxAdjustment {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();

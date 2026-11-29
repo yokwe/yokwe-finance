@@ -2,7 +2,7 @@ package yokwe.finance.report.stats.online;
 
 import java.util.stream.Collectors;
 
-import yokwe.finance.data.provider.jpx.StorageJPX;
+import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.type.DailyValue;
 import yokwe.util.UnexpectedException;
 

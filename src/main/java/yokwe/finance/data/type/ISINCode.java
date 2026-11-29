@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.regex.Pattern;
 
-import yokwe.finance.data.provider.jita.StorageJITA;
+import yokwe.finance.data.jita.StorageJITA;
 
 public class ISINCode {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();

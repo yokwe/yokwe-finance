@@ -3,7 +3,7 @@ package yokwe.finance.trade.type;
 import java.math.BigDecimal;
 import java.util.Comparator;
 
-import yokwe.finance.data.provider.prestia.PrestiaCode;
+import yokwe.finance.brokerage.prestia.PrestiaCode;
 import yokwe.finance.data.type.ISINCode;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.finance.data.type.StockCodeUS;

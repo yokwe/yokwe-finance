@@ -2,7 +2,7 @@ package yokwe.finance.data.type;
 
 import java.util.regex.Pattern;
 
-import yokwe.finance.data.stock.us.StorageStockUS;
+import yokwe.finance.stock.us.StorageStockUS;
 
 public class StockCodeUS {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
