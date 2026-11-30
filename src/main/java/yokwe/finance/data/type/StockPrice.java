@@ -5,7 +5,7 @@ import static yokwe.util.BigDecimalUtil.normalize;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-public class OHLCV implements Comparable<OHLCV> {
+public class StockPrice implements Comparable<StockPrice> {
 	public LocalDate  date;
 	public BigDecimal open;
 	public BigDecimal high;
@@ -13,7 +13,7 @@ public class OHLCV implements Comparable<OHLCV> {
 	public BigDecimal close;
 	public long       volume;
 
-	public OHLCV(LocalDate date, BigDecimal open, BigDecimal high, BigDecimal low, BigDecimal close, long volume) {
+	public StockPrice(LocalDate date, BigDecimal open, BigDecimal high, BigDecimal low, BigDecimal close, long volume) {
 		this.date   = date;
 		this.open   = normalize(open);
 		this.high   = normalize(high);
@@ -21,7 +21,7 @@ public class OHLCV implements Comparable<OHLCV> {
 		this.close  = normalize(close);
 		this.volume = volume;
 	}
-	public OHLCV() {}
+	public StockPrice() {}
 
 	public boolean isEmpty() {
 		return
@@ -42,13 +42,13 @@ public class OHLCV implements Comparable<OHLCV> {
 			date.toString(), open.toPlainString(), high.toPlainString(), low.toPlainString(), close.toPlainString(), volume);
 	}
 	@Override
-	public int compareTo(OHLCV that) {
+	public int compareTo(StockPrice that) {
 		return this.date.compareTo(that.date);
 	}
 	@Override
 	public boolean equals(Object o) {
-		if (o instanceof OHLCV) {
-			OHLCV that = (OHLCV)o;
+		if (o instanceof StockPrice) {
+			StockPrice that = (StockPrice)o;
 			return
 				this.date.equals(that.date) &&
 				this.open.equals(that.open) &&
@@ -60,14 +60,4 @@ public class OHLCV implements Comparable<OHLCV> {
 			return false;
 		}
 	}
-	public boolean equalsByValueZZ(OHLCV that) {
-		return
-			this.date.equals(that.date) &&
-			this.open.compareTo(that.open) == 0 &&
-			this.high.compareTo(that.high) == 0 &&
-			this.low.compareTo(that.low) == 0 &&
-			this.close.compareTo(that.close) == 0 &&
-			this.volume == that.volume;
-	}
-
 }

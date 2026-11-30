@@ -1,6 +1,5 @@
 package yokwe.finance.data.jita;
 
-import java.io.StringReader;
 import java.math.BigDecimal;
 import java.nio.charset.Charset;
 import java.time.Duration;
@@ -10,11 +9,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.apache.hc.core5.http.HttpStatus;
 
 import yokwe.finance.data.type.DailyValue;
 import yokwe.finance.data.type.FundInfoJP;
+import yokwe.finance.data.type.FundPrice;
 import yokwe.util.CSVUtil;
 import yokwe.util.Makefile;
 import yokwe.util.Storage;
@@ -36,102 +37,142 @@ public class UpdateFundDivPrice extends UpdateBase {
 		callUpdate();
 	}
 
+	private static final int      MAX_RETRY = 5;
+	private static final Duration SLEEP_BETWEEN_RETRY   = Duration.ofMillis(2000);
+	private static final Duration SLEEP_BETWEEN_DOWNLOAD = Duration.ofMillis(100);
+
 	@Override
 	public void update() {
 		Storage.initialize();
-		// updateFile() takes time and fund data is update daily.
-		// set gracePeriod to 20 hours
-		gracePeriod = Duration.ofHours(20);
 
-		var fundInfoList = StorageJITA.FundInfoJITA.getList();
+		var list = StorageJITA.FundInfoJITA.getList();
+		logger.info("list     {}", list.size());
+		list.removeIf(o -> LocalDate.now().isBefore(o.inceptionDate));
+		logger.info("list     {}", list.size());
 
-		for(int take = 0; take < 10; take++) {
-			logger.info("retry  {}", take);
-			var updateCount = updateFile(fundInfoList);
-			if (updateCount == 0) {
-				// touch file
-				StorageJITA.FundDiv.touch();
-				StorageJITA.FundPrice.touch();
-				break;
-			}
-			ThreadUtil.sleep(SLEEP_BETWEEN_UPDATE);
+		// delete unknown file
+		{
+			var dryRun = false;
+
+			var validSet = list.stream().map(o -> o.isinCode).collect(Collectors.toSet());
+			StorageJITA.FundDivPrice.deleteUnknownFile(validSet, dryRun);
+			StorageJITA.FundPrice.   deleteUnknownFile(validSet, dryRun);
+			StorageJITA.FundDiv.     deleteUnknownFile(validSet, dryRun);
 		}
+
+		download(list);
+		update(list);
 	}
 
-	private int updateFile(List<FundInfoJP> fundInfoList) {
-		var today = LocalDate.now();
-
+	void download(List<FundInfoJP> fundInfoList) {
 		var http = HttpUtil.getInstance();
 
-		var list = new ArrayList<FundInfoJP>(fundInfoList);
-		logger.info("list  {}", list.size());
-		list.removeIf(o -> !needsUpdate(StorageJITA.FundDiv.getFile(o.isinCode)));
-		logger.info("list  {}", list.size());
-		list.removeIf(o -> today.isBefore(o.inceptionDate));
-		logger.info("list  {}", list.size());
+		int countRetry = 0;
 
-		Collections.shuffle(list);
-
-		int count = 0;
-		int countMod = 0;
-		for(var fundInfo: list) {
-			var isinCode = fundInfo.isinCode;
-
-			if ((++count % 100) == 1) {
-				logger.info("{}  /  {}  {}", count, list.size(), isinCode);
-			} else {
-//				logger.info("{}  /  {}  {}", count, fundInfoList.size(), isinCode);
+		for(;;) {
+			var list = fundInfoList.stream().filter(o -> !needsUpdate(StorageJITA.FundDivPrice.getFile(o.isinCode))).collect(Collectors.toList());
+			logger.info("download {}", list.size());
+			if (list.isEmpty()) {
+				break;
 			}
 
-			var referer = String.format("https://toushin-lib.fwg.ne.jp/FdsWeb/FDST030000?isinCd=%s", isinCode);
-			http.withReferer(referer);
+			Collections.shuffle(list);
 
-			// get rawData because http request returns bogus character set.
-			var result = http.withRawData(true).downloadOrNull(getURL(fundInfo));
-			if (result != null && result.code == HttpStatus.SC_OK && result.rawData.length != 0) {
-				var string = new String(result.rawData, CHARSET);
-				var reader = new StringReader(string);
+			int count = 0;
+			for(var e: list) {
+				var isinCode = e.isinCode;
 
-				// save for debug
-				StorageJITA.FundDivPrice.save(isinCode, string);
-
-				var priceDivList = CSVUtil.read(CSV.class).file(reader);
-
-				var priceList = new ArrayList<FundPrice>(list.size());
-				var divList   = new ArrayList<DailyValue>();
-
-				for(var e: priceDivList) {
-					var date  = toLocalDate(e.date);
-					var price = new BigDecimal(e.price);
-					var nav   = new BigDecimal(e.nav).movePointRight(6); // convert million to number
-
-					priceList.add(new FundPrice(date, price, nav));
-
-					if (!e.div.isEmpty()) {
-						var value = new BigDecimal(e.div);
-						divList.add(new DailyValue(date, value));
-					}
+				if ((++count % 100) == 1) {
+					logger.info("{}  /  {}  {}", count, list.size(), isinCode);
+				} else {
+//					logger.info("{}  /  {}  {}", count, fundInfoList.size(), isinCode);
 				}
 
-				StorageJITA.FundPrice.save(isinCode, priceList);
-				StorageJITA.FundDiv.save(isinCode, divList);
-				countMod++;
-			} else {
-				logger.warn("download failed  {}  {}", fundInfo.isinCode, fundInfo.name);
-			}
-			ThreadUtil.sleep(SLEEP_BETWEEN_DOWNLOAD);
-		}
+				var referer = String.format("https://toushin-lib.fwg.ne.jp/FdsWeb/FDST030000?isinCd=%s", isinCode);
+				http.withReferer(referer);
 
-		logger.info("countMod  {}", countMod);
-		return countMod;
+				// get rawData because http request returns bogus character set.
+				var result = http.withRawData(true).downloadOrNull(getURL(e));
+				if (result != null && result.code == HttpStatus.SC_OK && result.rawData.length != 0) {
+					var string = new String(result.rawData, CHARSET);
+					// save for debug
+					StorageJITA.FundDivPrice.save(isinCode, string);
+				}
+
+				ThreadUtil.sleep(SLEEP_BETWEEN_DOWNLOAD);
+			}
+
+			countRetry++;
+			if (countRetry == MAX_RETRY) {
+				logger.error("countRetry exceeds limit");
+				logger.error("list  {}", list.size());
+				throw new UnexpectedException("countRetry exceeds limit");
+			}
+			ThreadUtil.sleep(SLEEP_BETWEEN_RETRY);
+		}
 	}
 	private static final Charset CHARSET = Charset.forName("SHIFT_JIS");
 	private static String URL_FORMAT = "https://toushin-lib.fwg.ne.jp/FdsWeb/FDST030000/csv-file-download?isinCd=%s&associFundCd=%s";
 	private String getURL(FundInfoJP fundInfo) {
 		return String.format(URL_FORMAT, fundInfo.isinCode, fundInfo.fundCode);
 	}
-	private static final Duration SLEEP_BETWEEN_UPDATE   = Duration.ofMillis(2000);
-	private static final Duration SLEEP_BETWEEN_DOWNLOAD = Duration.ofMillis(100);
+
+
+
+	void update(List<FundInfoJP> fundInfoList) {
+		var list = fundInfoList.stream().filter(o -> needsUpdate(StorageJITA.FundPrice.getFile(o.isinCode)) || needsUpdate(StorageJITA.FundDiv.getFile(o.isinCode))).collect(Collectors.toList());
+		logger.info("update   {}", list.size());
+		int count = 0;
+		for(var e: list) {
+			var isinCode = e.isinCode;
+			var name     = e.name;
+
+			if ((++count % 500) == 1) {
+				logger.info("{}  /  {}  {}", count, fundInfoList.size(), isinCode);
+			} else {
+//				logger.info("{}  /  {}  {}", count, fundInfoList.size(), isinCode);
+			}
+
+			var dataList = CSVUtil.read(CSV.class).file(StorageJITA.FundDivPrice.getFile(isinCode));
+			if (dataList == null) {
+				dataList = new ArrayList<CSV>(0);
+				logger.info("no data  {}  {}", isinCode, name);
+			}
+			// save fund price
+			if (needsUpdate(StorageJITA.FundPrice.getFile(isinCode))) {
+				var fundPriceList = new ArrayList<FundPrice>(fundInfoList.size());
+
+				for(var data: dataList) {
+					var date = toLocalDate(data.date);
+					var price = new BigDecimal(data.price);
+					var nav   = new BigDecimal(data.nav).movePointRight(6); // convert million to number
+
+					fundPriceList.add(new FundPrice(date, price, nav));
+				}
+
+				StorageJITA.FundPrice.save(isinCode, fundPriceList);
+			}
+
+			// save dist
+			if (needsUpdate(StorageJITA.FundDiv.getFile(isinCode))) {
+				var divList = new ArrayList<DailyValue>();
+
+				for(var data: dataList) {
+					if (!data.div.isEmpty()) {
+						var date = toLocalDate(data.date);
+						var nav  = new BigDecimal(data.nav);
+
+						divList.add(new DailyValue(date, nav));
+					}
+				}
+
+				StorageJITA.FundDiv.save(isinCode, divList);
+			}
+		}
+
+		StorageJITA.FundPrice.touch();
+		StorageJITA.FundDiv.touch();
+	}
 
 
 	public static class CSV implements Comparable<CSV> {
@@ -169,6 +210,4 @@ public class UpdateFundDivPrice extends UpdateBase {
 	}
 	private static final Pattern           DATE_PAT    = Pattern.compile("2[0-9]{3}年[0-9]{1,2}月[0-9]{1,2}日");
 	private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy年M月d日");
-
 }
-

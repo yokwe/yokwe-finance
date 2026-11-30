@@ -1,4 +1,4 @@
-package yokwe.finance.data.jita;
+package yokwe.finance.data.type;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

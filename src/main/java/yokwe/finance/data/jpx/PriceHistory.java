@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import yokwe.finance.data.type.DailyValue;
-import yokwe.finance.data.type.OHLCV;
+import yokwe.finance.data.type.StockPrice;
 import yokwe.util.ToString;
 import yokwe.util.UnexpectedException;
 import yokwe.util.json.JSON.Ignore;
@@ -201,7 +201,7 @@ public class PriceHistory {
 			return ToString.withFieldName(this);
 		}
 
-		public List<OHLCV> toPriceHistory() {
+		public List<StockPrice> toPriceHistory() {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
 					for(var e: section1.data.values()) {
@@ -212,7 +212,7 @@ public class PriceHistory {
 				logger.error("  data  {}", section1.data.size());
 				throw new UnexpectedException("Unexpected section1.data");
 			} else {
-				return new ArrayList<OHLCV>(0);
+				return new ArrayList<StockPrice>(0);
 			}
 		}
 	}
@@ -273,7 +273,7 @@ public class PriceHistory {
 			return ToString.withFieldName(this);
 		}
 
-		public List<OHLCV> toPriceHistory() {
+		public List<StockPrice> toPriceHistory() {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
 					for(var e: section1.data.values()) {
@@ -284,7 +284,7 @@ public class PriceHistory {
 				logger.error("  data  {}", section1.data.size());
 				throw new UnexpectedException("Unexpected section1.data");
 			} else {
-				return new ArrayList<OHLCV>(0);
+				return new ArrayList<StockPrice>(0);
 			}
 		}
 	}
@@ -344,7 +344,7 @@ public class PriceHistory {
 			return ToString.withFieldName(this);
 		}
 
-		public List<OHLCV> toPriceHistory() {
+		public List<StockPrice> toPriceHistory() {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
 					for(var e: section1.data.values()) {
@@ -355,13 +355,13 @@ public class PriceHistory {
 				logger.error("  data  {}", section1.data.size());
 				throw new UnexpectedException("Unexpected section1.data");
 			} else {
-				return new ArrayList<OHLCV>(0);
+				return new ArrayList<StockPrice>(0);
 			}
 		}
 	}
 
-	private static List<OHLCV> toOHLCVList(String[][] array) {
-		var ret = new ArrayList<OHLCV>(array.length);
+	private static List<StockPrice> toOHLCVList(String[][] array) {
+		var ret = new ArrayList<StockPrice>(array.length);
 
 		BigDecimal lastOpen  = null;
 		BigDecimal lastHigh  = null;
@@ -385,7 +385,7 @@ public class PriceHistory {
 				var volume = new BigDecimal(e[5]).longValue();
 
 				if (open != null) {
-					ret.add(new OHLCV(date, open, high, low, close, volume));
+					ret.add(new StockPrice(date, open, high, low, close, volume));
 
 					lastOpen  = open;
 					lastHigh  = high;

@@ -2,7 +2,7 @@ package yokwe.finance.stock.jp;
 
 import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.type.DailyValue;
-import yokwe.finance.data.type.OHLCV;
+import yokwe.finance.data.type.StockPrice;
 import yokwe.finance.data.type.StockInfoJP;
 import yokwe.finance.data.type.StockTradeJP;
 import yokwe.finance.data.type.StockValueJP;
@@ -14,7 +14,7 @@ public class StorageStockJP {
 
 	public static final Storage.LoadSaveFileList<StockInfoJP>
 		StockInfoJP     = new Storage.LoadSaveFileList<StockInfoJP>    (StockInfoJP.class, storage, "stock-info-jp.csv");
-	public static final Storage.LoadSaveDirectoryList<OHLCV>
+	public static final Storage.LoadSaveDirectoryList<StockPrice>
 		StockPriceOHLCV = StorageJPX.StockPriceOHLCV;
 
 

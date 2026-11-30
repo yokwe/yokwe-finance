@@ -1,7 +1,7 @@
 package yokwe.finance.stock.us;
 
 import yokwe.finance.data.type.DailyValue;
-import yokwe.finance.data.type.OHLCV;
+import yokwe.finance.data.type.StockPrice;
 import yokwe.finance.data.type.StockCodeNameUS;
 import yokwe.finance.data.type.StockInfoUS;
 import yokwe.finance.data.type.StockStatsUS;
@@ -24,8 +24,8 @@ public class StorageStockUS {
 	public static final Storage.LoadSaveDirectoryList<DailyValue>
 		StockDiv = new Storage.LoadSaveDirectoryList<DailyValue>(DailyValue.class, storage, "stock-div", o -> o + ".csv");
 	// stock-price
-	public static final Storage.LoadSaveDirectoryList<OHLCV>
-		StockPriceOHLCV = new Storage.LoadSaveDirectoryList<OHLCV>(OHLCV.class, storage, "stock-price-ohlcv", o -> o + ".csv");
+	public static final Storage.LoadSaveDirectoryList<StockPrice>
+		StockPriceOHLCV = new Storage.LoadSaveDirectoryList<StockPrice>(StockPrice.class, storage, "stock-price-ohlcv", o -> o + ".csv");
 
 	// stock-stats
 	public static final Storage.LoadSaveFileList<StockStatsUS>

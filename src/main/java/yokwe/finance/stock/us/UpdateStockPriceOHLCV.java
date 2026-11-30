@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 import yokwe.finance.data.nyse.Quotes;
 import yokwe.finance.data.nyse.Quotes.QuoteHistory;
-import yokwe.finance.data.type.OHLCV;
+import yokwe.finance.data.type.StockPrice;
 import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
 import yokwe.util.json.JSON;
@@ -77,14 +77,14 @@ public class UpdateStockPriceOHLCV extends UpdateBase {
 		StorageStockUS.StockPriceOHLCV.touch();
 	}
 
-	private OHLCV toOHLCV(QuoteHistory.History history) {
+	private StockPrice toOHLCV(QuoteHistory.History history) {
 		LocalDate  date   = LocalDate.parse(history.date, HISTORY_DATE);
 		BigDecimal open   = new BigDecimal(history.open);
 		BigDecimal high   = new BigDecimal(history.high);
 		BigDecimal low    = new BigDecimal(history.low);
 		BigDecimal close  = new BigDecimal(history.close);
 		long       volume = Long.parseLong(history.volume);
-		return new OHLCV(date, open, high, low, close, volume);
+		return new StockPrice(date, open, high, low, close, volume);
 	}
 	private static DateTimeFormatter HISTORY_DATE = DateTimeFormatter.ofPattern("yyyy/MM/dd"); // 2021/07/14
 

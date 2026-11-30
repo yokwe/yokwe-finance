@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import yokwe.finance.data.type.OHLCV;
+import yokwe.finance.data.type.StockPrice;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
@@ -50,7 +50,7 @@ public class UpdatePriceHistoryMonth extends UpdateBase {
 	}
 
 	private static final Storage.LoadSaveDirectoryString      loadSaveJSON = StorageJPX.PriceHistoryMonthJSON;
-	private static final Storage.LoadSaveDirectoryList<OHLCV> loadSaveCSV  = StorageJPX.PriceHistoryMonthCSV;
+	private static final Storage.LoadSaveDirectoryList<StockPrice> loadSaveCSV  = StorageJPX.PriceHistoryMonthCSV;
 
 	void download(List<StockCodeName> stockList) {
 		var http = HttpUtil.getInstance().withCharset("SHIFT_JIS");

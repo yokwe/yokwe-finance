@@ -103,8 +103,6 @@ public class UpdateFundInfo extends UpdateBase {
 
 	private void updateFile() {
 		updateJSONFile();
-
-
 	}
 
 	private void updateJSONFile() {

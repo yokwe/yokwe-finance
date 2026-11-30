@@ -11,7 +11,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import yokwe.finance.data.analysis.StorageAnalysis;
-import yokwe.finance.data.type.OHLCV;
+import yokwe.finance.data.type.StockPrice;
 import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.finance.report.stats.StockStats;
 import yokwe.finance.stock.jp.StorageStockJP;
@@ -101,7 +101,7 @@ public class UpdateReport extends UpdateBase {
 				if (stockValue.volume != 0) {
 					var dateSet = priceList.stream().map(o -> o.date).collect(Collectors.toSet());
 					if (!dateSet.contains(stockValue.date)) {
-						priceList.add(new OHLCV(stockValue.date, stockValue.open, stockValue.high, stockValue.low, stockValue.price, stockValue.volume));
+						priceList.add(new StockPrice(stockValue.date, stockValue.open, stockValue.high, stockValue.low, stockValue.price, stockValue.volume));
 						Collections.sort(priceList);
 					}
 				}

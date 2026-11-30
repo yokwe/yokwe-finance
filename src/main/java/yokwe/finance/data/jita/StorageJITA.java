@@ -3,6 +3,7 @@ package yokwe.finance.data.jita;
 import yokwe.finance.data.StorageData;
 import yokwe.finance.data.type.DailyValue;
 import yokwe.finance.data.type.FundInfoJP;
+import yokwe.finance.data.type.FundPrice;
 import yokwe.finance.data.type.NISAInfo;
 import yokwe.util.Storage;
 

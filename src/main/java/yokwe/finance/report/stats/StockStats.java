@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import yokwe.finance.data.type.DailyValue;
-import yokwe.finance.data.type.OHLCV;
+import yokwe.finance.data.type.StockPrice;
 import yokwe.finance.report.stats.online.HV;
 import yokwe.finance.report.stats.online.LogReturn;
 import yokwe.finance.report.stats.online.Mean;
@@ -23,7 +23,7 @@ public class StockStats {
 		return Double.isNaN(value) ? orElse : value;
 	}
 
-	public static StockStats getInstance(String stockCode, LocalDate dateStop, List<OHLCV> priceList, List<DailyValue> divList) {
+	public static StockStats getInstance(String stockCode, LocalDate dateStop, List<StockPrice> priceList, List<DailyValue> divList) {
 		// sanity check
 		if (priceList == null) {
 			logger.warn("priceList is null");
@@ -38,8 +38,8 @@ public class StockStats {
 		var dateStartY1 = dateStop.minusYears(1).plusDays(1);
 		var dateStartY3 = dateStop.minusYears(3).plusDays(1);
 
-		OHLCV[] priceArrayY1 = priceList.stream().filter(o -> !o.date.isBefore(dateStartY1) && !o.date.isAfter(dateStop)).toArray(OHLCV[]::new);
-		OHLCV[] priceArrayY3 = priceList.stream().filter(o -> !o.date.isBefore(dateStartY3) && !o.date.isAfter(dateStop)).toArray(OHLCV[]::new);
+		StockPrice[] priceArrayY1 = priceList.stream().filter(o -> !o.date.isBefore(dateStartY1) && !o.date.isAfter(dateStop)).toArray(StockPrice[]::new);
+		StockPrice[] priceArrayY3 = priceList.stream().filter(o -> !o.date.isBefore(dateStartY3) && !o.date.isAfter(dateStop)).toArray(StockPrice[]::new);
 		// sanity check
 		if (priceArrayY1.length < 4) {
 			logger.warn("number of price in date range is too small {}  {}  {}", dateStartY1, dateStop, priceArrayY1.length);

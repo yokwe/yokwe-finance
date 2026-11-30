@@ -3,7 +3,7 @@ package yokwe.finance.data.jpx;
 import yokwe.finance.data.StorageData;
 import yokwe.finance.data.type.CodeName;
 import yokwe.finance.data.type.DailyValue;
-import yokwe.finance.data.type.OHLCV;
+import yokwe.finance.data.type.StockPrice;
 import yokwe.finance.data.type.StockTradeJP;
 import yokwe.finance.data.type.StockValueJP;
 import yokwe.util.Storage;
@@ -12,8 +12,8 @@ public class StorageJPX {
 	public static final Storage storage = StorageData.storage.getStorage("jpx");
 
 	// stock price
-	public static final Storage.LoadSaveDirectoryList<OHLCV>
-		StockPriceOHLCV = new Storage.LoadSaveDirectoryList<OHLCV>(OHLCV.class, storage, "stock-price-ohlcv", o -> o + ".csv");
+	public static final Storage.LoadSaveDirectoryList<StockPrice>
+		StockPriceOHLCV = new Storage.LoadSaveDirectoryList<StockPrice>(StockPrice.class, storage, "stock-price-ohlcv", o -> o + ".csv");
 
 	// stock div
 	public static final Storage.LoadSaveDirectoryList<DailyValue>
@@ -72,17 +72,17 @@ public class StorageJPX {
 	// price history day
 	public static final Storage.LoadSaveDirectoryString
 		PriceHistoryDayJSON = new Storage.LoadSaveDirectoryString(storage, "price-history-day-json",  o -> o + ".json");
-	public static final Storage.LoadSaveDirectoryList<OHLCV>
-		PriceHistoryDayCSV = new Storage.LoadSaveDirectoryList<OHLCV>(OHLCV.class, storage, "price-history-day", o -> o + ".csv");
+	public static final Storage.LoadSaveDirectoryList<StockPrice>
+		PriceHistoryDayCSV = new Storage.LoadSaveDirectoryList<StockPrice>(StockPrice.class, storage, "price-history-day", o -> o + ".csv");
 	// price history week
 	public static final Storage.LoadSaveDirectoryString
 		PriceHistoryWeekJSON = new Storage.LoadSaveDirectoryString(storage, "price-history-week-json",  o -> o + ".json");
-	public static final Storage.LoadSaveDirectoryList<OHLCV>
-		PriceHistoryWeekCSV = new Storage.LoadSaveDirectoryList<OHLCV>(OHLCV.class, storage, "price-history-week", o -> o + ".csv");
+	public static final Storage.LoadSaveDirectoryList<StockPrice>
+		PriceHistoryWeekCSV = new Storage.LoadSaveDirectoryList<StockPrice>(StockPrice.class, storage, "price-history-week", o -> o + ".csv");
 	// price history month
 	public static final Storage.LoadSaveDirectoryString
 		PriceHistoryMonthJSON = new Storage.LoadSaveDirectoryString(storage, "price-history-month-json",  o -> o + ".json");
-	public static final Storage.LoadSaveDirectoryList<OHLCV>
-		PriceHistoryMonthCSV = new Storage.LoadSaveDirectoryList<OHLCV>(OHLCV.class, storage, "price-history-month", o -> o + ".csv");
+	public static final Storage.LoadSaveDirectoryList<StockPrice>
+		PriceHistoryMonthCSV = new Storage.LoadSaveDirectoryList<StockPrice>(StockPrice.class, storage, "price-history-month", o -> o + ".csv");
 
 }
