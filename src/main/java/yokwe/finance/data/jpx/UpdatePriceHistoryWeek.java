@@ -115,5 +115,7 @@ public class UpdatePriceHistoryWeek extends UpdateBase {
 				logger.warn("load failed  {}", stockCode);
 			}
 		}
+
+		loadSaveCSV.touch();
 	}
 }

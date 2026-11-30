@@ -114,5 +114,7 @@ public class UpdatePriceHistoryMonth extends UpdateBase {
 				logger.warn("load failed  {}", stockCode);
 			}
 		}
+
+		loadSaveCSV.touch();
 	}
 }
