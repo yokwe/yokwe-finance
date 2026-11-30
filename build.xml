@@ -16,7 +16,7 @@
 	</path>
 	
 	<!-- brokerage click -->
-	<target name="click-update-trading-fund-jp">
+	<target name="brokerage-click-update-trading-fund-jp">
 		<java module="yokwe.finance/yokwe.finance.brokerage.click.UpdateTradingFundJP" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -25,14 +25,14 @@
 	</target>
 	
 	<!-- brokerage nikko -->
-	<target name="nikko-update-trading-fund-jp">
+	<target name="brokerage-nikko-update-trading-fund-jp">
 		<java module="yokwe.finance/yokwe.finance.brokerage.nikko.UpdateTradingFundJP" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="nikko-update-fund-list">
+	<target name="brokerage-nikko-update-fund-list">
 		<java module="yokwe.finance/yokwe.finance.brokerage.nikko.UpdateFundList" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -41,7 +41,7 @@
 	</target>
 	
 	<!-- brokerage prestia -->
-	<target name="prestia-update-trading-fund-prestia">
+	<target name="brokerage-prestia-update-trading-fund-prestia">
 		<java module="yokwe.finance/yokwe.finance.brokerage.prestia.UpdateTradingFundPrestia" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -50,14 +50,14 @@
 	</target>
 
 	<!-- brokerage rakuten -->
-	<target name="rakuten-update-trading-fund-jp">
+	<target name="brokerage-rakuten-update-trading-fund-jp">
 		<java module="yokwe.finance/yokwe.finance.brokerage.rakuten.UpdateTradingFundJP" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="rakuten-update-trading-stock-us">
+	<target name="brokerage-rakuten-update-trading-stock-us">
 		<java module="yokwe.finance/yokwe.finance.brokerage.rakuten.UpdateTradingStockUS" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -66,7 +66,7 @@
 	</target>
 	
 	<!-- brokerage smtb -->
-	<target name="smtb-update-trading-fund-jp">
+	<target name="brokerage-smtb-update-trading-fund-jp">
 		<java module="yokwe.finance/yokwe.finance.brokerage.smtb.UpdateTradingFundJP" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -75,7 +75,7 @@
 	</target>
 	
 	<!-- brokerage sony -->
-	<target name="sony-update-trading-fund-jp">
+	<target name="brokerage-sony-update-trading-fund-jp">
 		<java module="yokwe.finance/yokwe.finance.brokerage.sony.UpdateTradingFundJP" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -94,7 +94,7 @@
 
 	
 	<!-- data bats -->
-	<target name="bats-update-stock-code-name">
+	<target name="data-bats-update-stock-code-name">
 		<java module="yokwe.finance/yokwe.finance.data.bats.UpdateStockCodeName" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -103,21 +103,21 @@
 	</target>
 		
 	<!-- data jita -->
-	<target name="jita-update-fund-div-price">
+	<target name="data-jita-update-fund-div-price">
 		<java module="yokwe.finance/yokwe.finance.data.jita.UpdateFundDivPrice" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jita-update-fund-info">
+	<target name="data-jita-update-fund-info">
 		<java module="yokwe.finance/yokwe.finance.data.jita.UpdateFundInfo" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jita-update-nisa-info">
+	<target name="data-jita-update-nisa-info">
 		<java module="yokwe.finance/yokwe.finance.data.jita.UpdateNISAInfo" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -126,119 +126,119 @@
 	</target>
 	
 	<!-- data jpx -->
-	<target name="jpx-update-etf">
+	<target name="data-jpx-update-etf">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateETF" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-etn">
+	<target name="data-jpx-update-etn">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateETN" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-infra">
+	<target name="data-jpx-update-infra">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateInfra" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-kessan-json">
+	<target name="data-jpx-update-kessan-json">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateKessanJSON" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-reit">
+	<target name="data-jpx-update-reit">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateREIT" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-stock-code-name">
+	<target name="data-jpx-update-stock-code-name">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateStockCodeName" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-stock-detail-json">
+	<target name="data-jpx-update-stock-detail-json">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateStockDetailJSON" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-stock-div">
+	<target name="data-jpx-update-stock-div">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateStockDiv" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-stock-list">
+	<target name="data-jpx-update-stock-list">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateStockList" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-stock-price-ohlcv">
+	<target name="data-jpx-update-stock-price-ohlcv">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateStockPriceOHLCV" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-stock-value">
+	<target name="data-jpx-update-stock-value">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateStockValue" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-stock-intra-json">
+	<target name="data-jpx-update-stock-intra-json">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateStockIntraJSON" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-stock-trade">
+	<target name="data-jpx-update-stock-trade">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateStockTrade" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-mmarketmaker">
+	<target name="data-jpx-update-mmarketmaker">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdateMarketMaker" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-price-history-day">
+	<target name="data-jpx-update-price-history-day">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdatePriceHistoryDay" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-price-history-week">
+	<target name="data-jpx-update-price-history-week">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdatePriceHistoryWeek" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jpx-update-price-history-month">
+	<target name="data-jpx-update-price-history-month">
 		<java module="yokwe.finance/yokwe.finance.data.jpx.UpdatePriceHistoryMonth" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -247,14 +247,14 @@
 	</target>
 	
 	<!-- data jreit -->
-	<target name="jreit-update-jreit-div">
+	<target name="data-jreit-update-jreit-div">
 		<java module="yokwe.finance/yokwe.finance.data.jreit.UpdateJREITDiv" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="jreit-update-jreit-info">
+	<target name="data-jreit-update-jreit-info">
 		<java module="yokwe.finance/yokwe.finance.data.jreit.UpdateJREITInfo" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -263,7 +263,7 @@
 	</target>
 	
 	<!-- data mizuho -->
-	<target name="mizuho-update-fx-rate">
+	<target name="data-mizuho-update-fx-rate">
 		<java module="yokwe.finance/yokwe.finance.data.mizuho.UpdateFXRate" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -272,14 +272,14 @@
 	</target>
 	
 	<!-- data moneybu -->
-	<target name="moneybu-update-stock-info">
+	<target name="data-moneybu-update-stock-info">
 		<java module="yokwe.finance/yokwe.finance.data.moneybu.UpdateStockInfo" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="moneybu-update-stock-list">
+	<target name="data-moneybu-update-stock-list">
 		<java module="yokwe.finance/yokwe.finance.data.moneybu.UpdateStockList" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -288,7 +288,7 @@
 	</target>
 
 	<!-- data nasdaq -->
-	<target name="nasdaq-update-stock-code-name">
+	<target name="data-nasdaq-update-stock-code-name">
 		<java module="yokwe.finance/yokwe.finance.data.nasdaq.UpdateStockCodeName" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -297,14 +297,14 @@
 	</target>
 	
 	<!-- data nikkei -->
-	<target name="nikkei-update-fund-div-info">
+	<target name="data-nikkei-update-fund-div-info">
 		<java module="yokwe.finance/yokwe.finance.data.nikkei.UpdateFundDivInfo" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="nikkei-update-webpage">
+	<target name="data-nikkei-update-webpage">
 		<java module="yokwe.finance/yokwe.finance.data.nikkei.UpdateWebpage" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -313,7 +313,7 @@
 	</target>
 	
 	<!-- data nyse -->
-	<target name="nyse-update-stock-code-name">
+	<target name="data-nyse-update-stock-code-name">
 		<java module="yokwe.finance/yokwe.finance.data.nyse.UpdateStockCodeName" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -322,14 +322,14 @@
 	</target>
 		
 	<!-- data yahoo -->
-	<target name="yahoo-update-company-info-jp">
+	<target name="data-yahoo-update-company-info-jp">
 		<java module="yokwe.finance/yokwe.finance.data.yahoo.UpdateCompanyInfoJP" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
 			<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
 		</java>
 	</target>
-	<target name="yahoo-update-company-info-us">
+	<target name="data-yahoo-update-company-info-us">
 		<java module="yokwe.finance/yokwe.finance.data.yahoo.UpdateCompanyInfoUS" fork="true" failonerror="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -414,7 +414,7 @@
 	</target>
 
 	<!-- report etf -->
-	<target name="etf-update-report">
+	<target name="report-etf-update-report">
 		<java module="yokwe.finance/yokwe.finance.report.etf.UpdateReport" fork="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -423,7 +423,7 @@
 	</target>
 	
 	<!-- report fund jp -->
-	<target name="fund-jp-update-report">
+	<target name="report-fund-jp-update-report">
 		<java module="yokwe.finance/yokwe.finance.report.fund.jp.UpdateReport" fork="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -432,7 +432,7 @@
 	</target>
 	
 	<!-- report stock jp -->
-	<target name="stock-jp-update-report">
+	<target name="report-stock-jp-update-report">
 		<java module="yokwe.finance/yokwe.finance.report.stock.jp.UpdateReport" fork="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
@@ -441,7 +441,7 @@
 	</target>
 
 	<!-- report stock us -->
-	<target name="stock-us-update-report">
+	<target name="report-stock-us-update-report">
 		<java module="yokwe.finance/yokwe.finance.report.stock.us.UpdateReport" fork="true">
 			<modulepath refid="build.classpath" />
 			<modulepath refid="target.jar" />
