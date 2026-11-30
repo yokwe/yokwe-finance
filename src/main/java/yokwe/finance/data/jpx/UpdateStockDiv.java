@@ -14,25 +14,27 @@ import yokwe.util.update.UpdateBase;
 
 public class UpdateStockDiv extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
-	
+
 	public static Makefile MAKEFILE = Makefile.builder().
 		input(StorageJPX.KessanJSON).
 		output(StorageJPX.StockDiv).
 		build();
-		
+
 	public static void main(String[] args) {
 		callUpdate();
 	}
-	
+
 	@Override
 	public void update() {
 		var stockCodeList = UpdateKessanJSON.getJSONFileList().stream().map(o -> o.getName().replace(".json", "")).toList();
-		StorageJPX.StockDiv.delistUnknownFile(stockCodeList);
-		
+		StorageJPX.StockDiv.deleteUnknownFile(stockCodeList, false);
+
 		int count     = 0;
 		int countSkip = 0;
 		for(var stockCode: stockCodeList) {
-			if ((++count % 1000) == 1) logger.info("{}  /  {}", count, stockCodeList.size());
+			if ((++count % 1000) == 1) {
+				logger.info("{}  /  {}", count, stockCodeList.size());
+			}
 //			logger.info("{}  /  {}  {}", ++count, stockListSize, stock.stockCode);
 			var string = StorageJPX.KessanJSON.load(stockCode);
 			// sanity check
@@ -41,15 +43,17 @@ public class UpdateStockDiv extends UpdateBase {
 				logger.error("  stockCode  {}", stockCode);
 				throw new UnexpectedException("Unexpected string");
 			}
-			
+
 			Map<LocalDate, BigDecimal> map = StorageJPX.StockDiv.getList(stockCode).stream().collect(Collectors.toMap(o -> o.date, o -> o.value));
-			
+
 			var kessan = JSON.unmarshal(Kessan.class, string);
 			if (kessan.isEmpty()) {
 				countSkip++;
 			} else {
 				for(var e: kessan.section1.data) {
-					if (e.ALK_DIVDH.equals("-")) continue;
+					if (e.ALK_DIVDH.equals("-")) {
+						continue;
+					}
 					//
 					var date     = toLocalDate(e.ALK_EDDATEM);
 					var newValue = new BigDecimal(e.ALK_DIVDH.replaceAll(",", ""));
@@ -73,10 +77,10 @@ public class UpdateStockDiv extends UpdateBase {
 				StorageJPX.StockDiv.save(stockCode, list);
 			}
 		}
-		
+
 		logger.info("countSkip   {}", countSkip);
 		logger.info("count       {}", count);
-		
+
 		// touch file
 		StorageJPX.StockDiv.touch();
 	}

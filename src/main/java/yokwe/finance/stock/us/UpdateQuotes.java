@@ -43,9 +43,9 @@ public class UpdateQuotes extends UpdateComplexGeneric<StockInfoUS, StockInfoUS>
 	}
 
 	@Override
-	protected void delistUnknownFile(List<StockInfoUS> stockInfoList) {
+	protected void deleteUnknownFile(List<StockInfoUS> stockInfoList) {
 		Set<String> validNameSet = stockInfoList.stream().map(o -> o.stockCode).collect(Collectors.toSet());
-		StorageStockUS.Quotes.delistUnknownFile(validNameSet);
+		StorageStockUS.Quotes.deleteUnknownFile(validNameSet, false);
 	}
 
 	@Override

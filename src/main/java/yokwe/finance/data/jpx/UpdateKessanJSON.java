@@ -21,23 +21,23 @@ import yokwe.util.update.UpdateComplexTask;
 
 public class UpdateKessanJSON extends UpdateComplexTask<StockCodeName>  {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
-	
+
 	public static Makefile MAKEFILE = Makefile.builder().
 		input(StorageJPX.StockCodeNameJPX).
 		output(StorageJPX.KessanJSON).
 		build();
-	
+
 	public static void main(String[] args) {
 		callUpdate();
 	}
-	
+
 	public static List<File> getJSONFileList() {
 		var array = StorageJPX.KessanJSON.getDir().listFiles(o -> o.isFile() && o.getName().endsWith(".json"));
 		var list  = new ArrayList<File>(Arrays.asList(array));
 		Collections.sort(list);
 		return list;
 	}
-	
+
 	@Override
 	protected List<StockCodeName> getList() {
 		var list = StorageJPX.StockCodeNameJPX.getList();
@@ -48,8 +48,12 @@ public class UpdateKessanJSON extends UpdateComplexTask<StockCodeName>  {
 	private void deleteNotJSONFile(List<StockCodeName> list) {
 		for(var stockCodeName: list) {
 			var file = StorageJPX.KessanJSON.getFile(stockCodeName.stockCode);
-			if (file.length() == 0) continue;
-			if (isJSONFile(file)) continue;
+			if (file.length() == 0) {
+				continue;
+			}
+			if (isJSONFile(file)) {
+				continue;
+			}
 			FileUtil.delete(file);
 		}
 	}
@@ -57,17 +61,17 @@ public class UpdateKessanJSON extends UpdateComplexTask<StockCodeName>  {
 		var string = FileUtil.read().file(file);
 		return string.charAt(0) == '{' && string.charAt(string.length() - 1) == '}';
 	}
-	
+
 	@Override
-	protected void delistUnknownFile(List<StockCodeName> stockList) {
+	protected void deleteUnknownFile(List<StockCodeName> stockList) {
 		var validNameList = stockList.stream().map(o -> o.stockCode).toList();
-		StorageJPX.KessanJSON.delistUnknownFile(validNameList);
+		StorageJPX.KessanJSON.deleteUnknownFile(validNameList, false);
 	}
-	
+
 	@Override
 	protected List<Task> getTaskList(List<StockCodeName> stockList) {
 		var list = new ArrayList<Task>();
-		
+
 		for(var stock: stockList) {
 			var code = stock.stockCode;
 			var file = StorageJPX.KessanJSON.getFile(code);
@@ -76,7 +80,7 @@ public class UpdateKessanJSON extends UpdateComplexTask<StockCodeName>  {
 				list.add(FileTask.get(url, file));
 			}
 		}
-		
+
 		return list;
 	}
 	private String getURL(String stockCode) {
@@ -87,15 +91,17 @@ public class UpdateKessanJSON extends UpdateComplexTask<StockCodeName>  {
 
 	@Override
 	protected void downloadFile(List<Task> taskList) {
-		if (taskList.isEmpty()) return;
-		
+		if (taskList.isEmpty()) {
+			return;
+		}
+
 		Download download = new DownloadSync();
 		initialize(download);
-		
+
 		for(var task: taskList) {
 			download.addTask(task);
 		}
-		
+
 		logger.info("BEFORE RUN");
 		download.startAndWait();
 		logger.info("AFTER  RUN");
@@ -113,7 +119,7 @@ public class UpdateKessanJSON extends UpdateComplexTask<StockCodeName>  {
 		logger.info("soTimeout         {}", soTimeout);
 		logger.info("connectionTimeout {}", connectionTimeout);
 		logger.info("progressInterval  {}", progressInterval);
-		
+
 		RequesterBuilder requesterBuilder = RequesterBuilder.custom()
 				.setVersionPolicy(HttpVersionPolicy.NEGOTIATE)
 				.setSoTimeout(soTimeout)
@@ -121,16 +127,16 @@ public class UpdateKessanJSON extends UpdateComplexTask<StockCodeName>  {
 				.setDefaultMaxPerRoute(maxPerRoute);
 
 		download.setRequesterBuilder(requesterBuilder);
-		
+
 		// Configure custom header
 		download.setUserAgent(HttpUtil.DEFAULT_USER_AGENT);
-		
+
 		// Configure thread count
 		download.setThreadCount(threadCount);
-		
+
 		// connection timeout in second
 		download.setConnectionTimeout(connectionTimeout);
-		
+
 		// progress interval
 		download.setProgressInterval(progressInterval);
 	}

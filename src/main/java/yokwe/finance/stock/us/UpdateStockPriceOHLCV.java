@@ -33,11 +33,11 @@ public class UpdateStockPriceOHLCV extends UpdateBase {
 		var stockInfoList = StorageStockUS.StockInfoUS.getList();
 		logger.info("stockInfoList  {}", stockInfoList.size());
 
-		// delist unknonwn
+		// delete unknonwn
 		{
-			logger.info("delist unknown");
+			logger.info("delete unknown");
 			Set<String> validNameSet = stockInfoList.stream().map(o -> o.stockCode).collect(Collectors.toSet());
-			StorageStockUS.StockPriceOHLCV.delistUnknownFile(validNameSet);
+			StorageStockUS.StockPriceOHLCV.deleteUnknownFile(validNameSet, false);
 		}
 
 		int count = 0;

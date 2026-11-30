@@ -25,7 +25,7 @@ public class UpdateStockDiv extends UpdateBase {
 
 		{
 			var validNameList = list.stream().map(o -> o.stockCode).toList();
-			StorageStockJP.StockDiv.delistUnknownFile(validNameList);
+			StorageStockJP.StockDiv.deleteUnknownFile(validNameList, false);
 		}
 
 		int countETF    = 0;

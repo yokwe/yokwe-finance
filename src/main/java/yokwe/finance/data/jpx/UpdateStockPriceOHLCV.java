@@ -30,7 +30,7 @@ public class UpdateStockPriceOHLCV  extends UpdateBase {
 	@Override
 	public void update() {
 		var stockCodeList = UpdateStockDetailJSON.getJSONFileList().stream().map(o -> o.getName().replace(".json", "")).toList();
-		StorageJPX.StockDiv.delistUnknownFile(stockCodeList);
+		StorageJPX.StockDiv.deleteUnknownFile(stockCodeList, false);
 
 		int count = 0;
 		for(var stockCode: stockCodeList) {

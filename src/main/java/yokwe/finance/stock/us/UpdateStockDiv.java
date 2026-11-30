@@ -32,7 +32,7 @@ import yokwe.util.update.UpdateComplexTask;
 
 public class UpdateStockDiv extends UpdateComplexTask<StockInfoUS> {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
-	
+
 	protected static Makefile MAKEFILE = Makefile.builder().
 		input(StorageStockUS.StockInfoUS).
 		output(StorageStockUS.StockDiv).
@@ -41,41 +41,43 @@ public class UpdateStockDiv extends UpdateComplexTask<StockInfoUS> {
 	// It will takes 16 minutes for update.
 	// 961 stock has dividend
 	// 3549 stock has no dividend
-	
+
 	public static void main(String[] args) throws IOException {
 		callUpdate();
 	}
-	
+
 	@Override
 	protected List<StockInfoUS> getList() {
 		return StorageStockUS.StockInfoUS.getList();
 	}
-	
+
 	@Override
-	public void delistUnknownFile(List<StockInfoUS> stockInfoList) {
+	public void deleteUnknownFile(List<StockInfoUS> stockInfoList) {
 		Set<String> validNameSet = stockInfoList.stream().map(o -> o.stockCode).collect(Collectors.toSet());
-		StorageStockUS.StockDiv.delistUnknownFile(validNameSet);
+		StorageStockUS.StockDiv.deleteUnknownFile(validNameSet, false);
 	}
-	
+
 	private static class MyConsumer implements Consumer<String> {
 		public final StockInfoUS  stockInfo;
 		public final List<DailyValue> list;
-		
+
 		public MyConsumer(StockInfoUS stockInfo, List<DailyValue> list) {
 			this.stockInfo = stockInfo;
 			this.list      = list;
 		}
-		
+
 		@Override
 		public String toString() {
 			return String.format("{%s  %s}", stockInfo.stockCode, stockInfo.name);
 		}
-		
+
 		@Override
 		public void accept(String string) {
-			if (string.contains("<HTML>")) return;
-			
-			Dividends div = JSON.unmarshal(Dividends.class, string);			
+			if (string.contains("<HTML>")) {
+				return;
+			}
+
+			Dividends div = JSON.unmarshal(Dividends.class, string);
 			if (div == null || div.data == null || div.data.dividends == null || div.data.dividends.rows == null) {
 				if (list.isEmpty()) {
 					// Update last modified time of file
@@ -83,17 +85,19 @@ public class UpdateStockDiv extends UpdateComplexTask<StockInfoUS> {
 				}
 				return;
 			}
-			
+
 			var newMap = new HashMap<LocalDate, DailyValue>();
 			// build myMap  --  summaries data by date
 			{
 				for(var row: div.data.dividends.rows) {
 					// Skip if exOfEffDate is N/A
-					if (row.exOrEffDate.equals(API.NOT_AVAILABLE)) continue;
-					
+					if (row.exOrEffDate.equals(API.NOT_AVAILABLE)) {
+						continue;
+					}
+
 					LocalDate  date  = toLocalDate(row.exOrEffDate);
 					BigDecimal value = toBigDecimal(row.amount);
-					
+
 					if (newMap.containsKey(date)) {
 						DailyValue old = newMap.get(date);
 						old.value = old.value.add(value);
@@ -102,14 +106,14 @@ public class UpdateStockDiv extends UpdateComplexTask<StockInfoUS> {
 					}
 				}
 			}
-			
+
 			// create map of existing data
 			var oldMap = list.stream().collect(Collectors.toMap(o -> o.date, Function.identity()));
 			// update map using mayMap
 			for(var entry: newMap.entrySet()) {
 				var date    = entry.getKey();
 				var newValue = entry.getValue();
-				
+
 				if (oldMap.containsKey(date)) {
 					var oldValue = oldMap.get(date);
 					if (newValue.equals(oldValue)) {
@@ -118,25 +122,25 @@ public class UpdateStockDiv extends UpdateComplexTask<StockInfoUS> {
 						logger.warn("Unexpected oldValue");
 						logger.warn("  oldValue  {}", oldValue);
 						logger.warn("  newValue  {}", newValue);
-						
+
 						oldMap.put(date, newValue);
 					}
 				} else {
 					oldMap.put(date, newValue);
 				}
 			}
-			
+
 			StorageStockUS.StockDiv.save(stockInfo.stockCode, oldMap.values());
 		}
 	}
-	
+
 	@Override
 	protected List<Task> getTaskList(List<StockInfoUS> stockInfoList) {
 		int countA = 0;
 		int countB = 0;
-		
+
 		var list = new ArrayList<Task>();
-		
+
 		for(var stockInfo: stockInfoList) {
 			var stockCode = stockInfo.stockCode;
 			var file      = StorageStockUS.StockDiv.getFile(stockCode);
@@ -150,18 +154,18 @@ public class UpdateStockDiv extends UpdateComplexTask<StockInfoUS> {
 				countB++;
 			}
 		}
-		
+
 		logger.info("countA  {}", countA);
 		logger.info("countB  {}", countB);
 		return list;
 	}
-	
+
 	private String getURL(StockInfoUS stockInfo, int limit) {
 		var symbol     = stockInfo.stockCode;
 		var assetClass = stockInfo.type.isETF() ? AssetClass.ETF : AssetClass.STOCK;
 		return Dividends.getURL(symbol, assetClass, limit);
 	}
-	
+
 	private static LocalDate toLocalDate(String string) {
 		// 03/22/2019
 		// 0123456789
@@ -179,20 +183,22 @@ public class UpdateStockDiv extends UpdateComplexTask<StockInfoUS> {
 	private static BigDecimal toBigDecimal(String string) {
 		return new BigDecimal(string.replace(",", "").replace("$", ""));
 	}
-	
+
 	@Override
 	protected void downloadFile(List<Task> taskList) {
-		if (taskList.isEmpty()) return;
-		
+		if (taskList.isEmpty()) {
+			return;
+		}
+
 		Collections.shuffle(taskList);
-		
+
 		Download download = new DownloadSync();
 		initialize(download);
-		
+
 		for(var task: taskList) {
 			download.addTask(task);
 		}
-		
+
 		logger.info("BEFORE RUN");
 		download.startAndWait();
 		logger.info("AFTER  RUN");
@@ -210,7 +216,7 @@ public class UpdateStockDiv extends UpdateComplexTask<StockInfoUS> {
 		logger.info("soTimeout         {}", soTimeout);
 		logger.info("connectionTimeout {}", connectionTimeout);
 		logger.info("progressInterval  {}", progressInterval);
-		
+
 		RequesterBuilder requesterBuilder = RequesterBuilder.custom()
 				.setVersionPolicy(HttpVersionPolicy.NEGOTIATE)
 				.setSoTimeout(soTimeout)
@@ -218,16 +224,16 @@ public class UpdateStockDiv extends UpdateComplexTask<StockInfoUS> {
 				.setDefaultMaxPerRoute(maxPerRoute);
 
 		download.setRequesterBuilder(requesterBuilder);
-		
+
 		// Configure custom header
 		download.setUserAgent(HttpUtil.DEFAULT_USER_AGENT);
-		
+
 		// Configure thread count
 		download.setThreadCount(threadCount);
-		
+
 		// connection timeout in second
 		download.setConnectionTimeout(connectionTimeout);
-		
+
 		// progress interval
 		download.setProgressInterval(progressInterval);
 	}

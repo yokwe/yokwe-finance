@@ -45,9 +45,9 @@ public class UpdateStockIntraJSON extends UpdateComplexTask<CodeName> {
 	}
 
 	@Override
-	protected void delistUnknownFile(List<CodeName> stockList) {
+	protected void deleteUnknownFile(List<CodeName> stockList) {
 		var validNameList = stockList.stream().map(o -> o.code).toList();
-		StorageJPX.StockIntraJSON.delistUnknownFile(validNameList);
+		StorageJPX.StockIntraJSON.deleteUnknownFile(validNameList, false);
 	}
 
 	@Override
