@@ -127,12 +127,15 @@ update-report-us:
 	
 
 update-jp: \
-	update-jpx update-jita update-moneybu \
-	update-click-jp update-nikko-jp update-rakuten-jp update-smtb-jp update-sony-jp update-prestia
+	update-data-jpx \
+	update-data-jita \
+	update-data-moneybu \
+	update-brokerage
 	make update-report-jp
 
 update-us: \
-	update-us-exchange update-quotes \
+	update-us-exchange \
+	update-quotes \
 	update-rakuten-us
 	make update-report-us
 
@@ -140,45 +143,49 @@ update-quotes:
 	ant stock-us-update-quotes
 
 update-fx:
-	ant mizuho-update-fx-rate
+	ant data-mizuho-update-fx-rate
 
 
 #
 # secondary targets
 #
 
-update-jpx:
-	ant jpx-update-stock-list jpx-update-etf jpx-update-etn jpx-update-infra jpx-update-reit jpx-update-stock-intra-json jpx-update-mmarketmaker jpx-update-price-history-day jpx-update-price-history-week
+update-data-jpx:
+	ant \
+	data-jpx-update-stock-list \
+	data-jpx-update-etf \
+	data-jpx-update-etn data-jpx-update-infra \
+	data-jpx-update-reit \
+	data-jpx-update-stock-intra-json \
+	data-jpx-update-mmarketmaker \
+	data-jpx-update-price-history-day \
+	data-jpx-update-price-history-week
 
-update-jita:
-	ant jita-update-fund-info jita-update-fund-div-price 
+update-data-jita:
+	ant \
+	data-jita-update-fund-info \
+	data-jita-update-fund-div-price 
 
-update-moneybu:
-	ant moneybu-update-stock-list moneybu-update-stock-info
+update-data-moneybu:
+	ant \
+	data-moneybu-update-stock-list \
+	data-moneybu-update-stock-info
 
 update-us-exchange:
-	ant bats-update-stock-code-name nasdaq-update-stock-code-name nyse-update-stock-code-name
+	ant \
+	data-bats-update-stock-code-name \
+	data-nasdaq-update-stock-code-name \
+	data-nyse-update-stock-code-name
 
-update-click-jp:
-	ant click-update-trading-fund-jp
+update-brokerage:
+	ant \
+	brokerage-click-update-trading-fund-jp \
+	ant brokerage-nikko-update-trading-fund-jp \
+	ant brokerage-prestia-update-trading-fund-prestia \
+	ant brokerage-rakuten-update-trading-fund-jp \
+	ant brokerage-rakuten-update-trading-stock-us \
+	ant brokerage-sony-update-trading-fund-jp \
+	ant brokerage-smtb-update-trading-fund-jp
 
-update-nikko-jp:
-	ant nikko-update-trading-fund-jp
-
-update-prestia:
-	ant prestia-update-trading-fund-prestia
-
-update-rakuten-jp:
-	ant rakuten-update-trading-fund-jp
-
-update-rakuten-us:
-	ant rakuten-update-trading-stock-us
-
-update-sony-jp:
-	ant sony-update-trading-fund-jp
-
-update-smtb-jp:
-	ant smtb-update-trading-fund-jp
-
-update-mizuho:
-	ant mizuho-update-fx-rate
+update-data-mizuho:
+	ant data-mizuho-update-fx-rate
