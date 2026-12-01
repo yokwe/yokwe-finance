@@ -125,7 +125,7 @@ public class GenerateMakefile {
 		try (var out = new PrintWriter(sw)) {
 			out.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
 			out.println();
-			out.println("<project name=\"yokwe-finance-update-all\" default=\"package\" basedir=\".\">");
+			out.println("<project name=\"yokwe-finance-update-all\" basedir=\".\">");
 			out.println();
 			out.println("<!-- module %s -->".formatted(module.getDescriptor().toNameAndVersion()));
 			out.println();
