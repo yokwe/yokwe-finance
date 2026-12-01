@@ -124,19 +124,26 @@ public class UpdateStockDivPrice extends UpdateBase {
 			throw new UnexpectedException("Unexpected stockCode");
 		}
 
-		var priceDate = moneybu.priceDate;
-		var priceFund = moneybu.priceFund;
-		var priceFund2 = fundPriceList.stream().filter(o -> o.date.equals(priceDate)).findAny().get().value;
+		var priceDate  = moneybu.priceDate;
+		var priceFund  = moneybu.priceFund;
+		var priceFund2 = fundPriceList.stream().filter(o -> o.date.equals(priceDate)).findAny();
 
-		var factor = priceFund.divide(priceFund2, 5, RoundingMode.HALF_EVEN).stripTrailingZeros();
-		// sanity check
-		if (!factor.unscaledValue().equals(BigInteger.ONE)) {
-			logger.error("Unexpected factor");
-			logger.error("  {}  {}  {}  {}  {}", stockCode, priceDate, priceFund, priceFund2, factor);
-			throw new UnexpectedException("Unexpected facter");
+		if (priceFund2.isPresent()) {
+			var factor = priceFund.divide(priceFund2.get().value, 5, RoundingMode.HALF_EVEN).stripTrailingZeros();
+			// sanity check
+			if (!factor.unscaledValue().equals(BigInteger.ONE)) {
+				logger.error("Unexpected factor");
+				logger.error("  {}  {}  {}  {}  {}", stockCode, priceDate, priceFund, priceFund2, factor);
+				throw new UnexpectedException("Unexpected facter");
+			}
+			return factor;
+		} else {
+			// fund price has inconsistency
+			// needs rebuild fund price of stockInfo.isinCode
+			logger.info("no priceFund2  {}  {}  {}  {}", stockInfo.isinCode, stockInfo.stockCode, priceDate, fundPriceList);
+			return BigDecimal.ONE;
 		}
 
-		return factor;
 	}
 	private static Map<String, StockInfoMoneybu> MONEYBU_MAP = StorageMoneybu.StockInfoMoneybu.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 }
