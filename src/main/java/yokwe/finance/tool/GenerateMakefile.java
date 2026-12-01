@@ -20,19 +20,31 @@ public class GenerateMakefile {
 		logger.info("START");
 
 		var moduleName = "yokwe.finance";
-		var file       = new File("tmp/update-all.make");
+		var module = ClassUtil.findModule(moduleName);
 
 		logger.info("moduleName  {}", moduleName);
-		var module = ClassUtil.findModule(moduleName);
-		var string = generate(module);
 
-		logger.info("save  {}  {}", string.length(), file.getAbsoluteFile());
-		FileUtil.write().file(file, string);
+		// generate make
+		{
+			var file   = new File("tmp/update-all.make");
+			var string = generateMakefile(module);
+
+			logger.info("save  {}  {}", string.length(), file.getAbsoluteFile());
+			FileUtil.write().file(file, string);
+		}
+		// generate build
+		{
+			var file   = new File("tmp/update-all.xml");
+			var string = generateAntfile(module);
+
+			logger.info("save  {}  {}", string.length(), file.getAbsoluteFile());
+			FileUtil.write().file(file, string);
+		}
 
 		logger.info("STOP");
 	}
 
-	public static String generate(Module module) {
+	public static String generateMakefile(Module module) {
 		var makefileList = Makefile.scanModule(module);
 
 		var groupNameSet   = makefileList.stream().map(o -> toMakeGroup(o)).collect(Collectors.toCollection(TreeSet::new));
@@ -99,6 +111,51 @@ public class GenerateMakefile {
 				out.println();
 				out.println();
 			}
+		}
+
+		return sw.toString();
+	}
+
+	public static String generateAntfile(Module module) {
+		var makefileList = Makefile.scanModule(module);
+
+		var groupNameSet   = makefileList.stream().map(o -> toMakeGroup(o)).collect(Collectors.toCollection(TreeSet::new));
+
+		var sw = new StringWriter();
+		try (var out = new PrintWriter(sw)) {
+			out.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+			out.println();
+			out.println("<project name=\"yokwe-finance-update-all\" default=\"package\" basedir=\".\">");
+			out.println();
+			out.println("<!-- module %s -->".formatted(module.getDescriptor().toNameAndVersion()));
+			out.println();
+
+			for(var group: groupNameSet) {
+				var makeList = makefileList.stream().filter(o -> toMakeGroup(o).equals(group)).toList();
+
+				out.println("<!--  " + group + "  -->");
+
+				for(var e: makeList) {
+
+					var target = toAntTarget(e);
+					var clazz  = e.clazz.getTypeName();
+					var string = """
+						<target name="%s">
+							<java module="yokwe.finance/%s" fork="true" failonerror="true">
+								<modulepath refid="build.classpath" />
+								<modulepath refid="target.jar" />
+								<classpath  refid="libreoffice.lib" /><jvmarg value="--enable-native-access=org.libreoffice.uno"/>
+							</java>
+						</target>""".formatted(target, clazz);
+
+					out.println(string);
+					out.println();
+
+				}
+				out.println();
+			}
+
+			out.println("</project>");
 		}
 
 		return sw.toString();
