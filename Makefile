@@ -126,14 +126,14 @@ update-report-us:
 	( make -f tmp/update-all.make    update-report-stock-us )
 	
 
-update-jp: \
+update-data-jp: \
 	update-data-jpx \
 	update-data-jita \
 	update-data-moneybu \
 	update-brokerage
 	make update-report-jp
 
-update-us: \
+update-data-us: \
 	update-us-exchange \
 	update-quotes \
 	update-rakuten-us
@@ -180,12 +180,13 @@ update-us-exchange:
 update-brokerage:
 	ant \
 	brokerage-click-update-trading-fund-jp \
-	ant brokerage-nikko-update-trading-fund-jp \
-	ant brokerage-prestia-update-trading-fund-prestia \
-	ant brokerage-rakuten-update-trading-fund-jp \
-	ant brokerage-rakuten-update-trading-stock-us \
-	ant brokerage-sony-update-trading-fund-jp \
-	ant brokerage-smtb-update-trading-fund-jp
+	brokerage-nikko-update-trading-fund-jp \
+	brokerage-prestia-update-trading-fund-prestia \
+	brokerage-rakuten-update-trading-fund-jp \
+	brokerage-rakuten-update-trading-stock-us \
+	brokerage-sony-update-trading-fund-jp \
+	brokerage-smtb-update-trading-fund-jp
+
 
 update-data-mizuho:
 	ant data-mizuho-update-fx-rate
