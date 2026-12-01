@@ -157,7 +157,7 @@ update-data-jpx:
 	data-jpx-update-etn data-jpx-update-infra \
 	data-jpx-update-reit \
 	data-jpx-update-stock-intra-json \
-	data-jpx-update-mmarketmaker \
+	data-jpx-update-marketmaker \
 	data-jpx-update-price-history-day \
 	data-jpx-update-price-history-week
 
