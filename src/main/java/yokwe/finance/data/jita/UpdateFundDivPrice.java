@@ -70,7 +70,7 @@ public class UpdateFundDivPrice extends UpdateBase {
 		int countRetry = 0;
 
 		for(;;) {
-			var list = fundInfoList.stream().filter(o -> !needsUpdate(StorageJITA.FundDivPrice.getFile(o.isinCode))).collect(Collectors.toList());
+			var list = fundInfoList.stream().filter(o -> needsUpdate(StorageJITA.FundDivPrice.getFile(o.isinCode))).collect(Collectors.toList());
 			logger.info("download {}", list.size());
 			if (list.isEmpty()) {
 				break;
