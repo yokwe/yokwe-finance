@@ -260,16 +260,20 @@ public class UpdateFundInfo extends UpdateBase {
 
 		boolean foreginTaxAdjusted = foreignTaxAdjustedSet.contains(stockCode);
 
+		var standardDate  = resultInfo.standardDate  == null ? FundInfoJP.STANDARD_DATE_NONE  : LocalDate.parse(resultInfo.standardDate, STANDARD_DATE_FORMAT);
+		var standardPrice = resultInfo.standardPrice == null ? FundInfoJP.STANDARD_PRICE_NONE : new BigDecimal(resultInfo.standardPrice).stripTrailingZeros();
+
 		FundInfoJP fund = new FundInfoJP(
 			isinCode, fundCode, stockCode, listingDate, redemptionDate, divFreq,
 			expenseRatio, buyFreeMax,
 			fundType, investingArea, investingAsset, indexFundType, settlementDate,
-			totalNetAssets, foreginTaxAdjusted,
+			totalNetAssets, foreginTaxAdjusted, standardDate, standardPrice,
 			name
 			);
 		return fund;
 	}
 	private static DateTimeFormatter ESTABLISHED_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-M-d 00:00:00");
+	private static DateTimeFormatter STANDARD_DATE_FORMAT    = DateTimeFormatter.ofPattern("yyyy-M-d 00:00:00");
 	private static DateTimeFormatter REDEMPTION_DATE_FORMAT  = DateTimeFormatter.ofPattern("yyyyMMdd");
 	private static final Set<String> foreignTaxAdjustedSet = StorageAnalysis.ForeignTaxAdjusted.getList().stream().map(o -> o.stockCode).collect(Collectors.toSet());
 
