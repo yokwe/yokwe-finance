@@ -30,4 +30,9 @@ public class StorageStockJP {
 		StockValueJP    = StorageJPX.StockValueJPX;
 	public static final Storage.LoadSaveFileList<StockTradeJP>
 		StockTradeJP    = StorageJPX.StockTradeJPX;
+
+	// fund-latest-price
+	public static final Storage.LoadSaveFileList<FundFactor>
+		FundFactor = new Storage.LoadSaveFileList<FundFactor>(FundFactor.class, storage, "fund-factor.csv");
+
 }
