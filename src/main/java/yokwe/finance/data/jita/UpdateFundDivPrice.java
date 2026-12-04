@@ -41,6 +41,8 @@ public class UpdateFundDivPrice extends UpdateBase {
 	private static final Duration SLEEP_BETWEEN_RETRY   = Duration.ofMillis(2000);
 	private static final Duration SLEEP_BETWEEN_DOWNLOAD = Duration.ofMillis(100);
 
+	private static final int      MAX_DATA_YEARS = 10;
+
 	@Override
 	public void update() {
 		Storage.initialize();
@@ -120,9 +122,11 @@ public class UpdateFundDivPrice extends UpdateBase {
 	}
 
 
-
 	void update(List<FundInfoJP> list) {
 		logger.info("update   {}", list.size());
+
+		var epoch = LocalDate.now().minusYears(MAX_DATA_YEARS).minusMonths(1);
+
 		int count = 0;
 		for(var e: list) {
 			var isinCode = e.isinCode;
@@ -152,6 +156,7 @@ public class UpdateFundDivPrice extends UpdateBase {
 
 					priceList.add(new FundPrice(date, price, nav));
 				}
+				priceList.removeIf(o -> o.date.isBefore(epoch));
 
 				StorageJITA.FundPrice.save(isinCode, priceList);
 			}
@@ -168,6 +173,7 @@ public class UpdateFundDivPrice extends UpdateBase {
 						divList.add(new DailyValue(date, div));
 					}
 				}
+				divList.removeIf(o -> o.date.isBefore(epoch));
 
 				StorageJITA.FundDiv.save(isinCode, divList);
 			}
