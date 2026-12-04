@@ -11,10 +11,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import yokwe.finance.data.analysis.StorageAnalysis;
-import yokwe.finance.data.jita.StorageJITA;
 import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.moneybu.StorageMoneybu;
-import yokwe.finance.data.type.DailyValue;
 import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.finance.stock.jp.StorageStockJP;
 import yokwe.util.Makefile;
@@ -30,17 +28,18 @@ public class UpdateReport extends UpdateBase {
 
 	public static Makefile MAKEFILE = Makefile.builder().
 		input(
+			StorageAnalysis.ForeignTaxAdjusted,
 			StorageJPX.StockTradeJPX,
 			StorageJPX.MarketMakerCSV,
-			StorageJPX.PriceHistoryDayCSV,
 			StorageStockJP.StockInfoJP,
-			StorageStockJP.StockDiv,
 			StorageFundJP.FundInfo,
-			StorageFundJP.FundNAV,
-			StorageAnalysis.ForeignTaxAdjusted,
-			StorageMoneybu.StockInfoMoneybu
+			StorageMoneybu.StockInfoMoneybu,
+
+			StorageStockJP.StockPrice,
+			StorageStockJP.StockDiv,
+			StorageFundJP.FundNAV
 			).
-		output(StorageReportETF.ReportCSV, StorageReportETF.ReportODS).
+		output(StorageReportETF.ReportODS).
 		build();
 
 	public static void main(String[] args) {
@@ -67,12 +66,10 @@ public class UpdateReport extends UpdateBase {
 		logger.info("marketMaker {}", marketMakerMap.size());
 		logger.info("moneybu     {}", moneybuMap.size());
 
-		var stockList = StorageFundJP.FundInfo.getList().stream().filter(o -> !o.stockCode.isEmpty()).collect(Collectors.toList());
-		logger.info("stockList  {}", stockList.size());
-		stockList.removeIf(o -> !moneybuMap.containsKey(o.stockCode));
-		logger.info("stockList  {}", stockList.size());
+		var fundList = fundInfoMap.values().stream().collect(Collectors.toList());
+		logger.info("fundList    {}", fundList.size());
 
-		var list = new ArrayList<ReportForm>(stockList.size());
+		var list = new ArrayList<ReportForm>(fundList.size());
 
 		int countA = 0;
 		int countB = 0;
@@ -83,54 +80,13 @@ public class UpdateReport extends UpdateBase {
 		int countF = 0;
 		int countG = 0;
 
-		for(var e: stockList) {
+		for(var e: fundList) {
 			var stockCode = e.stockCode;
 			var isinCode  = e.isinCode;
 
-			var priceOHLCVList = StorageJPX.PriceHistoryDayCSV.getList(stockCode);
-
-			var priceList = priceOHLCVList.stream().map(o -> new DailyValue(o.date, o.close)).collect(Collectors.toList());
-			var navList   = StorageFundJP.FundNAV.getList(isinCode);
+			var priceList = StorageStockJP.StockPrice.getList(stockCode);
 			var divList   = StorageStockJP.StockDiv.getList(stockCode);
-
-			// create divList from fundDivLst if possible
-			{
-				var fundDivList = StorageJITA.FundDiv.getList(isinCode);
-
-				if (!divList.isEmpty() && !fundDivList.isEmpty()) {
-					DailyValue stockDiv = null;
-					DailyValue fundDiv  = null;
-
-					// find non zero in divList
-					for(var ee: divList.reversed()) {
-						if (ee.value.compareTo(BigDecimal.ZERO) != 0) {
-							stockDiv = ee;
-							break;
-						}
-					}
-					// find correspondence element of fundDivList
-					if (stockDiv != null) {
-						for(var ee: fundDivList) {
-							if (ee.date.equals(stockDiv.date)) {
-								fundDiv = ee;
-								break;
-							}
-						}
-					}
-
-					if (stockDiv != null && fundDiv != null) {
-						countE++;
-						var factor = stockDiv.value.divide(fundDiv.value, 5, RoundingMode.HALF_EVEN).stripTrailingZeros();
-//						logger.info("AA  {}  {}  {}  {}  {}", stockCode, stockDiv.date, stockDiv.value, fundDiv.value, factor.toPlainString());
-//						logger.info("AA  {}  {}  {}  {}", stockCode, divList.size(), fundDivList.size(), factor.toPlainString());
-						divList = fundDivList.stream().map(o -> new DailyValue(o.date, o.value.multiply(factor).stripTrailingZeros())).collect(Collectors.toList());
-					} else {
-						countF++;
-					}
-				} else {
-					countG++;
-				}
-			}
+			var navList   = StorageFundJP.FundNAV.getList(isinCode);
 
 			var lastPrice = priceList.getLast();
 
@@ -139,13 +95,6 @@ public class UpdateReport extends UpdateBase {
 				logger.error("unexpected stockCode");
 				logger.error("  {}!", stockCode);
 				throw new UnexpectedException("unexpected stockCode");
-			}
-
-			var fundInfo = fundInfoMap.get(isinCode);
-			if (fundInfo == null) {
-				logger.error("unexpected isinCode");
-				logger.error("  {}!", isinCode);
-				throw new UnexpectedException("unexpected isinCode");
 			}
 
 			var liquidity = liquidityMap.get(stockCode);
@@ -177,7 +126,7 @@ public class UpdateReport extends UpdateBase {
 			info.name       = e.name;
 			info.management = StringUtil.toFullWidth(marketMaker.managementCompany);
 			info.inception  = e.inceptionDate;
-			info.age        = durationInYearMonth(fundInfo.inceptionDate, lastPrice.date);
+			info.age        = durationInYearMonth(e.inceptionDate, lastPrice.date);
 			info.index      = StringUtil.toFullWidth(marketMaker.indexName.strip());
 
 			info.area       = e.investingAsset;
@@ -239,7 +188,6 @@ public class UpdateReport extends UpdateBase {
 			} else {
 				info.divYieldLast = divList.getLast().value.multiply(BigDecimal.valueOf(info.divc)).divide(lastPrice.value, 4, RoundingMode.HALF_EVEN);
 			}
-
 
 			list.add(info);
 		}
