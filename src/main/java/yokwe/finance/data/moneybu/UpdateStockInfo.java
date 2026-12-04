@@ -136,10 +136,6 @@ public class UpdateStockInfo extends UpdateBase {
 					stockInfo.divValue = entry.getValue();
 				}
 
-				stockInfo.priceDate  = toLocalDate(raw.data.priceDate);
-				stockInfo.priceStock = raw.data.price;
-				stockInfo.priceFund  = (raw.data.nav == null) ? BigDecimal.ZERO  : new BigDecimal(raw.data.nav.replace(",", ""));
-
 				stockInfo.category   = raw.data.categoryName;
 				stockInfo.inav       = raw.data.inav == 1;
 
