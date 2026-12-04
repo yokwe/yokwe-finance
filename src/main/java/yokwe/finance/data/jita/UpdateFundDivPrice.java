@@ -45,6 +45,8 @@ public class UpdateFundDivPrice extends UpdateBase {
 	public void update() {
 		Storage.initialize();
 
+		gracePeriod = Duration.ofHours(20);
+
 		var list = StorageJITA.FundInfoJITA.getList();
 		logger.info("list     {}", list.size());
 		list.removeIf(o -> LocalDate.now().isBefore(o.inceptionDate));
@@ -119,8 +121,7 @@ public class UpdateFundDivPrice extends UpdateBase {
 
 
 
-	void update(List<FundInfoJP> fundInfoList) {
-		var list = fundInfoList.stream().filter(o -> needsUpdate(StorageJITA.FundPrice.getFile(o.isinCode)) || needsUpdate(StorageJITA.FundDiv.getFile(o.isinCode))).collect(Collectors.toList());
+	void update(List<FundInfoJP> list) {
 		logger.info("update   {}", list.size());
 		int count = 0;
 		for(var e: list) {
@@ -128,41 +129,43 @@ public class UpdateFundDivPrice extends UpdateBase {
 			var name     = e.name;
 
 			if ((++count % 500) == 1) {
-				logger.info("{}  /  {}  {}", count, fundInfoList.size(), isinCode);
+				logger.info("{}  /  {}  {}", count, list.size(), isinCode);
 			} else {
 //				logger.info("{}  /  {}  {}", count, fundInfoList.size(), isinCode);
 			}
 
 			var dataList = CSVUtil.read(CSV.class).file(StorageJITA.FundDivPrice.getFile(isinCode));
+			// sanity check
 			if (dataList == null) {
 				dataList = new ArrayList<CSV>(0);
 				logger.info("no data  {}  {}", isinCode, name);
 			}
+
 			// save fund price
-			if (needsUpdate(StorageJITA.FundPrice.getFile(isinCode))) {
-				var fundPriceList = new ArrayList<FundPrice>(fundInfoList.size());
+			{
+				var priceList = new ArrayList<FundPrice>(dataList.size());
 
 				for(var data: dataList) {
 					var date = toLocalDate(data.date);
 					var price = new BigDecimal(data.price);
 					var nav   = new BigDecimal(data.nav).movePointRight(6); // convert million to number
 
-					fundPriceList.add(new FundPrice(date, price, nav));
+					priceList.add(new FundPrice(date, price, nav));
 				}
 
-				StorageJITA.FundPrice.save(isinCode, fundPriceList);
+				StorageJITA.FundPrice.save(isinCode, priceList);
 			}
 
-			// save dist
-			if (needsUpdate(StorageJITA.FundDiv.getFile(isinCode))) {
-				var divList = new ArrayList<DailyValue>();
+			// save fund div
+			{
+				var divList = new ArrayList<DailyValue>(dataList.size());
 
 				for(var data: dataList) {
 					if (!data.div.isEmpty()) {
 						var date = toLocalDate(data.date);
-						var nav  = new BigDecimal(data.nav);
+						var div  = new BigDecimal(data.div);
 
-						divList.add(new DailyValue(date, nav));
+						divList.add(new DailyValue(date, div));
 					}
 				}
 
