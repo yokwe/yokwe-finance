@@ -13,6 +13,7 @@ public class StockTradeJP implements Comparable<StockTradeJP> {
 	public int        days;
 
 	public BigDecimal liquidity; // 0.00 - 1.00
+	public int        tradeUnit;
 
 	// below is average of last 10 days or less
 	public long  volume;
