@@ -8,7 +8,6 @@ import java.util.List;
 
 import org.apache.hc.core5.http2.HttpVersionPolicy;
 
-import yokwe.finance.data.type.CodeName;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.util.Makefile;
 import yokwe.util.http.Download;
@@ -19,11 +18,11 @@ import yokwe.util.http.RequesterBuilder;
 import yokwe.util.http.Task;
 import yokwe.util.update.UpdateComplexTask;
 
-public class UpdateStockIntraJSON extends UpdateComplexTask<CodeName> {
+public class UpdateStockIntraJSON extends UpdateComplexTask<StockCodeName> {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockListJPX).
+		input(StorageJPX.StockCodeNameJPX).
 		output(StorageJPX.StockIntraJSON).
 		build();
 
@@ -40,25 +39,25 @@ public class UpdateStockIntraJSON extends UpdateComplexTask<CodeName> {
 
 
 	@Override
-	protected List<CodeName> getList() {
-		return StorageJPX.StockListJPX.getList();
+	protected List<StockCodeName> getList() {
+		return StorageJPX.StockCodeNameJPX.getList();
 	}
 
 	@Override
-	protected void deleteUnknownFile(List<CodeName> stockList) {
-		var validNameList = stockList.stream().map(o -> o.code).toList();
+	protected void deleteUnknownFile(List<StockCodeName> stockList) {
+		var validNameList = stockList.stream().map(o -> o.stockCode).toList();
 		StorageJPX.StockIntraJSON.deleteUnknownFile(validNameList, false);
 	}
 
 	@Override
-	protected List<Task> getTaskList(List<CodeName> stockList) {
+	protected List<Task> getTaskList(List<StockCodeName> stockList) {
 		var list = new ArrayList<Task>();
 
 		for(var stock: stockList) {
-			var code = stock.code;
-			var file = StorageJPX.StockIntraJSON.getFile(code);
+			var stockCode = stock.stockCode;
+			var file = StorageJPX.StockIntraJSON.getFile(stockCode);
 			if (file.length() == 0 || needsUpdate(file)) {
-				var url = getURL(code);
+				var url = getURL(stockCode);
 				list.add(FileTask.get(url, file));
 			}
 		}
@@ -128,7 +127,7 @@ public class UpdateStockIntraJSON extends UpdateComplexTask<CodeName> {
 	}
 
 	@Override
-	protected void updateFile(List<CodeName> stockList) {
+	protected void updateFile(List<StockCodeName> stockList) {
 		// touch file
 		StorageJPX.StockIntraJSON.touch();
 	}
