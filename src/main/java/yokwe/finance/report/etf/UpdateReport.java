@@ -129,8 +129,8 @@ public class UpdateReport extends UpdateBase {
 			info.age        = durationInYearMonth(e.inceptionDate, lastPrice.date);
 			info.index      = StringUtil.toFullWidth(marketMaker.indexName.strip());
 
-			info.area       = e.investingAsset;
-			info.asset      = e.investingArea;
+			info.area       = e.investingArea;
+			info.asset      = e.investingAsset;
 			info.foreignTax = taxAdjustedSet.contains(e.stockCode) ? "Y" : "N";
 
 			info.expenseRatio   = e.expenseRatio;
