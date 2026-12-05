@@ -155,7 +155,7 @@ public class UpdateStockTrade extends UpdateBase {
 				value  += v * e.close.doubleValue();
 			}
 
-			var tradeUnit = Long.parseLong(data.LOSH);
+			var tradeUnit = Integer.parseInt(data.LOSH);
 
 			var days = liquidityMap.size();
 
@@ -174,6 +174,7 @@ public class UpdateStockTrade extends UpdateBase {
 			stockTrade.dateLast   = dateLast;
 			stockTrade.days       = days;
 			stockTrade.liquidity  = liquidity;
+			stockTrade.tradeUnit  = tradeUnit;
 			stockTrade.volume     = volume / days;
 			stockTrade.units      = volume / (days * tradeUnit);
 			stockTrade.value      = value  / days;
