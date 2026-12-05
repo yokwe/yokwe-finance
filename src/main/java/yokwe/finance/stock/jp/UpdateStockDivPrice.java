@@ -42,8 +42,6 @@ public class UpdateStockDivPrice extends UpdateBase {
 		int countA = 0;
 		int countB = 0;
 		int countC = 0;
-		int countD = 0;
-		int countE = 0;
 		var scaleMap = new TreeMap<Integer, Integer>();
 
 		for(var e: list) {
@@ -63,17 +61,13 @@ public class UpdateStockDivPrice extends UpdateBase {
 				if (e.type.isETF()) {
 					var factor = factorMap.get(e.stockCode);
 					if (factor == null) {
-						countB++;
+						countA++;
 					} else {
+						countB++;
 						myScale = factor.scale();
-						if (myScale == 0) {
-							countC++;
-						} else {
-							countD++;
-						}
 					}
 				} else {
-					countE++;
+					countC++;
 				}
 				scale = myScale;
 
@@ -113,8 +107,6 @@ public class UpdateStockDivPrice extends UpdateBase {
 		logger.info("countA    {}", countA);
 		logger.info("countB    {}", countB);
 		logger.info("countC    {}", countC);
-		logger.info("countD    {}", countD);
-		logger.info("countE    {}", countE);
 		logger.info("scaleMap  {}", scaleMap);
 
 		StorageStockJP.StockDiv.touch();
