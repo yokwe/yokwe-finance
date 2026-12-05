@@ -118,8 +118,8 @@ update-all-debug:
 	( make -f tmp/update-all.make -n update-all ) | cat -n
 
 update-report-jp:
-	( make -f tmp/update-all.make -n update-report-stock-jp update-report-fund-jp ) | tee tmp/update-all.bash | cat -n
-	( make -f tmp/update-all.make    update-report-stock-jp update-report-fund-jp )
+	( make -f tmp/update-all.make -n update-report-stock-jp update-report-fund-jp update-report-etf ) | tee tmp/update-all.bash | cat -n
+	( make -f tmp/update-all.make    update-report-stock-jp update-report-fund-jp update-report-etf )
 	
 update-report-us:
 	( make -f tmp/update-all.make -n update-report-stock-us ) | tee tmp/update-all.bash | cat -n
