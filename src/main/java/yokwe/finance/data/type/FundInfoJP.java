@@ -46,10 +46,10 @@ public class FundInfoJP implements Comparable<FundInfoJP> {
 
     // 単位型 追加型
     public String            fundType;
-    // 投資対象資産
-    public String            investingAsset;
     // 投資対象地域
     public String            investingArea;
+    // 投資対象資産
+    public String            investingAsset;
     // インデックスファンド区分
     public String            indexFundType;
 
