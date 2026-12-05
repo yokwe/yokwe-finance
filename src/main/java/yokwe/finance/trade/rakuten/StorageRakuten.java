@@ -5,7 +5,7 @@ import yokwe.finance.trade.type.Trade;
 import yokwe.util.Storage;
 
 public class StorageRakuten {
-	public static final Storage storage = StorageTrade.storage.getStorage("rakuten");
+	static final Storage storage = StorageTrade.storage.getStorage("rakuten");
 
 	public static final Storage.LoadSaveFileList<Trade>
 		TradeRakuten = new Storage.LoadSaveFileList<Trade>(Trade.class, storage, "trade-rakuten.csv");

@@ -5,9 +5,11 @@ import yokwe.finance.data.type.ForeignTaxAdjusted;
 import yokwe.util.Storage;
 
 public class StorageAnalysis {
-	public static final Storage storage = StorageData.storage.getStorage("analysis");
+	static final Storage storage = StorageData.storage.getStorage("analysis");
 
-	// foreign double tax adjustment
+	//
+	// public
+	//
 	public static final Storage.LoadSaveFileList<ForeignTaxAdjusted>
 		ForeignTaxAdjusted = new Storage.LoadSaveFileList<ForeignTaxAdjusted>(ForeignTaxAdjusted.class,  storage, "foreign-tax-adjusted.csv");
 }
