@@ -42,7 +42,7 @@ public class UpdateTradingFundJP extends UpdateBase {
 		String url     = "https://www.smbcnikko.co.jp/products/inv/direct_fee/csv/coursedata.csv";
 
 		var string = HttpUtil.getInstance().withCharset(CHARSET).downloadString(url);
-		StorageNikko.CourceData.save(string);
+		StorageNikko.CourseData.save(string);
 		logger.info("courdata.csv  {}", string.length());
 	}
 
@@ -53,7 +53,7 @@ public class UpdateTradingFundJP extends UpdateBase {
 		var pat     = Pattern.compile("(?<percent>[0-9]+\\.[0-9]+)％");
 		var patFund = Pattern.compile("銘柄コード：(?<nikkoCode>.{4})　投信協会コード：(?<fundCode>.{8})");
 
-		var dataList = CSVUtil.read(CourseData.class).withHeader(false).withSeparator('|').file(new StringReader(StorageNikko.CourceData.load()));
+		var dataList = CSVUtil.read(CourseData.class).withHeader(false).withSeparator('|').file(new StringReader(StorageNikko.CourseData.load()));
 		logger.info("dataList  {}", dataList.size());
 
 		var fundInfoMap = StorageNikko.FundInfoNikko.load().stream().collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
