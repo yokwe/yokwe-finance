@@ -61,23 +61,15 @@ public class UpdateStockDivPrice extends UpdateBase {
 			{
 				int myScale = 0;
 				if (e.type.isETF()) {
-					// read data from StrageFund
-					var fundPriceList = StorageJITA.FundPrice.getList(isinCode).stream().map(o -> new DailyValue(o.date, o.price)).collect(Collectors.toList());
-					if (fundPriceList.isEmpty()) {
-						// foreign ISIN code
-						countA++;
-//						logger.info("AA  {}  {}  {}", stockCode, isinCode, e.name);
+					var factor = factorMap.get(e.stockCode);
+					if (factor == null) {
+						countB++;
 					} else {
-						var factor = factorMap.get(e.stockCode);
-						if (factor == null) {
-							countB++;
+						myScale = factor.scale();
+						if (myScale == 0) {
+							countC++;
 						} else {
-							myScale = factor.scale();
-							if (myScale == 0) {
-								countC++;
-							} else {
-								countD++;
-							}
+							countD++;
 						}
 					}
 				} else {
@@ -104,7 +96,7 @@ public class UpdateStockDivPrice extends UpdateBase {
 				List<DailyValue> divList;
 				if (e.type.isETF()) {
 					divList = StorageJITA.FundDiv.getList(isinCode).stream().map(o -> new DailyValue(o.date, o.value.movePointLeft(scale))).collect(Collectors.toList());
-				} else if (e.type.isREIT()) {
+				} else if (e.type.isREIT() || e.type.isInfra()) {
 					divList = StorageJREIT.JREITDiv.getList(stockCode);
 				} else {
 					divList = StorageJPX.StockDiv.getList(stockCode);
