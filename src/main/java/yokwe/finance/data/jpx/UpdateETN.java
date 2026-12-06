@@ -16,43 +16,43 @@ import yokwe.util.update.UpdateList;
 
 public class UpdateETN extends UpdateList<CodeName> {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
-		
+
 	public static Makefile MAKEFILE = Makefile.builder().
 		input().
 		output(StorageJPX.ETN).
 		build();
-	
+
 	public static void main(String[] args) {
 		callUpdate();
 	}
-	
+
 	// Current
 	// https://www.jpx.co.jp/equities/products/etns/issues/01.html
 	// https://www.jpx.co.jp/equities/products/etns/leveraged-inverse/01.html
 
 	private static final String URL_NORMAL   = "https://www.jpx.co.jp/equities/products/etns/issues/01.html";
 	private static final String URL_LEVERAGE = "https://www.jpx.co.jp/equities/products/etns/leveraged-inverse/01.html";
-	
+
 	@Override
 	protected List<CodeName> downloadFile() {
 		var normalList   = getList(URL_NORMAL);
 		var leverageList = getList(URL_LEVERAGE);
-		
+
 		logger.info("normal    {}", normalList.size());
 		logger.info("leverage  {}", leverageList.size());
-		
+
 		return Stream.concat(normalList.stream(), leverageList.stream()).collect(Collectors.toList());
 	}
 	private static List<CodeName> getList(String url) {
 		var page = HttpUtil.getInstance().downloadString(url);
-		
+
 		List<CodeName> list = new ArrayList<>();
 		for(var e: ETNInfo.getInstance(page)) {
 			var code = StockCodeJP.toStockCode5(e.stockCode);
-			var name = StockCodeName.getName(code, e.name);
+			var name = e.name;
 			list.add(new CodeName(code, name));
 		}
-		
+
 		return list;
 	}
 	public static class ETNInfo {
@@ -70,25 +70,25 @@ public class UpdateETN extends UpdateList<CodeName> {
 		public static List<ETNInfo> getInstance(String page) {
 			return ScrapeUtil.getList(ETNInfo.class, PAT, page);
 		}
-		
+
 		public String indexName;
 		public String stockCode;
 		public String name;
 		public String expenseRatio;
-		
+
 		public ETNInfo(String indexName, String stockCode, String name, String expenseRatio) {
 			this.indexName    = indexName;
 			this.stockCode    = stockCode;
 			this.name         = name;
 			this.expenseRatio = expenseRatio;
 		}
-		
+
 		@Override
 		public String toString() {
 			return ToString.withFieldName(this);
 		}
 	}
-	
+
 	@Override
 	protected void updateFile(List<CodeName> list) {
 		checkDuplicateKey(list, o -> o.code);

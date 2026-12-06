@@ -72,9 +72,6 @@ public class UpdateStockCodeName extends UpdateBase {
 		checkDuplicateKey(list, o -> o.isinCode);
 
 		save(list, StorageJPX.StockCodeNameJPX); // use save for make
-
-		// sanity check
-		StockCodeName.checkStockCodeName();
 	}
 
 
@@ -88,11 +85,11 @@ public class UpdateStockCodeName extends UpdateBase {
 		typeMap.put("83010", Type.CERTIFICATE); // 日本銀行
 		typeMap.put("84210", Type.CERTIFICATE); // 信金中央金庫
 
-		typeMap.put("グロース",           Type.DOMESTIC_GROWTH);
-		typeMap.put("プライム",           Type.DOMESTIC_PRIME);
-		typeMap.put("スタンダード",       Type.DOMESTIC_STANDARD);
-		typeMap.put("外国株グロース",     Type.FOREIGN_GROWTH);
-		typeMap.put("外国株プライム",     Type.FOREIGN_PRIME);
-		typeMap.put("外国株スタンダード", Type.FOREIGN_STANDARD);
+		typeMap.put("グロース",           Type.STOCK);
+		typeMap.put("プライム",           Type.STOCK);
+		typeMap.put("スタンダード",       Type.STOCK);
+		typeMap.put("外国株グロース",     Type.STOCK);
+		typeMap.put("外国株プライム",     Type.STOCK);
+		typeMap.put("外国株スタンダード", Type.STOCK);
 	}
 }

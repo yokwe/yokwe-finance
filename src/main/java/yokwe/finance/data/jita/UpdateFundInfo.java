@@ -7,12 +7,13 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import yokwe.finance.data.analysis.StorageAnalysis;
-import yokwe.finance.data.jpx.StockCodeName;
+import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.type.FundInfoJP;
 import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
@@ -136,10 +137,12 @@ public class UpdateFundInfo extends UpdateBase {
 		StorageJITA.FundInfoJITA.save(list);
 	}
 
+	private static final Map<String, String> STOCK_CODE_MAP = StorageJPX.StockCodeNameJPX.getList().stream().collect(Collectors.toMap(o -> o.isinCode, o -> o.stockCode));
+	//                       isinCode stockCode
 	private FundInfoJP toFundInfo(FundDataSearch.ResultInfo resultInfo) {
 		String    isinCode       = resultInfo.isinCd;
 		String    fundCode       = resultInfo.associFundCd;
-		String    stockCode      = StockCodeName.getStockCode(isinCode, "");
+		String    stockCode      = STOCK_CODE_MAP.getOrDefault(isinCode, "");
 
 		LocalDate listingDate;
 		{

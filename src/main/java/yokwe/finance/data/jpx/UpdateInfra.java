@@ -35,7 +35,7 @@ public class UpdateInfra extends UpdateBase {
 		List<CodeName> list = new ArrayList<>();
 		for(var e: InfraInfo.getInstance(page)) {
 			var code = StockCodeJP.toStockCode5(e.stockCode);
-			var name = StockCodeName.getName(code, e.name);
+			var name = e.name;
 			list.add(new CodeName(code, name));
 		}
 

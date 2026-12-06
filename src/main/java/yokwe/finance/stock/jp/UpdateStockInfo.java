@@ -58,8 +58,8 @@ public class UpdateStockInfo extends UpdateBase {
 			String isinCode  = stock.isinCode;
 			int    tradeUnit = stockTrade.tradeUnit;
 			Type   type      = stock.type;
-			String sector    = type.simpleType.toString(); // set default value for now
-			String industry  = type.simpleType.toString(); // set default value for now
+			String sector    = type.toString(); // set default value for now
+			String industry  = type.toString(); // set default value for now
 			String name      = stock.name;
 
 			// update sector and industry
@@ -77,7 +77,7 @@ public class UpdateStockInfo extends UpdateBase {
 						industry = "ETF-" + fundInfo.investingArea;
 					}
 				} else {
-					sector = (foreignRegistered ? "外国籍-" : "") + type.simpleType.name();
+					sector = (foreignRegistered ? "外国籍-" : "") + type.toString();
 					industry = moneybu.category;
 				}
 			} else if (type.isREIT() || type.isInfra()) {

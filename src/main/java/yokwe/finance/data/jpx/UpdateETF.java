@@ -14,56 +14,56 @@ import yokwe.util.update.UpdateBase;
 
 public class UpdateETF extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
-	
+
 	public static Makefile MAKEFILE = Makefile.builder().
 		input().
 		output(StorageJPX.ETF).
 		build();
-	
+
 	public static void main(String[] args) {
 		callUpdate();
 	}
-	
+
 	// Current
 	// https://www.jpx.co.jp/equities/products/etfs/issues/01.html
 	// https://www.jpx.co.jp/equities/products/etfs/leveraged-inverse/01.html
-	
+
 	// Delist
 	// https://www.jpx.co.jp/equities/products/etfs/delisting/index.html
-	
+
 	// New
 	// https://www.jpx.co.jp/equities/products/etfs/issues/index.html
-	
-	
+
+
 	private static final String URL_NORMAL   = "https://www.jpx.co.jp/equities/products/etfs/issues/01.html";
 	private static final String URL_LEVERAGE = "https://www.jpx.co.jp/equities/products/etfs/leveraged-inverse/01.html";
-	
+
 	@Override
 	public void update() {
 		var normalList   = getList(URL_NORMAL);
 		var leverageList = getList(URL_LEVERAGE);
-		
+
 		logger.info("normal    {}", normalList.size());
 		logger.info("leverage  {}", leverageList.size());
-		
+
 		var list = new ArrayList<CodeName>(normalList.size() + leverageList.size());
 		list.addAll(normalList);
 		list.addAll(leverageList);
-		
+
 		// sanity check
 		checkDuplicateKey(list, o -> o.code);
 		save(list, StorageJPX.ETF); // use save for make
 	}
 	private List<CodeName> getList(String url) {
 		var page = HttpUtil.getInstance().downloadString(url);
-		
+
 		List<CodeName> list = new ArrayList<>();
 		for(var e: ETFInfo.getInstance(page)) {
 			var code = StockCodeJP.toStockCode5(e.stockCode);
-			var name = StockCodeName.getName(code, e.name);
+			var name = e.name;
 			list.add(new CodeName(code, name));
 		}
-		
+
 		return list;
 	}
 	protected static class ETFInfo {
@@ -80,19 +80,19 @@ public class UpdateETF extends UpdateBase {
 		public static List<ETFInfo> getInstance(String page) {
 			return ScrapeUtil.getList(ETFInfo.class, PAT, page);
 		}
-		
+
 		public String indexName;
 		public String stockCode;
 		public String name;
 		public String expenseRatio;
-		
+
 		public ETFInfo(String indexName, String stockCode, String name, String expenseRatio) {
 			this.indexName    = indexName;
 			this.stockCode    = stockCode;
 			this.name         = name;
 			this.expenseRatio = expenseRatio;
 		}
-		
+
 		@Override
 		public String toString() {
 			return ToString.withFieldName(this);

@@ -13,43 +13,27 @@ public final class StockInfoJP implements Comparable<StockInfoJP> {
 		NEW,
 	}
 	public enum Type {
-		// STOCK
-		DOMESTIC_PRIME(SimpleType.STOCK),
-		DOMESTIC_STANDARD(SimpleType.STOCK),
-		DOMESTIC_GROWTH(SimpleType.STOCK),
-		FOREIGN_PRIME(SimpleType.STOCK),
-		FOREIGN_STANDARD(SimpleType.STOCK),
-		FOREIGN_GROWTH(SimpleType.STOCK),
-		// ETF
-		ETF(SimpleType.ETF),
-		// ETN
-		ETN(SimpleType.ETN),
-		// REIT
-		REIT(SimpleType.REIT),
-		INFRA(SimpleType.INFRA),
-		// OTHER
-		CERTIFICATE(SimpleType.OTHER);
-
-		public final SimpleType simpleType;
-
-		private Type(SimpleType simpleType) {
-			this.simpleType = simpleType;
-		}
+		STOCK,
+		ETF,
+		ETN,
+		REIT,
+		INFRA,
+		CERTIFICATE;
 
 		public boolean isStock() {
-			return this.simpleType == SimpleType.STOCK;
+			return this == STOCK;
 		}
 		public boolean isETF() {
-			return this.simpleType == SimpleType.ETF;
+			return this == ETF;
 		}
 		public boolean isETN() {
-			return this.simpleType == SimpleType.ETN;
+			return this == ETN;
 		}
 		public boolean isREIT() {
-			return this.simpleType == SimpleType.REIT;
+			return this == REIT;
 		}
 		public boolean isInfra() {
-			return this.simpleType == SimpleType.INFRA;
+			return this == INFRA;
 		}
 	}
 

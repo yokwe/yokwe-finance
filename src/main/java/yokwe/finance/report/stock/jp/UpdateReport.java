@@ -108,7 +108,7 @@ public class UpdateReport extends UpdateBase {
 
 				ReportForm report = new ReportForm();
 				report.stockCode = stockCode;
-				report.type      = stockInfo.type.simpleType.toString();
+				report.type      = stockInfo.type.toString();
 				report.sector    = stockInfo.sector;
 				report.industry  = stockInfo.industry;
 				report.taxAdjust = taxAdjustSet.contains(stockCode) ? "1" : "0";
