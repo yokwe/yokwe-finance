@@ -3,6 +3,7 @@ package yokwe.finance.data.jpx;
 import java.math.BigDecimal;
 import java.time.Duration;
 
+import yokwe.finance.data.type.StockCodeJP;
 import yokwe.util.Makefile;
 import yokwe.util.URLUtil;
 import yokwe.util.http.HttpUtil;
@@ -42,7 +43,7 @@ public class UpdateMarketMaker extends UpdateBase {
 	}
 
 	void updateFile() {
-		if (needsUpdate(StorageJPX.MarketMakerCSV)) {
+		{
 			try {
 				LibreOffice.initialize();
 
@@ -61,7 +62,7 @@ public class UpdateMarketMaker extends UpdateBase {
 							if (e.stockCode.endsWith(".0")) {
 								e.stockCode = e.stockCode.replace(".0", "");
 							}
-							e.stockCode = e.stockCode + "0"; // make 5 digits
+							e.stockCode = StockCodeJP.toStockCode5(e.stockCode); // make 5 digits
 							{
 								var minimuOffer = new BigDecimal(e.minimumOffer).stripTrailingZeros();
 								e.minimumOffer = minimuOffer.toPlainString();
@@ -71,6 +72,11 @@ public class UpdateMarketMaker extends UpdateBase {
 							}
 							if (e.incentiveBPS.endsWith(".0")) {
 								e.incentiveBPS = e.incentiveBPS.replace(".0", "");
+							}
+
+							// remove new line in index name
+							if (e.indexName.contains("\n")) {
+								e.indexName = e.indexName.replace("\n", "");
 							}
 						}
 					}
