@@ -61,7 +61,7 @@ public class Utils {
 	private static String[] tokens = {
 		"update", "stock", "info", "fund", "div", "price", "nisa", "etf", "etn", "infra",
 		"kessan", "reit", "code", "name", "detail", "json", "list", "ohlcv", "value", "jreit",
-		"trading", "jp", "us", "company", "all", "fx", "rate", "intra", "day", "report",
+		"trading", "jpx", "jp", "us", "company", "all", "fx", "rate", "intra", "day", "report",
 		"score", "quotes", "stats", "trade", "webpage", "prestia", "marketmaker",
 		"history", "day", "week", "month"
 	};
