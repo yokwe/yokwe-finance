@@ -2,6 +2,7 @@ package yokwe.finance.data.jpx;
 
 import java.util.stream.Collectors;
 
+import yokwe.finance.data.jpx.UpdateStockInfoJPX.StockDetail;
 import yokwe.util.FileUtil;
 import yokwe.util.StringUtil;
 import yokwe.util.json.JSON;
@@ -16,7 +17,7 @@ public class A001 {
 		int countB = 0;
 
 		// FIXME compare name in stock list and stock detail
-		var list = StorageJPX.StockListJPX.getList();
+		var list = StorageJPX.StockCodeName.getList();
 		for(var e: list) {
 			var code = e.code;
 			var name = e.name;

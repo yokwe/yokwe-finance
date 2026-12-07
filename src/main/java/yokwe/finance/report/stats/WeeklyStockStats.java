@@ -33,7 +33,7 @@ public class WeeklyStockStats {
 	public static void main(String[] args) {
 		logger.info("START");
 
-		var list = StorageJPX.StockCodeNameJPX.getList();
+		var list = StorageJPX.StockInfoJPX.getList();
 		for(var e: list) {
 			var code      = e.stockCode;
 			var priceList = StorageJPX.StockPriceOHLCV.getList(code).stream().map(o -> new DailyValue(o.date, o.close)).collect(Collectors.toList());

@@ -6,11 +6,13 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import yokwe.finance.data.jpx.UpdateStockInfoJPX.StockDetail;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.finance.data.type.StockValueJP;
 import yokwe.util.Makefile;
 import yokwe.util.json.JSON;
 import yokwe.util.update.UpdateBase;
+
 
 public class UpdateStockValue extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();

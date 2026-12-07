@@ -23,7 +23,7 @@ public class UpdateNISAInfo extends UpdateSimpleGeneric<Void> {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockCodeNameJPX).
+		input(StorageJPX.StockInfoJPX).
 		output(StorageJITA.NISAInfo).
 		build();
 
@@ -90,7 +90,7 @@ public class UpdateNISAInfo extends UpdateSimpleGeneric<Void> {
 		// build list from listed
 		{
 			// stockCode to isinCode
-			var stockInfoMap = StorageJPX.StockCodeNameJPX.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
+			var stockInfoMap = StorageJPX.StockInfoJPX.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 
 			for (var data : StorageJITA.ListedFundForInvestor.getList()) {
 				var stockCode = StockCodeJP.toStockCode5(data.stockCode);

@@ -213,7 +213,7 @@ public abstract class ConverterBase {
 	private static final Map<String, String> NAME_MAP = new HashMap<String, String>();
 	//                       code    name
 	static {
-		StorageJPX.StockCodeNameJPX.getList().stream().forEach(o -> NAME_MAP.put(o.stockCode, o.name));
+		StorageJPX.StockInfoJPX.getList().stream().forEach(o -> NAME_MAP.put(o.stockCode, o.name));
 		StorageStockUS.StockCodeNameUS.getList().stream().forEach(o -> NAME_MAP.put(o.stockCode, o.name));
 		StorageJITA.FundInfoJITA.getList().stream().forEach(o -> NAME_MAP.put(o.isinCode, o.name));
 	}

@@ -20,7 +20,7 @@ public class UpdateStockInfo extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	protected static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockCodeNameJPX, StorageJITA.FundInfoJITA, StorageJREIT.JREITInfo, StorageYahoo.CompanyInfoJP, StorageMoneybu.StockInfoMoneybu).
+		input(StorageJPX.StockInfoJPX, StorageJITA.FundInfoJITA, StorageJREIT.JREITInfo, StorageYahoo.CompanyInfoJP, StorageMoneybu.StockInfoMoneybu).
 		output(StorageStockJP.StockInfoJP).
 		build();
 
@@ -30,7 +30,7 @@ public class UpdateStockInfo extends UpdateBase {
 
 	@Override
 	public void update() {
-		var stockList      = StorageJPX.StockCodeNameJPX.getList();
+		var stockList      = StorageJPX.StockInfoJPX.getList();
 		var stockTradeMap  = StorageJPX.StockTradeJPX.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var fundMap        = StorageJITA.FundInfoJITA.getList().stream().filter(o -> !o.stockCode.isEmpty()).collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var jreitMap       = StorageJREIT.JREITInfo.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));

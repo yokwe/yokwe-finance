@@ -18,7 +18,7 @@ public class UpdatePriceHistoryMonth extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockCodeNameJPX).
+		input(StorageJPX.StockInfoJPX).
 		output(StorageJPX.PriceHistoryMonthCSV).
 		build();
 
@@ -30,7 +30,7 @@ public class UpdatePriceHistoryMonth extends UpdateBase {
 	public void update() {
 		this.gracePeriod = Duration.ofHours(20);
 
-		var stockList = StorageJPX.StockCodeNameJPX.getList();
+		var stockList = StorageJPX.StockInfoJPX.getList();
 		stockList.removeIf(o -> !o.isinCode.startsWith("JP"));
 		logger.info("stockList {}", stockList.size());
 
@@ -52,10 +52,10 @@ public class UpdatePriceHistoryMonth extends UpdateBase {
 	private static final Storage.LoadSaveDirectoryString      loadSaveJSON = StorageJPX.PriceHistoryMonthJSON;
 	private static final Storage.LoadSaveDirectoryList<StockPrice> loadSaveCSV  = StorageJPX.PriceHistoryMonthCSV;
 
-	void download(List<StockCodeName> stockList) {
+	void download(List<StockInfoJPX> stockList) {
 		var http = HttpUtil.getInstance().withCharset("SHIFT_JIS");
 
-		var list = new ArrayList<StockCodeName>(stockList.size());
+		var list = new ArrayList<StockInfoJPX>(stockList.size());
 		for(var e: stockList) {
 			if (needsUpdate(loadSaveJSON.getFile(e.stockCode))) {
 				list.add(e);
@@ -88,8 +88,8 @@ public class UpdatePriceHistoryMonth extends UpdateBase {
 		return String.format(URL_TEMPLATE, StockCodeJP.toStockCode4(stockCode));
 	}
 
-	void update(List<StockCodeName> stockList) {
-		var list = new ArrayList<StockCodeName>(stockList.size());
+	void update(List<StockInfoJPX> stockList) {
+		var list = new ArrayList<StockInfoJPX>(stockList.size());
 		for(var e: stockList) {
 			if (needsUpdate(loadSaveCSV.getFile(e.stockCode))) {
 				list.add(e);

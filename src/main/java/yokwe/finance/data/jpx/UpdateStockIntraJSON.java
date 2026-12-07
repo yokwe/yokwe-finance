@@ -18,11 +18,11 @@ import yokwe.util.http.RequesterBuilder;
 import yokwe.util.http.Task;
 import yokwe.util.update.UpdateComplexTask;
 
-public class UpdateStockIntraJSON extends UpdateComplexTask<StockCodeName> {
+public class UpdateStockIntraJSON extends UpdateComplexTask<StockInfoJPX> {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockCodeNameJPX).
+		input(StorageJPX.StockInfoJPX).
 		output(StorageJPX.StockIntraJSON).
 		build();
 
@@ -39,18 +39,18 @@ public class UpdateStockIntraJSON extends UpdateComplexTask<StockCodeName> {
 
 
 	@Override
-	protected List<StockCodeName> getList() {
-		return StorageJPX.StockCodeNameJPX.getList();
+	protected List<StockInfoJPX> getList() {
+		return StorageJPX.StockInfoJPX.getList();
 	}
 
 	@Override
-	protected void deleteUnknownFile(List<StockCodeName> stockList) {
+	protected void deleteUnknownFile(List<StockInfoJPX> stockList) {
 		var validNameList = stockList.stream().map(o -> o.stockCode).toList();
 		StorageJPX.StockIntraJSON.deleteUnknownFile(validNameList, false);
 	}
 
 	@Override
-	protected List<Task> getTaskList(List<StockCodeName> stockList) {
+	protected List<Task> getTaskList(List<StockInfoJPX> stockList) {
 		var list = new ArrayList<Task>();
 
 		for(var stock: stockList) {
@@ -127,7 +127,7 @@ public class UpdateStockIntraJSON extends UpdateComplexTask<StockCodeName> {
 	}
 
 	@Override
-	protected void updateFile(List<StockCodeName> stockList) {
+	protected void updateFile(List<StockInfoJPX> stockList) {
 		// touch file
 		StorageJPX.StockIntraJSON.touch();
 	}

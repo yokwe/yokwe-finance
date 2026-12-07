@@ -137,7 +137,7 @@ public class UpdateFundInfo extends UpdateBase {
 		StorageJITA.FundInfoJITA.save(list);
 	}
 
-	private static final Map<String, String> STOCK_CODE_MAP = StorageJPX.StockCodeNameJPX.getList().stream().collect(Collectors.toMap(o -> o.isinCode, o -> o.stockCode));
+	private static final Map<String, String> STOCK_CODE_MAP = StorageJPX.StockInfoJPX.getList().stream().collect(Collectors.toMap(o -> o.isinCode, o -> o.stockCode));
 	//                       isinCode stockCode
 	private FundInfoJP toFundInfo(FundDataSearch.ResultInfo resultInfo) {
 		String    isinCode       = resultInfo.isinCd;

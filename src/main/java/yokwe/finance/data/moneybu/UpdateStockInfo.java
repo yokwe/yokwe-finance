@@ -27,7 +27,7 @@ public class UpdateStockInfo extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageMoneybu.StockListMoneybu, StorageJPX.StockCodeNameJPX).
+		input(StorageMoneybu.StockListMoneybu, StorageJPX.StockInfoJPX).
 		output(StorageMoneybu.StockInfoMoneybu).
 		build();
 
@@ -86,7 +86,7 @@ public class UpdateStockInfo extends UpdateBase {
 		//
 		var stockInfoList = new ArrayList<StockInfoMoneybu>(stockList.size());
 
-		var stockMap = StorageJPX.StockCodeNameJPX.getList().stream().collect(Collectors.toMap(o->o.stockCode, Function.identity()));
+		var stockMap = StorageJPX.StockInfoJPX.getList().stream().collect(Collectors.toMap(o->o.stockCode, Function.identity()));
 		var today    = LocalDate.now();
 
 		logger.info("update  {}", stockList.size());

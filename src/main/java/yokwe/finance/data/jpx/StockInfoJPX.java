@@ -4,7 +4,7 @@ import yokwe.finance.data.type.StockCodeJP;
 import yokwe.finance.data.type.StockInfoJP.Type;
 import yokwe.util.ToString;
 
-public final class StockCodeName implements Comparable<StockCodeName>{
+public final class StockInfoJPX implements Comparable<StockInfoJPX>{
 //	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public String stockCode;
@@ -12,7 +12,7 @@ public final class StockCodeName implements Comparable<StockCodeName>{
 	public Type   type;
 	public String name;
 
-	public StockCodeName(String stockCode, String isinCode, Type type, String name) {
+	public StockInfoJPX(String stockCode, String isinCode, Type type, String name) {
 		this.stockCode = stockCode;
 		this.isinCode  = isinCode;
 		this.type      = type;
@@ -24,7 +24,7 @@ public final class StockCodeName implements Comparable<StockCodeName>{
 	}
 
 	@Override
-	public int compareTo(StockCodeName that) {
+	public int compareTo(StockInfoJPX that) {
 		return this.stockCode.compareTo(that.stockCode);
 	}
 	@Override
@@ -32,8 +32,8 @@ public final class StockCodeName implements Comparable<StockCodeName>{
 		if (o == null) {
 			return false;
 		}
-		if (o instanceof StockCodeName) {
-			StockCodeName that = (StockCodeName)o;
+		if (o instanceof StockInfoJPX) {
+			StockInfoJPX that = (StockInfoJPX)o;
 			return this.stockCode.equals(that.stockCode) && this.isinCode.equals(that.isinCode) && this.type == that.type && this.name.equals(that.name);
 		} else {
 			return false;

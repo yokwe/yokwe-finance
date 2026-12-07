@@ -8,8 +8,9 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import yokwe.finance.data.type.StockPrice;
+import yokwe.finance.data.jpx.UpdateStockInfoJPX.StockDetail;
 import yokwe.finance.data.type.StockCodeJP;
+import yokwe.finance.data.type.StockPrice;
 import yokwe.util.Makefile;
 import yokwe.util.UnexpectedException;
 import yokwe.util.json.JSON;

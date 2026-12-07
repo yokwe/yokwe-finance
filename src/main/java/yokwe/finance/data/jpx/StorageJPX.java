@@ -33,14 +33,14 @@ public class StorageJPX {
 	public static final Storage.LoadSaveFileList<CodeName>
 		REIT = new Storage.LoadSaveFileList<>(CodeName.class,  storage, "reit.csv");
 
-	public static final Storage.LoadSaveFileList<StockCodeName>
-		StockCodeNameJPX = new Storage.LoadSaveFileList<StockCodeName>(StockCodeName.class, storage, "stock-code-name-jpx.csv");
+	public static final Storage.LoadSaveFileList<StockInfoJPX>
+		StockInfoJPX = new Storage.LoadSaveFileList<StockInfoJPX>(StockInfoJPX.class, storage, "stock-info-jpx.csv");
 
 	public static final Storage.LoadSaveDirectoryList<DailyValue>
 		StockDiv = new Storage.LoadSaveDirectoryList<DailyValue>(DailyValue.class, storage, "stock-div", o -> o + ".csv");
 
 	public static final Storage.LoadSaveFileList<CodeName>
-		StockListJPX = new Storage.LoadSaveFileList<CodeName>(CodeName.class, storage, "stock-list-jpx.csv");
+		StockCodeName = new Storage.LoadSaveFileList<CodeName>(CodeName.class, storage, "stock-code-name.csv");
 
 	public static final Storage.LoadSaveDirectoryList<StockPrice>
 		StockPriceOHLCV = new Storage.LoadSaveDirectoryList<StockPrice>(StockPrice.class, storage, "stock-price-ohlcv", o -> o + ".csv");

@@ -1,25 +1,23 @@
 package yokwe.finance.data.jpx;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 
+import yokwe.finance.data.type.CodeName;
 import yokwe.finance.data.type.StockCodeJP;
-import yokwe.finance.data.type.StockInfoJP;
-import yokwe.finance.data.type.StockInfoJP.Type;
 import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
 import yokwe.util.StringUtil;
-import yokwe.util.UnexpectedException;
+import yokwe.util.http.HttpUtil;
 import yokwe.util.json.JSON;
+import yokwe.util.json.JSON.Ignore;
 import yokwe.util.update.UpdateBase;
 
 public class UpdateStockCodeName extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockDetailJSON, StorageJPX.ETF, StorageJPX.ETN, StorageJPX.Infra, StorageJPX.REIT).
-		output(StorageJPX.StockCodeNameJPX).
+		input().
+		output(StorageJPX.StockCodeName).
 		build();
 
 	public static void main(String[] args) {
@@ -28,68 +26,132 @@ public class UpdateStockCodeName extends UpdateBase {
 
 	@Override
 	public void update() {
-		var jsonFileList = UpdateStockDetailJSON.getJSONFileList();
+		downloadFile();
+		updateFile();
+	}
 
-		var list = new ArrayList<StockCodeName>();
-		// build list from jsonFileList
-		for(var file: jsonFileList) {
-			var string = FileUtil.read().file(file);
-			var stockDetail = JSON.unmarshal(StockDetail.class, string);
-			if (stockDetail.section1 == null || stockDetail.section1.data == null) {
-				continue;
+	private void downloadFile() {
+		// delete files in StorageJPX.StockListJSON
+		FileUtil.deleteFile(StorageJPX.StockListJSON.getDir(), o -> o.isFile());
+
+		int pagecount = 99;
+		int count = 0;
+		for(var page = 1; page <= pagecount; page++) {
+			if ((++count % 10) == 1) {
+				logger.info("{}  /  {}", page, pagecount);
 			}
-			for(var e: stockDetail.section1.data.values()) {
-				// skip Tokyo Pro Markets
-				if (e.LISS_CNV.equals("TPM")) {
+
+			var string = downloadFile(page);
+			// save
+			StorageJPX.StockListJSON.save(String.format("%03d", page), string);
+
+			if (page == 1) {
+				// set pagecount from page content
+				var result = JSON.unmarshal(StockList.class, string);
+				pagecount = result.section1.pagecount;
+				logger.info("pagecount  {}", pagecount);
+			}
+		}
+		// touch file
+		StorageJPX.StockListJSON.touch();
+	}
+	private String downloadFile(int page) {
+		var urlFormat = "https://quote.jpx.co.jp/jpxhp/jcgi/wrap/qjsonp.aspx?F=ctl/stock_list&page=%d&refindex=%%2BTTCODE&maxdisp=100";
+		var referer   = "https://quote.jpx.co.jp/jpxhp/main/index.aspx?f=stock_list&key7=";
+		var url       = String.format(urlFormat, page);
+
+		return HttpUtil.getInstance().withReferer(referer).downloadString(url);
+	}
+
+	private void updateFile() {
+		var list = new ArrayList<CodeName>();
+
+		var fileList = FileUtil.listFile(StorageJPX.StockListJSON.getDir(), o -> o.getName().endsWith(".json"));
+		for(var file: fileList) {
+			var string = FileUtil.read().file(file);
+			var json   = JSON.unmarshal(StockList.class, string);
+
+			for(var e: json.section1.data) {
+				if (e.LISS.equals("TPM")) {
 					continue;
 				}
-				// skip if no history price  -- before inception date
-				if (e.A_HISTDAYL.isEmpty()) {
-					continue;
-				}
-
-				var stockCode = StockCodeJP.toStockCode5(e.TTCODE.replace("/T", ""));
-				var isinCode  = e.ISIN;
-				var name      = StringUtil.toFullWidth(e.FLLN).replace("　　", "　");
-
-				var type = typeMap.get(stockCode);
-				if (type == null) {
-					type = typeMap.get(e.LISS_CNV);
-				}
-				if (type == null) {
-					logger.error("Unexpected type");
-					logger.error("  stockCode  {}", stockCode);
-					logger.error("  LISS_CNV   {}", e.LISS_CNV);
-					throw new UnexpectedException("Unexpected type");
-				}
-
-				list.add(new StockCodeName(stockCode, isinCode, type, name));
+				var code = StockCodeJP.toStockCode5(e.BICD);
+				var name = StringUtil.toFullWidth(e.FLLN).replace("　　", "　");
+				list.add(new CodeName(code, name));
 			}
 		}
 
-		// sanity check
-		checkDuplicateKey(list, o -> o.stockCode);
-		checkDuplicateKey(list, o -> o.isinCode);
-
-		save(list, StorageJPX.StockCodeNameJPX); // use save for make
+		save(list, StorageJPX.StockCodeName); // use save for make
 	}
 
 
-	private static final Map<String, Type> typeMap = new HashMap<>();
-	//                       code
-	static {
-		StorageJPX.ETF.  getList().stream().forEach(o -> typeMap.put(o.code, StockInfoJP.Type.ETF));
-		StorageJPX.ETN.  getList().stream().forEach(o -> typeMap.put(o.code, StockInfoJP.Type.ETN));
-		StorageJPX.Infra.getList().stream().forEach(o -> typeMap.put(o.code, StockInfoJP.Type.INFRA));
-		StorageJPX.REIT. getList().stream().forEach(o -> typeMap.put(o.code, StockInfoJP.Type.REIT));
-		typeMap.put("83010", Type.CERTIFICATE); // 日本銀行
-		typeMap.put("84210", Type.CERTIFICATE); // 信金中央金庫
+	static class StockList {
+		public static class Data {
+	        public String BICD;      // "1301"
+	        public String DPP;       // 現在値 "4,110"
+	        public String DPPT;      // 売買時刻 "15:30"
+	        public String DV;        // 出来高 1000株 "31.8"
+	        @Ignore
+	        public String DYRP;      // 前日比パーセント "+0.12"
+	        @Ignore
+	        public String DYWP;      // 前日比 "+5"
+	        @Ignore
+	        public String EXDV;      // "0000"
+	        public String FLLN;      // 名前 "極洋"
+	        @Ignore
+	        public String FLLNE;     // 名前英語 "KYOKUYO CO., LTD."
+	        @Ignore
+	        public String JSEC;      // sector33Code "50"
+	        public String LISS;      // "ﾌﾟﾗｲﾑ"
+	        @Ignore
+	        public String LISSE;     // "Prime"
+	        @Ignore
+	        public String PSTS;      // ""
+	        @Ignore
+	        public String TTCODE;    // "1301/T"
+	        @Ignore
+	        public String TTCODE2;   // "1301"
+	        public String ZXD;       // 売買日付 "2025/02/26"
+	        @Ignore
+	        public int    line_no;   // レコード番号 1
+	        @Ignore
+	        public String JSEC_CNV;  // sector33 "水産・農林業"
+	        @Ignore
+	        public String JSECE_CNV; // sector33英語 "Fishery, Agriculture & Forestry"
+	        @Ignore
+	        public int    DYWP_FLG;  // 1
+	        @Ignore
+	        public int    DYRP_FLG;  // 1
+	        @Ignore
+	        public String LISS_CNV;  // 市場 "プライム"
+	        @Ignore
+	        public String LISSE_CNV; // 市場英語 "Prime"
+	        @Ignore
+	        public String EXDV_CNV;  // ""
+	        @Ignore
+	        public String EXDVE_CNV; // ""
+	        @Ignore
+	        public String PSTSE;     // ""
+	        public String ROE;       // "11.1"
+	        public String PER;       // "7.48"
+	        public String PBR;       // "0.83"
+		}
 
-		typeMap.put("グロース",           Type.STOCK);
-		typeMap.put("プライム",           Type.STOCK);
-		typeMap.put("スタンダード",       Type.STOCK);
-		typeMap.put("外国株グロース",     Type.STOCK);
-		typeMap.put("外国株プライム",     Type.STOCK);
-		typeMap.put("外国株スタンダード", Type.STOCK);
+		public static class Section1 {
+			public int    currentpage;
+			public Data[] data;
+			public int    hitcount;
+			public int    pagecount;
+			public int    recordcount;
+			public int    status;
+			public String type;
+		}
+
+		public String   cputime;
+		public Section1 section1;
+		public int      status;
+		public String   ver;
+		@Ignore
+		public Object   urlparam;
 	}
 }

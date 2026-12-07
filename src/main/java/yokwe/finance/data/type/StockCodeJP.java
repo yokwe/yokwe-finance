@@ -93,7 +93,7 @@ public class StockCodeJP {
 		logger.info("START");
 
 		{
-			for(var e: StorageJPX.StockCodeNameJPX.getList()) {
+			for(var e: StorageJPX.StockInfoJPX.getList()) {
 				if (!isValidCode(e.stockCode)) {
 					logger.info("XX  {}  {}", e.stockCode, e.name);
 				}

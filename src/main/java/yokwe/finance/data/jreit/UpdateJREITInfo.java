@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-import yokwe.finance.data.jpx.StockCodeName;
+import yokwe.finance.data.jpx.StockInfoJPX;
 import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.finance.data.type.StockInfoJP;
@@ -22,7 +22,7 @@ public class UpdateJREITInfo extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 	
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockCodeNameJPX).
+		input(StorageJPX.StockInfoJPX).
 		output(StorageJREIT.JREITInfo).
 		build();
 	
@@ -34,7 +34,7 @@ public class UpdateJREITInfo extends UpdateBase {
 	public void update() {
 		var list = new ArrayList<JREITInfo>();
 		
-		var stockList = StorageJPX.StockCodeNameJPX.getList().stream().filter(o -> o.type.isREIT() || o.type.isInfra()).toList();
+		var stockList = StorageJPX.StockInfoJPX.getList().stream().filter(o -> o.type.isREIT() || o.type.isInfra()).toList();
 		logger.info("stockList  {}", stockList.size());
 		
 		var categoryMap = getCategoryMap(stockList);
@@ -67,7 +67,7 @@ public class UpdateJREITInfo extends UpdateBase {
 		save(list, StorageJREIT.JREITInfo); // use save for make
 	}
 	//
-	private Map<String, String> getCategoryMap(List<StockCodeName> stockList) {
+	private Map<String, String> getCategoryMap(List<StockInfoJPX> stockList) {
 		//      stockCode
 		//              category
 		var map = new HashMap<String, String>();

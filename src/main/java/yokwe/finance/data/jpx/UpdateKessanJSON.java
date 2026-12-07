@@ -19,11 +19,11 @@ import yokwe.util.http.RequesterBuilder;
 import yokwe.util.http.Task;
 import yokwe.util.update.UpdateComplexTask;
 
-public class UpdateKessanJSON extends UpdateComplexTask<StockCodeName>  {
+public class UpdateKessanJSON extends UpdateComplexTask<StockInfoJPX>  {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockCodeNameJPX).
+		input(StorageJPX.StockInfoJPX).
 		output(StorageJPX.KessanJSON).
 		build();
 
@@ -39,13 +39,13 @@ public class UpdateKessanJSON extends UpdateComplexTask<StockCodeName>  {
 	}
 
 	@Override
-	protected List<StockCodeName> getList() {
-		var list = StorageJPX.StockCodeNameJPX.getList();
+	protected List<StockInfoJPX> getList() {
+		var list = StorageJPX.StockInfoJPX.getList();
 		// deletes not json file
 		deleteNotJSONFile(list);
 		return list;
 	}
-	private void deleteNotJSONFile(List<StockCodeName> list) {
+	private void deleteNotJSONFile(List<StockInfoJPX> list) {
 		for(var stockCodeName: list) {
 			var file = StorageJPX.KessanJSON.getFile(stockCodeName.stockCode);
 			if (file.length() == 0) {
@@ -63,13 +63,13 @@ public class UpdateKessanJSON extends UpdateComplexTask<StockCodeName>  {
 	}
 
 	@Override
-	protected void deleteUnknownFile(List<StockCodeName> stockList) {
+	protected void deleteUnknownFile(List<StockInfoJPX> stockList) {
 		var validNameList = stockList.stream().map(o -> o.stockCode).toList();
 		StorageJPX.KessanJSON.deleteUnknownFile(validNameList, false);
 	}
 
 	@Override
-	protected List<Task> getTaskList(List<StockCodeName> stockList) {
+	protected List<Task> getTaskList(List<StockInfoJPX> stockList) {
 		var list = new ArrayList<Task>();
 
 		for(var stock: stockList) {
@@ -142,7 +142,7 @@ public class UpdateKessanJSON extends UpdateComplexTask<StockCodeName>  {
 	}
 
 	@Override
-	protected void updateFile(List<StockCodeName> list) {
+	protected void updateFile(List<StockInfoJPX> list) {
 		// deletes not json file
 		deleteNotJSONFile(list);
 		// touch file
