@@ -5,13 +5,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import yokwe.finance.data.analysis.StorageAnalysis;
-import yokwe.finance.data.type.StockPrice;
 import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.finance.report.stats.StockStats;
 import yokwe.finance.stock.jp.StorageStockJP;
@@ -32,7 +30,6 @@ public class UpdateReport extends UpdateBase {
 			input(
 					StorageFundJP.NISAInfo,
 					StorageFundJP.FundDiv,
-					StorageStockJP.StockValueJP,
 					StorageStockJP.StockTradeJP,
 					StorageStockJP.StockInfoJP,
 					StorageStockJP.StockPriceOHLCV,
@@ -71,23 +68,15 @@ public class UpdateReport extends UpdateBase {
 		var list = new ArrayList<ReportForm>();
 		{
 			var nisaMap        = StorageFundJP.NISAInfo.getList().stream().collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
-			var stockValueMap  = StorageStockJP.StockValueJP.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 			var stockTradeMap  = StorageStockJP.StockTradeJP.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 			var taxAdjustSet   = StorageAnalysis.ForeignTaxAdjusted.getList().stream().map(o -> o.stockCode).collect(Collectors.toSet());
 
 			for(var stockInfo: StorageStockJP.StockInfoJP.getList()) {
-				var stockCode = stockInfo.stockCode;
-				var priceList = StorageStockJP.StockPriceOHLCV.getList(stockCode);
-
-				var divList   = stockInfo.type.isETF() ? StorageFundJP.FundDiv.getList(stockInfo.isinCode) : StorageStockJP.StockDiv.getList(stockCode);
-
-				var stockValue = stockValueMap.get(stockCode);
+				var stockCode  = stockInfo.stockCode;
+				var priceList  = StorageStockJP.StockPriceOHLCV.getList(stockCode);
+				var divList    = stockInfo.type.isETF() ? StorageFundJP.FundDiv.getList(stockInfo.isinCode) : StorageStockJP.StockDiv.getList(stockCode);
 				var stockTrade = stockTradeMap.get(stockCode);
 
-				if (stockValue == null) {
-					logger.info("no stockValue        {}  {}", stockCode, stockInfo.name);
-					continue;
-				}
 				if (stockTrade == null) {
 					logger.info("no stockTrade        {}  {}", stockCode, stockInfo.name);
 					continue;
@@ -97,14 +86,14 @@ public class UpdateReport extends UpdateBase {
 					logger.info("priceList too short  {}  {}  {}", priceList.size(), stockCode, stockInfo.name);
 					continue;
 				}
-				// Add stockValue to priceList if needed
-				if (stockValue.volume != 0) {
-					var dateSet = priceList.stream().map(o -> o.date).collect(Collectors.toSet());
-					if (!dateSet.contains(stockValue.date)) {
-						priceList.add(new StockPrice(stockValue.date, stockValue.open, stockValue.high, stockValue.low, stockValue.price, stockValue.volume));
-						Collections.sort(priceList);
-					}
-				}
+//				// Add stockValue to priceList if needed
+//				if (stockValue.volume != 0) {
+//					var dateSet = priceList.stream().map(o -> o.date).collect(Collectors.toSet());
+//					if (!dateSet.contains(stockValue.date)) {
+//						priceList.add(new StockPrice(stockValue.date, stockValue.open, stockValue.high, stockValue.low, stockValue.price, stockValue.volume));
+//						Collections.sort(priceList);
+//					}
+//				}
 
 				ReportForm report = new ReportForm();
 				report.stockCode = stockCode;
@@ -119,7 +108,7 @@ public class UpdateReport extends UpdateBase {
 				{
 					StockStats stockStats = StockStats.getInstance(stockCode, dateStop, priceList, divList);
 
-					report.marketCap = BigDecimal.valueOf(stockValue.issued * stockStats.price);
+					report.marketCap = BigDecimal.valueOf(stockInfo.issued).multiply(stockInfo.previous);
 
 					report.price     = BigDecimal.valueOf(stockStats.price);
 					report.pricec    = BigDecimal.valueOf(priceList.size());

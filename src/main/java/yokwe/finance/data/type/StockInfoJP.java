@@ -1,17 +1,11 @@
 package yokwe.finance.data.type;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
 import yokwe.util.ToString;
 
 public final class StockInfoJP implements Comparable<StockInfoJP> {
-	public enum SimpleType {
-		STOCK,
-		ETF,
-		ETN,
-		REIT,
-		INFRA,
-		OTHER,
-		NEW,
-	}
 	public enum Type {
 		STOCK,
 		ETF,
@@ -43,6 +37,12 @@ public final class StockInfoJP implements Comparable<StockInfoJP> {
 	public Type		  type;
 	public String	  sector;
 	public String	  industry;
+
+	public LocalDate  date;
+	public long       volume;
+	public long       issued;
+	public BigDecimal previous;
+
 	public String	  name;
 
 	public StockInfoJP(
@@ -52,6 +52,10 @@ public final class StockInfoJP implements Comparable<StockInfoJP> {
 		Type       type,
 		String     sector,
 		String     industry,
+		LocalDate  date,
+		long       volume,
+		long       issued,
+		BigDecimal previous,
 		String     name
 		) {
 		this.stockCode = stockCode;
@@ -60,6 +64,10 @@ public final class StockInfoJP implements Comparable<StockInfoJP> {
 		this.type      = type;
 		this.sector    = sector;
 		this.industry  = industry;
+		this.date      = date;
+		this.volume    = volume;
+		this.issued    = issued;
+		this.previous  = previous;
 		this.name      = name;
 	}
 

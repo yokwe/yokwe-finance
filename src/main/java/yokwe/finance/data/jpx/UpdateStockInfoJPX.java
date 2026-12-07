@@ -1,5 +1,7 @@
 package yokwe.finance.data.jpx;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -64,8 +66,14 @@ public class UpdateStockInfoJPX extends UpdateBase {
 					logger.error("  LISS_CNV   {}", e.LISS_CNV);
 					throw new UnexpectedException("Unexpected type");
 				}
+				var tradeUnit = (int)toLong(e.LOSH);
 
-				list.add(new StockInfoJPX(stockCode, isinCode, type, name));
+				var date      = toLocalDate(e.ZXD);
+				var volume    = toLong(e.DV);			// DV
+				var issued    = toLong(e.SHRK);		    // SHRK
+				var previous  = toBigDecimal(e.PRP);	// PRP  -- previous close
+
+				list.add(new StockInfoJPX(stockCode, isinCode, type, tradeUnit, date, volume, issued, previous, name));
 			}
 		}
 
@@ -94,6 +102,17 @@ public class UpdateStockInfoJPX extends UpdateBase {
 		typeMap.put("外国株プライム",     Type.STOCK);
 		typeMap.put("外国株スタンダード", Type.STOCK);
 	}
+
+	private static LocalDate toLocalDate(String string) {
+		return string.equals("") ? ZERO_DATE : LocalDate.parse(string.replace("/", "-"));
+	}
+	private static BigDecimal toBigDecimal(String string) {
+		return (string.equals("-") || string.isEmpty()) ? BigDecimal.ZERO : new BigDecimal(string.replace(",", ""));
+	}
+	private static long toLong(String string) {
+		return string.equals("-") ? 0 : Long.valueOf(string.replace(",", ""));
+	}
+	private static final LocalDate ZERO_DATE = LocalDate.of(2000, 1, 1);
 
 
 	public static class StockDetail {

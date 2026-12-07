@@ -10,10 +10,8 @@ import yokwe.finance.data.jreit.StorageJREIT;
 import yokwe.finance.data.moneybu.StorageMoneybu;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.finance.data.type.StockInfoJP;
-import yokwe.finance.data.type.StockInfoJP.Type;
 import yokwe.finance.data.yahoo.StorageYahoo;
 import yokwe.util.Makefile;
-import yokwe.util.UnexpectedException;
 import yokwe.util.update.UpdateBase;
 
 public class UpdateStockInfo extends UpdateBase {
@@ -31,7 +29,6 @@ public class UpdateStockInfo extends UpdateBase {
 	@Override
 	public void update() {
 		var stockList      = StorageJPX.StockInfoJPX.getList();
-		var stockTradeMap  = StorageJPX.StockTradeJPX.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var fundMap        = StorageJITA.FundInfoJITA.getList().stream().filter(o -> !o.stockCode.isEmpty()).collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var jreitMap       = StorageJREIT.JREITInfo.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var companyInfoMap = StorageYahoo.CompanyInfoJP.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
@@ -48,19 +45,16 @@ public class UpdateStockInfo extends UpdateBase {
 				logger.info("{}  /  {}", count, stockList.size());
 			}
 
-			var stockTrade = stockTradeMap.get(stockCode);
-			if (stockTrade == null) {
-				logger.error("Unexpected stockCode");
-				logger.error("  {}!", stock.stockCode);
-				throw new UnexpectedException("Unexpected stockCode");
-			}
-
-			String isinCode  = stock.isinCode;
-			int    tradeUnit = stockTrade.tradeUnit;
-			Type   type      = stock.type;
-			String sector    = type.toString(); // set default value for now
-			String industry  = type.toString(); // set default value for now
-			String name      = stock.name;
+			var isinCode  = stock.isinCode;
+			var tradeUnit = stock.tradeUnit;
+			var type      = stock.type;
+			var sector    = type.toString(); // set default value for now
+			var industry  = type.toString(); // set default value for now
+			var date      = stock.date;
+			var volume    = stock.volume;
+			var issued    = stock.issued;
+			var previous  = stock.previous;
+			var name      = stock.name;
 
 			// update sector and industry
 			if (type.isETF() || type.isETN()) {
@@ -99,7 +93,7 @@ public class UpdateStockInfo extends UpdateBase {
 				}
 			}
 
-			var stockInfo = new StockInfoJP(stockCode, isinCode, tradeUnit, type, sector, industry, name);
+			var stockInfo = new StockInfoJP(stockCode, isinCode, tradeUnit, type, sector, industry, date, volume, issued, previous, name);
 			list.add(stockInfo);
 		}
 

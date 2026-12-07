@@ -1,5 +1,8 @@
 package yokwe.finance.data.jpx;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.finance.data.type.StockInfoJP.Type;
 import yokwe.util.ToString;
@@ -7,15 +10,31 @@ import yokwe.util.ToString;
 public final class StockInfoJPX implements Comparable<StockInfoJPX>{
 //	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
-	public String stockCode;
-	public String isinCode;
-	public Type   type;
-	public String name;
+	public String     stockCode;
+	public String     isinCode;
+	public Type       type;
+	public int        tradeUnit;
 
-	public StockInfoJPX(String stockCode, String isinCode, Type type, String name) {
+	public LocalDate  date;
+	public long       volume;
+	public long       issued;
+	public BigDecimal previous;
+
+	public String     name;
+
+	public StockInfoJPX(String stockCode, String isinCode, Type type, int tradeUnit,
+			LocalDate date, long volume, long issued, BigDecimal previous,
+			String name) {
 		this.stockCode = stockCode;
 		this.isinCode  = isinCode;
 		this.type      = type;
+		this.tradeUnit = tradeUnit;
+
+		this.date      = date;
+		this.volume    = volume;
+		this.issued    = issued;
+		this.previous  = previous;
+
 		this.name      = name;
 	}
 
