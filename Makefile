@@ -152,24 +152,22 @@ update-fx:
 
 update-data-jpx:
 	ant \
-	data-jpx-update-stock-list \
+	data-jpx-update-stock-code-name \
 	data-jpx-update-etf \
-	data-jpx-update-etn data-jpx-update-infra \
+	data-jpx-update-etn \
+	data-jpx-update-infra \
 	data-jpx-update-reit \
-	data-jpx-update-stock-intra-json \
 	data-jpx-update-marketmaker \
 	data-jpx-update-price-history-day \
 	data-jpx-update-price-history-week
 
 update-data-jita:
 	ant \
-	data-jita-update-fund-info \
-	data-jita-update-fund-div-price 
+	data-jita-update-fund-info
 
 update-data-moneybu:
 	ant \
-	data-moneybu-update-stock-list \
-	data-moneybu-update-stock-info
+	data-moneybu-update-stock-list
 
 update-us-exchange:
 	ant \
