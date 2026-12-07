@@ -66,20 +66,39 @@ public class UpdateStockCodeName extends UpdateBase {
 	private void updateFile() {
 		var list = new ArrayList<CodeName>();
 
+		int countA = 0;
+		int countB = 0;
+		int countC = 0;
+
 		var fileList = FileUtil.listFile(StorageJPX.StockListJSON.getDir(), o -> o.getName().endsWith(".json"));
 		for(var file: fileList) {
 			var string = FileUtil.read().file(file);
 			var json   = JSON.unmarshal(StockList.class, string);
 
 			for(var e: json.section1.data) {
-				if (e.LISS.equals("TPM")) {
+				// skip if no trade date  -- before inception date
+				if (e.ZXD.isEmpty()) {
+					countA++;
+//					logger.info("no trade  {}  {}", e.BICD, e.FLLN);
 					continue;
 				}
+				// skip Tokyo Pro Markets
+				if (e.LISS.equals("TPM")) {
+					countB++;
+//					logger.info("tpm       {}  {}", e.BICD, e.FLLN);
+					continue;
+				}
+
+				countC++;
 				var code = StockCodeJP.toStockCode5(e.BICD);
 				var name = StringUtil.toFullWidth(e.FLLN).replace("　　", "　");
 				list.add(new CodeName(code, name));
 			}
 		}
+
+		logger.info("countA  {}", countA);
+		logger.info("countB  {}", countB);
+		logger.info("countC  {}", countC);
 
 		save(list, StorageJPX.StockCodeName); // use save for make
 	}
