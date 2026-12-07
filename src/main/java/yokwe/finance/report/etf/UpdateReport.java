@@ -76,10 +76,6 @@ public class UpdateReport extends UpdateBase {
 		int countC = 0;
 		int countD = 0;
 
-		int countE = 0;
-		int countF = 0;
-		int countG = 0;
-
 		for(var e: fundList) {
 			var stockCode = e.stockCode;
 			var isinCode  = e.isinCode;
@@ -196,10 +192,6 @@ public class UpdateReport extends UpdateBase {
 		logger.info("countB  {}", countB);
 		logger.info("countC  {}", countC);
 		logger.info("countD  {}", countD);
-
-		logger.info("countE  {}", countE);
-		logger.info("countF  {}", countF);
-		logger.info("countG  {}", countG);
 
 		logger.info("save  {}  {}", list.size(), StorageReportETF.ReportCSV.getFile());
 		StorageReportETF.ReportCSV.saveWithNull(list);
