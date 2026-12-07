@@ -9,7 +9,6 @@ import java.util.List;
 import yokwe.finance.data.jpx.UpdateStockInfoJPX.StockDetail;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.finance.data.type.StockValueJP;
-import yokwe.util.Makefile;
 import yokwe.util.json.JSON;
 import yokwe.util.update.UpdateBase;
 
@@ -17,10 +16,10 @@ import yokwe.util.update.UpdateBase;
 public class UpdateStockValue extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
-	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockDetailJSON).
-		output(StorageJPX.StockValueJPX).
-		build();
+//	public static Makefile MAKEFILE = Makefile.builder().
+//		input(StorageJPX.StockDetailJSON).
+//		output(StorageJPX.StockValueJPX).
+//		build();
 
 	public static void main(String[] args) {
 		callUpdate();
