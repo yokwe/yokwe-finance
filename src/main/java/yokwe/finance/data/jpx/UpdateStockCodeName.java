@@ -70,7 +70,7 @@ public class UpdateStockCodeName extends UpdateBase {
 		int countB = 0;
 		int countC = 0;
 
-		var fileList = FileUtil.listFile(StorageJPX.StockListJSON.getDir(), o -> o.getName().endsWith(".json"));
+		var fileList = FileUtil.listFile(StorageJPX.StockListJSON.getDir());
 		for(var file: fileList) {
 			var string = FileUtil.read().file(file);
 			var json   = JSON.unmarshal(StockList.class, string);
