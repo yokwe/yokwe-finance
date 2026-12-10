@@ -122,7 +122,7 @@ public class UpdateReport extends UpdateBase {
 			info.name       = e.name;
 			info.management = StringUtil.toFullWidth(marketMaker.managementCompany);
 			info.inception  = e.inceptionDate;
-			info.age        = durationInYearMonth(e.inceptionDate, lastPrice.date);
+			info.age        = new BigDecimal(durationInYearMonth(e.inceptionDate, lastPrice.date));
 			info.index      = StringUtil.toFullWidth(marketMaker.indexName.strip());
 
 			info.area       = e.investingArea;

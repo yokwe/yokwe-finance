@@ -34,8 +34,8 @@ public class ReportForm extends Sheet implements Comparable<ReportForm> {
 	public LocalDate  inception;
 
 	@ColumnName("期間")
-	@NumberFormat(SpreadSheet.FORMAT_STRING)
-	public String     age; // yy.mm
+	@NumberFormat(SpreadSheet.FORMAT_NUMBER2)
+	public BigDecimal age; // yy.mm
 
 	@ColumnName("インデックス")
 	@NumberFormat(SpreadSheet.FORMAT_STRING)
