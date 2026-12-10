@@ -1,5 +1,6 @@
 package yokwe.finance.fund.jp;
 
+import java.math.RoundingMode;
 import java.util.stream.Collectors;
 
 import yokwe.finance.data.jita.StorageJITA;
@@ -12,7 +13,7 @@ public class UpdateFundDivPrice extends UpdateBase {
 
 	protected static Makefile MAKEFILE = Makefile.builder().
 		input(StorageJITA.FundInfoJITA, StorageJITA.FundDiv, StorageJITA.FundPrice).
-		output(StorageFundJP.FundDiv, StorageFundJP.FundPrice, StorageFundJP.FundNAV).
+		output(StorageFundJP.FundDiv, StorageFundJP.FundPrice, StorageFundJP.FundNAV, StorageFundJP.FundUnit).
 		build();
 
 	public static void main(String[] args) {
@@ -44,14 +45,18 @@ public class UpdateFundDivPrice extends UpdateBase {
 			var priceNavList = StorageJITA.FundPrice.getList(isinCode);
 			var priceList = priceNavList.stream().map(o -> new DailyValue(o.date, o.price)).collect(Collectors.toList());
 			var navList   = priceNavList.stream().map(o -> new DailyValue(o.date, o.nav)).collect(Collectors.toList());
+			// FIXME value in unitList is not normalized with fund factor
+			var unitList  = priceNavList.stream().map(o -> new DailyValue(o.date, o.nav.divide(o.price, 0, RoundingMode.HALF_EVEN))).collect(Collectors.toList());
 
 			StorageFundJP.FundDiv.  save(isinCode, divList);
 			StorageFundJP.FundPrice.save(isinCode, priceList);
 			StorageFundJP.FundNAV.  save(isinCode, navList);
+			StorageFundJP.FundUnit. save(isinCode, unitList);
 		}
 
 		StorageFundJP.FundDiv.touch();
 		StorageFundJP.FundPrice.touch();
 		StorageFundJP.FundNAV.touch();
+		StorageFundJP.FundUnit.touch();
 	}
 }

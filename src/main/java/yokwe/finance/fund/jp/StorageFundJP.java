@@ -25,4 +25,6 @@ public class StorageFundJP {
 		FundPrice = new Storage.LoadSaveDirectoryList<DailyValue>(DailyValue.class, storage, "fund-price", o -> o + ".csv");
 	public static final Storage.LoadSaveDirectoryList<DailyValue>
 		FundNAV = new Storage.LoadSaveDirectoryList<DailyValue>(DailyValue.class, storage, "fund-nav", o -> o + ".csv");
+	public static final Storage.LoadSaveDirectoryList<DailyValue>
+		FundUnit = new Storage.LoadSaveDirectoryList<DailyValue>(DailyValue.class, storage, "fund-unit", o -> o + ".csv");
 }
