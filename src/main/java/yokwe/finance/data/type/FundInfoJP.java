@@ -58,7 +58,6 @@ public class FundInfoJP implements Comparable<FundInfoJP> {
 
     //
     public BigDecimal        totalNetAssets;
-    public boolean           foreignTaxAdjusted; // true if foreign tax is adjusted
 
     public LocalDate         standardDate;
     public BigDecimal        standardPrice;
@@ -104,7 +103,7 @@ public class FundInfoJP implements Comparable<FundInfoJP> {
 			String isinCode, String fundCode, String stockCode, LocalDate inceptionDate, LocalDate redemptionDate, int divFreq,
 			BigDecimal expenseRatio, BigDecimal buyFeeMax,
 			String fundType, String investingArea, String investingAsset, String indexFundType, String settlementDate,
-			BigDecimal totalNetAssets, boolean foreignTaxAdjusted, LocalDate standardDate, BigDecimal standardPrice,
+			BigDecimal totalNetAssets, LocalDate standardDate, BigDecimal standardPrice,
 			String name
 			) {
 			this.isinCode       = isinCode;
@@ -124,7 +123,6 @@ public class FundInfoJP implements Comparable<FundInfoJP> {
 			this.settlementDate = settlementDate;
 
 			this.totalNetAssets     = totalNetAssets;
-			this.foreignTaxAdjusted = foreignTaxAdjusted;
 			this.standardDate       = standardDate;
 			this.standardPrice      = standardPrice;
 
@@ -166,7 +164,6 @@ public class FundInfoJP implements Comparable<FundInfoJP> {
 				this.settlementDate.equals(that.settlementDate) &&
 
 				this.totalNetAssets.equals(that.totalNetAssets) &&
-				this.foreignTaxAdjusted == that.foreignTaxAdjusted &&
 				this.standardDate.equals(that.standardDate) &&
 				this.standardPrice.equals(that.standardPrice);
 

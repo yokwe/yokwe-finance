@@ -8,11 +8,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
-import yokwe.finance.data.analysis.StorageAnalysis;
 import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.type.FundInfoJP;
 import yokwe.util.FileUtil;
@@ -27,7 +25,7 @@ public class UpdateFundInfo extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageAnalysis.ForeignTaxAdjusted).
+		input().
 		output(StorageJITA.FundInfoJITA).
 		build();
 
@@ -261,8 +259,6 @@ public class UpdateFundInfo extends UpdateBase {
 			}
 		}
 
-		boolean foreginTaxAdjusted = foreignTaxAdjustedSet.contains(stockCode);
-
 		var standardDate  = resultInfo.standardDate  == null ? FundInfoJP.STANDARD_DATE_NONE  : LocalDate.parse(resultInfo.standardDate, STANDARD_DATE_FORMAT);
 		var standardPrice = resultInfo.standardPrice == null ? FundInfoJP.STANDARD_PRICE_NONE : new BigDecimal(resultInfo.standardPrice).stripTrailingZeros();
 
@@ -270,7 +266,7 @@ public class UpdateFundInfo extends UpdateBase {
 			isinCode, fundCode, stockCode, listingDate, redemptionDate, divFreq,
 			expenseRatio, buyFreeMax,
 			fundType, investingArea, investingAsset, indexFundType, settlementDate,
-			totalNetAssets, foreginTaxAdjusted, standardDate, standardPrice,
+			totalNetAssets, standardDate, standardPrice,
 			name
 			);
 		return fund;
@@ -278,6 +274,5 @@ public class UpdateFundInfo extends UpdateBase {
 	private static DateTimeFormatter ESTABLISHED_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-M-d 00:00:00");
 	private static DateTimeFormatter STANDARD_DATE_FORMAT    = DateTimeFormatter.ofPattern("yyyy-M-d 00:00:00");
 	private static DateTimeFormatter REDEMPTION_DATE_FORMAT  = DateTimeFormatter.ofPattern("yyyyMMdd");
-	private static final Set<String> foreignTaxAdjustedSet = StorageAnalysis.ForeignTaxAdjusted.getList().stream().map(o -> o.stockCode).collect(Collectors.toSet());
 
 }
