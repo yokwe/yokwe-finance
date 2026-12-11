@@ -1,15 +1,12 @@
 package yokwe.finance.data.jpx;
 
-import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.apache.hc.core5.http2.HttpVersionPolicy;
 
 import yokwe.finance.data.type.StockCodeJP;
-import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
 import yokwe.util.http.Download;
 import yokwe.util.http.DownloadSync;
@@ -19,11 +16,11 @@ import yokwe.util.http.RequesterBuilder;
 import yokwe.util.http.Task;
 import yokwe.util.update.UpdateComplexTask;
 
-public class UpdateKessanJSON extends UpdateComplexTask<StockInfoJPX>  {
+public class UpdateKessanJSON extends UpdateComplexTask<String>  {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockInfoJPX).
+		input(StorageJPX.StockCodeName).
 		output(StorageJPX.KessanJSON).
 		build();
 
@@ -31,49 +28,23 @@ public class UpdateKessanJSON extends UpdateComplexTask<StockInfoJPX>  {
 		callUpdate();
 	}
 
-	public static List<File> getJSONFileList() {
-		var array = StorageJPX.KessanJSON.getDir().listFiles(o -> o.isFile() && o.getName().endsWith(".json"));
-		var list  = new ArrayList<File>(Arrays.asList(array));
-		Collections.sort(list);
-		return list;
+	@Override
+	protected List<String> getList() {
+		return StorageJPX.StockCodeName.getList().stream().map(o -> o.code).collect(Collectors.toList());
 	}
 
 	@Override
-	protected List<StockInfoJPX> getList() {
-		var list = StorageJPX.StockInfoJPX.getList();
-		// deletes not json file
-		deleteNotJSONFile(list);
-		return list;
-	}
-	private void deleteNotJSONFile(List<StockInfoJPX> list) {
-		for(var stockCodeName: list) {
-			var file = StorageJPX.KessanJSON.getFile(stockCodeName.stockCode);
-			if (file.length() == 0) {
-				continue;
-			}
-			if (isJSONFile(file)) {
-				continue;
-			}
-			FileUtil.delete(file);
-		}
-	}
-	private boolean isJSONFile(File file) {
-		var string = FileUtil.read().file(file);
-		return string.charAt(0) == '{' && string.charAt(string.length() - 1) == '}';
+	protected void deleteUnknownFile(List<String> codeList) {
+		StorageJPX.KessanJSON.deleteUnknownFile(codeList, false);
 	}
 
 	@Override
-	protected void deleteUnknownFile(List<StockInfoJPX> stockList) {
-		var validNameList = stockList.stream().map(o -> o.stockCode).toList();
-		StorageJPX.KessanJSON.deleteUnknownFile(validNameList, false);
-	}
+	protected List<Task> getTaskList(List<String> codeList) {
+		StorageJPX.KessanJSON.deleteNotJSONFile(codeList, false);
 
-	@Override
-	protected List<Task> getTaskList(List<StockInfoJPX> stockList) {
 		var list = new ArrayList<Task>();
 
-		for(var stock: stockList) {
-			var code = stock.stockCode;
+		for(var code: codeList) {
 			var file = StorageJPX.KessanJSON.getFile(code);
 			if (file.length() == 0 || needsUpdate(file)) {
 				var url = getURL(code);
@@ -142,9 +113,7 @@ public class UpdateKessanJSON extends UpdateComplexTask<StockInfoJPX>  {
 	}
 
 	@Override
-	protected void updateFile(List<StockInfoJPX> list) {
-		// deletes not json file
-		deleteNotJSONFile(list);
+	protected void updateFile(List<String> codeList) {
 		// touch file
 		StorageJPX.KessanJSON.touch();
 	}

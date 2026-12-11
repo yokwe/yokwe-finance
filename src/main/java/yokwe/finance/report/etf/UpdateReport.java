@@ -29,7 +29,6 @@ public class UpdateReport extends UpdateBase {
 	public static Makefile MAKEFILE = Makefile.builder().
 		input(
 			StorageAnalysis.ForeignTaxAdjusted,
-			StorageJPX.StockTradeJPX,
 			StorageJPX.MarketMakerCSV,
 			StorageStockJP.StockInfoJP,
 			StorageFundJP.FundInfo,
@@ -53,14 +52,12 @@ public class UpdateReport extends UpdateBase {
 	@Override
 	public void update() {
 		var taxAdjustedSet = StorageAnalysis.ForeignTaxAdjusted.getList().stream().map(o -> o.stockCode).collect(Collectors.toSet());
-		var liquidityMap   = StorageJPX.StockTradeJPX.getList().stream().collect(Collectors.toMap(o -> o.stockCode, o -> o.liquidity));
 		var marketMakerMap = StorageJPX.MarketMakerCSV.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var stockInfoMap   = StorageStockJP.StockInfoJP.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var fundInfoMap    = StorageFundJP.FundInfo.getList().stream().filter(o -> !o.stockCode.isEmpty()).collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
 		var moneybuMap     = StorageMoneybu.StockInfoMoneybu.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 
 		logger.info("taxAdjust   {}", taxAdjustedSet.size());
-		logger.info("liquidity   {}", liquidityMap.size());
 		logger.info("stockInfo   {}", stockInfoMap.size());
 		logger.info("fundInfo    {}", fundInfoMap.size());
 		logger.info("marketMaker {}", marketMakerMap.size());
@@ -90,13 +87,6 @@ public class UpdateReport extends UpdateBase {
 			if (stockInfo == null) {
 				logger.error("unexpected stockCode");
 				logger.error("  {}!", stockCode);
-				throw new UnexpectedException("unexpected stockCode");
-			}
-
-			var liquidity = liquidityMap.get(stockCode);
-			if (liquidity == null) {
-				logger.error("unexpected stockCode");
-				logger.error("  {}!", isinCode);
 				throw new UnexpectedException("unexpected stockCode");
 			}
 
@@ -134,7 +124,7 @@ public class UpdateReport extends UpdateBase {
 
 			info.minInvest = lastPrice.value.multiply(new BigDecimal(stockInfo.tradeUnit));
 			info.nav       = navList.getLast().value;
-			info.liquidity = liquidity;
+			info.liquidity = stockInfo.liquidity;
 			info.mm        = marketMaker.type.toString();
 			info.inav      = moneybu.inav ? "1" : "0";
 

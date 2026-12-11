@@ -18,7 +18,7 @@ public class UpdateStockDiv extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.KessanJSON).
+		input(StorageJPX.StockCodeName, StorageJPX.KessanJSON).
 		output(StorageJPX.StockDiv).
 		build();
 
@@ -28,25 +28,25 @@ public class UpdateStockDiv extends UpdateBase {
 
 	@Override
 	public void update() {
-		var stockCodeList = UpdateKessanJSON.getJSONFileList().stream().map(o -> o.getName().replace(".json", "")).toList();
-		StorageJPX.StockDiv.deleteUnknownFile(stockCodeList, false);
+		var codeList = StorageJPX.StockCodeName.getList().stream().map(o -> o.code).collect(Collectors.toList());
+		StorageJPX.StockDiv.deleteUnknownFile(codeList, false);
 
 		int count     = 0;
 		int countSkip = 0;
-		for(var stockCode: stockCodeList) {
+		for(var code: codeList) {
 			if ((++count % 1000) == 1) {
-				logger.info("{}  /  {}", count, stockCodeList.size());
+				logger.info("{}  /  {}", count, codeList.size());
 			}
 //			logger.info("{}  /  {}  {}", ++count, stockListSize, stock.stockCode);
-			var string = StorageJPX.KessanJSON.load(stockCode);
+			var string = StorageJPX.KessanJSON.load(code);
 			// sanity check
 			if (string.contains("<html>")) {
 				logger.error("Unexpected string");
-				logger.error("  stockCode  {}", stockCode);
+				logger.error("  stockCode  {}", code);
 				throw new UnexpectedException("Unexpected string");
 			}
 
-			Map<LocalDate, BigDecimal> map = StorageJPX.StockDiv.getList(stockCode).stream().collect(Collectors.toMap(o -> o.date, o -> o.value));
+			Map<LocalDate, BigDecimal> map = StorageJPX.StockDiv.getList(code).stream().collect(Collectors.toMap(o -> o.date, o -> o.value));
 
 			var kessan = JSON.unmarshal(Kessan.class, string);
 			if (kessan.isEmpty()) {
@@ -68,7 +68,7 @@ public class UpdateStockDiv extends UpdateBase {
 							// same value
 						} else {
 							// not same value
-							logger.warn("value changed  {}  {}  {}  {}", date, oldValue, newValue, stockCode);
+							logger.warn("value changed  {}  {}  {}  {}", date, oldValue, newValue, code);
 						}
 					}
 				}
@@ -76,7 +76,7 @@ public class UpdateStockDiv extends UpdateBase {
 			{
 				var list = map.entrySet().stream().map(o -> new DailyValue(o.getKey(), o.getValue())).collect(Collectors.toList());
 //				logger.info("save  {}  {}", list.size(), StorageJPX.StockDivJPX.getPath(stockCode));
-				StorageJPX.StockDiv.save(stockCode, list);
+				StorageJPX.StockDiv.save(code, list);
 			}
 		}
 

@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.finance.data.type.StockInfoJP;
@@ -22,7 +24,7 @@ public class UpdateStockInfoJPX extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockDetailJSON, StorageJPX.ETF, StorageJPX.ETN, StorageJPX.Infra, StorageJPX.REIT).
+		input(StorageJPX.StockCodeName, StorageJPX.StockDetailJSON, StorageJPX.StockTradeJPX, StorageJPX.ETF, StorageJPX.ETN, StorageJPX.Infra, StorageJPX.REIT).
 		output(StorageJPX.StockInfoJPX).
 		build();
 
@@ -32,11 +34,14 @@ public class UpdateStockInfoJPX extends UpdateBase {
 
 	@Override
 	public void update() {
-		var jsonFileList = UpdateStockDetailJSON.getJSONFileList();
+		var codeList = StorageJPX.StockCodeName.getList().stream().map(o -> o.code).collect(Collectors.toList());
+
+		var stockTradeMap = StorageJPX.StockTradeJPX.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 
 		var list = new ArrayList<StockInfoJPX>();
 		// build list from jsonFileList
-		for(var file: jsonFileList) {
+		for(var code: codeList) {
+			var file = StorageJPX.StockDetailJSON.getFile(code);
 			var string = FileUtil.read().file(file);
 			var stockDetail = JSON.unmarshal(StockDetail.class, string);
 			if (stockDetail.section1 == null || stockDetail.section1.data == null) {
@@ -73,7 +78,16 @@ public class UpdateStockInfoJPX extends UpdateBase {
 				var issued    = toLong(e.SHRK);		    // SHRK
 				var previous  = toBigDecimal(e.PRP);	// PRP  -- previous close
 
-				list.add(new StockInfoJPX(stockCode, isinCode, type, tradeUnit, date, volume, issued, previous, name));
+				var stockTrade = stockTradeMap.get(stockCode);
+				if (stockTrade == null) {
+					logger.error("Unexpected stockCode");
+					logger.error("  {}!", stockCode);
+					throw new UnexpectedException("Unexpected stockCode");
+				}
+				var liquidity = stockTrade.liquidity;
+
+
+				list.add(new StockInfoJPX(stockCode, isinCode, type, tradeUnit, date, volume, issued, previous, liquidity, name));
 			}
 		}
 

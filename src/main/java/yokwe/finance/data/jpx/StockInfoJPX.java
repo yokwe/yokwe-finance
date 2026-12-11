@@ -20,10 +20,13 @@ public final class StockInfoJPX implements Comparable<StockInfoJPX>{
 	public long       issued;
 	public BigDecimal previous;
 
+	public BigDecimal liquidiy;
+
 	public String     name;
 
 	public StockInfoJPX(String stockCode, String isinCode, Type type, int tradeUnit,
 			LocalDate date, long volume, long issued, BigDecimal previous,
+			BigDecimal liquidity,
 			String name) {
 		this.stockCode = stockCode;
 		this.isinCode  = isinCode;
@@ -34,6 +37,8 @@ public final class StockInfoJPX implements Comparable<StockInfoJPX>{
 		this.volume    = volume;
 		this.issued    = issued;
 		this.previous  = previous;
+
+		this.liquidiy  = liquidity;
 
 		this.name      = name;
 	}

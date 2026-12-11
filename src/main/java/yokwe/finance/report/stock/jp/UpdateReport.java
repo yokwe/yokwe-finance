@@ -27,16 +27,15 @@ public class UpdateReport extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-			input(
-					StorageFundJP.NISAInfo,
-					StorageFundJP.FundDiv,
-					StorageStockJP.StockTradeJP,
-					StorageStockJP.StockInfoJP,
-					StorageStockJP.StockPriceOHLCV,
-					StorageStockJP.StockDiv
-				).
-			output(StorageReportStockJP.ReportODS).
-			build();
+		input(
+				StorageFundJP.NISAInfo,
+				StorageFundJP.FundDiv,
+				StorageStockJP.StockInfoJP,
+				StorageStockJP.StockPriceOHLCV,
+				StorageStockJP.StockDiv
+			).
+		output(StorageReportStockJP.ReportODS).
+		build();
 
 	public static void main(String[] args) {
 		callUpdate();
@@ -68,19 +67,12 @@ public class UpdateReport extends UpdateBase {
 		var list = new ArrayList<ReportForm>();
 		{
 			var nisaMap        = StorageFundJP.NISAInfo.getList().stream().collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
-			var stockTradeMap  = StorageStockJP.StockTradeJP.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 			var taxAdjustSet   = StorageAnalysis.ForeignTaxAdjusted.getList().stream().map(o -> o.stockCode).collect(Collectors.toSet());
 
 			for(var stockInfo: StorageStockJP.StockInfoJP.getList()) {
 				var stockCode  = stockInfo.stockCode;
 				var priceList  = StorageStockJP.StockPriceOHLCV.getList(stockCode);
 				var divList    = stockInfo.type.isETF() ? StorageFundJP.FundDiv.getList(stockInfo.isinCode) : StorageStockJP.StockDiv.getList(stockCode);
-				var stockTrade = stockTradeMap.get(stockCode);
-
-				if (stockTrade == null) {
-					logger.info("no stockTrade        {}  {}", stockCode, stockInfo.name);
-					continue;
-				}
 
 				if (priceList.size() < 10) {
 					logger.info("priceList too short  {}  {}  {}", priceList.size(), stockCode, stockInfo.name);
@@ -102,6 +94,8 @@ public class UpdateReport extends UpdateBase {
 				report.industry  = stockInfo.industry;
 				report.taxAdjust = taxAdjustSet.contains(stockCode) ? "1" : "0";
 				// set sector and industry
+
+				report.liquidity = stockInfo.liquidity;
 
 				report.name      = stockInfo.name;
 
@@ -135,8 +129,6 @@ public class UpdateReport extends UpdateBase {
 					report.forwardYield  = BigDecimal.valueOf(stockStats.forwardYield).setScale(5, RoundingMode.HALF_EVEN);
 					report.annualDiv     = BigDecimal.valueOf(stockStats.annualDiv);
 					report.trailingYield = BigDecimal.valueOf(stockStats.trailingYield).setScale(5, RoundingMode.HALF_EVEN);
-
-					report.liquidity  = stockTrade.liquidity;
 
 //					stats.vol       = (double)stockStats.vol / stockInfo.issued.doubleValue();
 //					stats.vol5      = (double)stockStats.vol5 / stockInfo.issued.doubleValue();

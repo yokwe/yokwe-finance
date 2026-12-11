@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +27,7 @@ public class UpdateStockTrade extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockIntraJSON).
+		input(StorageJPX.StockCodeName, StorageJPX.StockIntraJSON).
 		output(StorageJPX.StockTradeJPX).
 		build();
 
@@ -38,16 +37,13 @@ public class UpdateStockTrade extends UpdateBase {
 
 	@Override
 	public void update() {
-		var stockCodeList = UpdateStockDetailJSON.getJSONFileList().stream().map(o -> o.getName().replace(".json", "")).collect(Collectors.toList());
-
-
-		var fileList = Arrays.asList(StorageJPX.StockIntraJSON.getDir().listFiles(o -> o.getName().endsWith(".json")));
-
-		logger.info("stockCodeList  {}", stockCodeList.size());
+		var codeList = StorageJPX.StockCodeName.getList().stream().map(o -> o.code).collect(Collectors.toList());
+		logger.info("codeList  {}", codeList.size());
 
 		var stockTradeList = new ArrayList<StockTradeJP>();
 
-		for(var file: fileList) {
+		for(var code: codeList) {
+			var file = StorageJPX.StockIntraJSON.getFile(code);
 //			logger.info("file  {}  {}", file.canRead(), file.toPath());
 
 			var string = FileUtil.read().file(file);
@@ -55,6 +51,10 @@ public class UpdateStockTrade extends UpdateBase {
 
 			var json = JSON.unmarshal(StockIntra.class, string);
 
+			if (json.section1.data == null) {
+				// no data
+				continue;
+			}
 			var data = json.section1.data.values().stream().toList().getFirst();
 			if (data.HISTMDATE1.isEmpty()) {
 				// no data
@@ -210,7 +210,7 @@ public class UpdateStockTrade extends UpdateBase {
 		return new BigDecimal(string);
 	}
 
-	public static class History implements Comparable<History> {
+	static class History implements Comparable<History> {
 		public final LocalTime  time;    // "09:00",
 		public final BigDecimal open;    // "430.0",
 		public final BigDecimal close;   // "430.0",

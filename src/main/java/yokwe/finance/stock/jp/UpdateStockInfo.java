@@ -54,6 +54,7 @@ public class UpdateStockInfo extends UpdateBase {
 			var volume    = stock.volume;
 			var issued    = stock.issued;
 			var previous  = stock.previous;
+			var liquidity = stock.liquidiy;
 			var name      = stock.name;
 
 			// update sector and industry
@@ -93,7 +94,7 @@ public class UpdateStockInfo extends UpdateBase {
 				}
 			}
 
-			var stockInfo = new StockInfoJP(stockCode, isinCode, tradeUnit, type, sector, industry, date, volume, issued, previous, name);
+			var stockInfo = new StockInfoJP(stockCode, isinCode, tradeUnit, type, sector, industry, date, volume, issued, previous, liquidity, name);
 			list.add(stockInfo);
 		}
 

@@ -20,7 +20,7 @@ public class UpdateStockPriceOHLCV  extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockDetailJSON).
+		input(StorageJPX.StockCodeName, StorageJPX.StockDetailJSON).
 		output(StorageJPX.StockPriceOHLCV).
 		build();
 
@@ -30,20 +30,20 @@ public class UpdateStockPriceOHLCV  extends UpdateBase {
 
 	@Override
 	public void update() {
-		var stockCodeList = UpdateStockDetailJSON.getJSONFileList().stream().map(o -> o.getName().replace(".json", "")).toList();
-		StorageJPX.StockDiv.deleteUnknownFile(stockCodeList, false);
+		var codeList = StorageJPX.StockCodeName.getList().stream().map(o -> o.code).collect(Collectors.toList());
+		StorageJPX.StockPriceOHLCV.deleteUnknownFile(codeList, false);
 
 		int count = 0;
-		for(var stockCode: stockCodeList) {
+		for(var code: codeList) {
 			if ((++count % 1000) == 1) {
-				logger.info("{}  /  {}", count, stockCodeList.size());
+				logger.info("{}  /  {}", count, codeList.size());
 			}
 
-			var string = StorageJPX.StockDetailJSON.load(stockCode);
+			var string = StorageJPX.StockDetailJSON.load(code);
 			var result = JSON.unmarshal(StockDetail.class, string);
 
 			if (result.section1.data == null) {
-				logger.warn("data is null  {}", stockCode);
+				logger.warn("data is null  {}", code);
 			} else {
 				updatePrice(result);
 			}

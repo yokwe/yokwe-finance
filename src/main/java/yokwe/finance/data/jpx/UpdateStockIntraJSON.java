@@ -1,10 +1,8 @@
 package yokwe.finance.data.jpx;
 
-import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.apache.hc.core5.http2.HttpVersionPolicy;
 
@@ -18,11 +16,11 @@ import yokwe.util.http.RequesterBuilder;
 import yokwe.util.http.Task;
 import yokwe.util.update.UpdateComplexTask;
 
-public class UpdateStockIntraJSON extends UpdateComplexTask<StockInfoJPX> {
+public class UpdateStockIntraJSON extends UpdateComplexTask<String> {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockInfoJPX).
+		input(StorageJPX.StockCodeName).
 		output(StorageJPX.StockIntraJSON).
 		build();
 
@@ -30,34 +28,27 @@ public class UpdateStockIntraJSON extends UpdateComplexTask<StockInfoJPX> {
 		callUpdate();
 	}
 
-	public static List<File> getJSONFileList() {
-		var array = StorageJPX.StockIntraJSON.getDir().listFiles(o -> o.isFile() && o.getName().endsWith(".json"));
-		var list  = new ArrayList<File>(Arrays.asList(array));
-		Collections.sort(list);
-		return list;
-	}
-
 
 	@Override
-	protected List<StockInfoJPX> getList() {
-		return StorageJPX.StockInfoJPX.getList();
+	protected List<String> getList() {
+		return StorageJPX.StockCodeName.getList().stream().map(o -> o.code).collect(Collectors.toList());
 	}
 
 	@Override
-	protected void deleteUnknownFile(List<StockInfoJPX> stockList) {
-		var validNameList = stockList.stream().map(o -> o.stockCode).toList();
-		StorageJPX.StockIntraJSON.deleteUnknownFile(validNameList, false);
+	protected void deleteUnknownFile(List<String> codeList) {
+		StorageJPX.StockIntraJSON.deleteUnknownFile(codeList, false);
 	}
 
 	@Override
-	protected List<Task> getTaskList(List<StockInfoJPX> stockList) {
+	protected List<Task> getTaskList(List<String> codeList) {
+		StorageJPX.StockIntraJSON.deleteNotJSONFile(codeList, false);
+
 		var list = new ArrayList<Task>();
 
-		for(var stock: stockList) {
-			var stockCode = stock.stockCode;
-			var file = StorageJPX.StockIntraJSON.getFile(stockCode);
+		for(var code: codeList) {
+			var file = StorageJPX.StockIntraJSON.getFile(code);
 			if (file.length() == 0 || needsUpdate(file)) {
-				var url = getURL(stockCode);
+				var url = getURL(code);
 				list.add(FileTask.get(url, file));
 			}
 		}
@@ -127,7 +118,7 @@ public class UpdateStockIntraJSON extends UpdateComplexTask<StockInfoJPX> {
 	}
 
 	@Override
-	protected void updateFile(List<StockInfoJPX> stockList) {
+	protected void updateFile(List<String> codeList) {
 		// touch file
 		StorageJPX.StockIntraJSON.touch();
 	}

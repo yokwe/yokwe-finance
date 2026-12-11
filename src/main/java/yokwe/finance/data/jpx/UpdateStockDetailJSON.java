@@ -1,14 +1,11 @@
 package yokwe.finance.data.jpx;
 
-import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.apache.hc.core5.http2.HttpVersionPolicy;
 
-import yokwe.finance.data.type.CodeName;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.util.Makefile;
 import yokwe.util.http.Download;
@@ -19,7 +16,7 @@ import yokwe.util.http.RequesterBuilder;
 import yokwe.util.http.Task;
 import yokwe.util.update.UpdateComplexTask;
 
-public class UpdateStockDetailJSON extends UpdateComplexTask<CodeName> {
+public class UpdateStockDetailJSON extends UpdateComplexTask<String> {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
@@ -31,31 +28,23 @@ public class UpdateStockDetailJSON extends UpdateComplexTask<CodeName> {
 		callUpdate();
 	}
 
-	public static List<File> getJSONFileList() {
-		var array = StorageJPX.StockDetailJSON.getDir().listFiles(o -> o.isFile() && o.getName().endsWith(".json"));
-		var list  = new ArrayList<File>(Arrays.asList(array));
-		Collections.sort(list);
-		return list;
-	}
-
-
 	@Override
-	protected List<CodeName> getList() {
-		return StorageJPX.StockCodeName.getList();
+	protected List<String> getList() {
+		return StorageJPX.StockCodeName.getList().stream().map(o -> o.code).collect(Collectors.toList());
 	}
 
 	@Override
-	protected void deleteUnknownFile(List<CodeName> stockList) {
-		var validNameList = stockList.stream().map(o -> o.code).toList();
-		StorageJPX.StockDetailJSON.deleteUnknownFile(validNameList, false);
+	protected void deleteUnknownFile(List<String> codeList) {
+		StorageJPX.StockDetailJSON.deleteUnknownFile(codeList, false);
 	}
 
 	@Override
-	protected List<Task> getTaskList(List<CodeName> stockList) {
+	protected List<Task> getTaskList(List<String> codeList) {
+		StorageJPX.StockDetailJSON.deleteNotJSONFile(codeList, false);
+
 		var list = new ArrayList<Task>();
 
-		for(var stock: stockList) {
-			var code = stock.code;
+		for(var code: codeList) {
 			var file = StorageJPX.StockDetailJSON.getFile(code);
 			if (file.length() == 0 || needsUpdate(file)) {
 				var url = getURL(code);
@@ -128,7 +117,7 @@ public class UpdateStockDetailJSON extends UpdateComplexTask<CodeName> {
 	}
 
 	@Override
-	protected void updateFile(List<CodeName> stockList) {
+	protected void updateFile(List<String> codeList) {
 		// touch file
 		StorageJPX.StockDetailJSON.touch();
 	}

@@ -43,6 +43,8 @@ public final class StockInfoJP implements Comparable<StockInfoJP> {
 	public long       issued;
 	public BigDecimal previous;
 
+	public BigDecimal liquidity;
+
 	public String	  name;
 
 	public StockInfoJP(
@@ -56,6 +58,7 @@ public final class StockInfoJP implements Comparable<StockInfoJP> {
 		long       volume,
 		long       issued,
 		BigDecimal previous,
+		BigDecimal liquidity,
 		String     name
 		) {
 		this.stockCode = stockCode;
@@ -68,6 +71,7 @@ public final class StockInfoJP implements Comparable<StockInfoJP> {
 		this.volume    = volume;
 		this.issued    = issued;
 		this.previous  = previous;
+		this.liquidity = liquidity;
 		this.name      = name;
 	}
 
