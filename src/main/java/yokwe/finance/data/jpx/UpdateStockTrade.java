@@ -13,7 +13,6 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import yokwe.finance.data.type.StockCodeJP;
-import yokwe.finance.data.type.StockTradeJP;
 import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
 import yokwe.util.ToString;
@@ -40,7 +39,7 @@ public class UpdateStockTrade extends UpdateBase {
 		var codeList = StorageJPX.StockCodeName.getList().stream().map(o -> o.code).collect(Collectors.toList());
 		logger.info("codeList  {}", codeList.size());
 
-		var stockTradeList = new ArrayList<StockTradeJP>();
+		var stockTradeList = new ArrayList<StockTradeJPX>();
 
 		for(var code: codeList) {
 			var file = StorageJPX.StockIntraJSON.getFile(code);
@@ -171,7 +170,7 @@ public class UpdateStockTrade extends UpdateBase {
 			var dateFirst = liquidityMap.firstKey();
 			var dateLast  = liquidityMap.lastKey();
 
-			var stockTrade = new StockTradeJP();
+			var stockTrade = new StockTradeJPX();
 			stockTrade.stockCode  = stockCode;
 			stockTrade.dateFirst  = dateFirst;
 			stockTrade.dateLast   = dateLast;

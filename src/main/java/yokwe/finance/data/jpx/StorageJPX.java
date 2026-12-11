@@ -4,7 +4,6 @@ import yokwe.finance.data.StorageData;
 import yokwe.finance.data.type.CodeName;
 import yokwe.finance.data.type.DailyValue;
 import yokwe.finance.data.type.StockPrice;
-import yokwe.finance.data.type.StockTradeJP;
 import yokwe.util.Storage;
 
 public class StorageJPX {
@@ -33,13 +32,9 @@ public class StorageJPX {
 		MarketMakerCSV = new Storage.LoadSaveFileList<>(MarketMaker.class,  storage, "market-maker.csv");
 
 
-	public static final Storage.LoadSaveFileList<StockTradeJP>
-		StockTradeJPX = new Storage.LoadSaveFileList<StockTradeJP>(StockTradeJP.class, storage, "stock-trade-jpx.csv");
-
 	//
 	// package
 	//
-
 
 	static final Storage.LoadSaveFileList<CodeName>
 		ETF = new Storage.LoadSaveFileList<>(CodeName.class,  storage, "etf.csv");
@@ -53,6 +48,8 @@ public class StorageJPX {
 	static final Storage.LoadSaveFileBinary
 		MarketMakerXLSX = new Storage.LoadSaveFileBinary(storage, "market-maker.xlsx");
 
+	static final Storage.LoadSaveFileList<StockTradeJPX>
+		StockTradeJPX = new Storage.LoadSaveFileList<StockTradeJPX>(StockTradeJPX.class, storage, "stock-trade-jpx.csv");
 
 	static final Storage.LoadSaveFileList<CodeName>
 		StockCodeName = new Storage.LoadSaveFileList<CodeName>(CodeName.class, storage, "stock-code-name.csv");

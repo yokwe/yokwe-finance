@@ -1,11 +1,11 @@
-package yokwe.finance.data.type;
+package yokwe.finance.data.jpx;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import yokwe.util.ToString;
 
-public class StockTradeJP implements Comparable<StockTradeJP> {
+class StockTradeJPX implements Comparable<StockTradeJPX> {
 	public String     stockCode;
 
 	public LocalDate  dateFirst;
@@ -26,7 +26,7 @@ public class StockTradeJP implements Comparable<StockTradeJP> {
 	}
 
 	@Override
-	public int compareTo(StockTradeJP that) {
+	public int compareTo(StockTradeJPX that) {
 		return this.stockCode.compareTo(that.stockCode);
 	}
 }
