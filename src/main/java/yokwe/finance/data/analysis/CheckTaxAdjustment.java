@@ -10,7 +10,7 @@ public class CheckTaxAdjustment {
 	public static void main(String[] args) {
 		logger.info("START");
 
-		var stockSet = StorageJPX.StockCodeName.getList().stream().map(o -> o.code).collect(Collectors.toSet());
+		var stockSet = StorageJPX.StockInfoJPX.getList().stream().map(o -> o.stockCode).collect(Collectors.toSet());
 		logger.info("stockSet  {}", stockSet.size());
 
 		var taxList = StorageAnalysis.ForeignTaxAdjusted.getList();
