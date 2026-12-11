@@ -31,7 +31,7 @@ public class UpdateReport extends UpdateBase {
 				StorageFundJP.NISAInfo,
 				StorageFundJP.FundDiv,
 				StorageStockJP.StockInfoJP,
-				StorageStockJP.StockPriceOHLCV,
+				StorageStockJP.PriceHistoryDayCSV,
 				StorageStockJP.StockDiv
 			).
 		output(StorageReportStockJP.ReportODS).
@@ -71,7 +71,7 @@ public class UpdateReport extends UpdateBase {
 
 			for(var stockInfo: StorageStockJP.StockInfoJP.getList()) {
 				var stockCode  = stockInfo.stockCode;
-				var priceList  = StorageStockJP.StockPriceOHLCV.getList(stockCode);
+				var priceList  = StorageStockJP.PriceHistoryDayCSV.getList(stockCode);
 				var divList    = stockInfo.type.isETF() ? StorageFundJP.FundDiv.getList(stockInfo.isinCode) : StorageStockJP.StockDiv.getList(stockCode);
 
 				if (priceList.size() < 10) {

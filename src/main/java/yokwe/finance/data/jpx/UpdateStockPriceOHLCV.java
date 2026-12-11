@@ -11,7 +11,6 @@ import java.util.stream.Collectors;
 import yokwe.finance.data.jpx.UpdateStockInfoJPX.StockDetail;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.finance.data.type.StockPrice;
-import yokwe.util.Makefile;
 import yokwe.util.UnexpectedException;
 import yokwe.util.json.JSON;
 import yokwe.util.update.UpdateBase;
@@ -19,10 +18,10 @@ import yokwe.util.update.UpdateBase;
 public class UpdateStockPriceOHLCV  extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
-	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockCodeName, StorageJPX.StockDetailJSON).
-		output(StorageJPX.StockPriceOHLCV).
-		build();
+//	public static Makefile MAKEFILE = Makefile.builder().
+//		input(StorageJPX.StockCodeName, StorageJPX.StockDetailJSON).
+//		output(StorageJPX.PriceHistoryDayCSV).
+//		build();
 
 	public static void main(String[] args) {
 		callUpdate();
@@ -31,7 +30,7 @@ public class UpdateStockPriceOHLCV  extends UpdateBase {
 	@Override
 	public void update() {
 		var codeList = StorageJPX.StockCodeName.getList().stream().map(o -> o.code).collect(Collectors.toList());
-		StorageJPX.StockPriceOHLCV.deleteUnknownFile(codeList, false);
+		StorageJPX.PriceHistoryDayCSV.deleteUnknownFile(codeList, false);
 
 		int count = 0;
 		for(var code: codeList) {
@@ -50,14 +49,14 @@ public class UpdateStockPriceOHLCV  extends UpdateBase {
 		}
 
 		// touch file
-		StorageJPX.StockPriceOHLCV.touch();
+		StorageJPX.PriceHistoryDayCSV.touch();
 	}
 
 	private void updatePrice(StockDetail result) {
 		for(var data: result.section1.data.values()) {
 			var stockCode = StockCodeJP.toStockCode5(data.TTCODE.replace("/T", ""));
 
-			var oldList   = StorageJPX.StockPriceOHLCV.getList(stockCode);
+			var oldList   = StorageJPX.PriceHistoryDayCSV.getList(stockCode);
 			var oldMap    = oldList.stream().collect(Collectors.toMap(o -> o.date, Function.identity()));
 
 			var newList   = getPriceList(data);
@@ -73,7 +72,7 @@ public class UpdateStockPriceOHLCV  extends UpdateBase {
 						// stock split
 						//   return newList
 						logger.info("stock split  {}  {}  {}", stockCode, oldValue, newValue);
-						StorageJPX.StockPriceOHLCV.save(stockCode, newList);
+						StorageJPX.PriceHistoryDayCSV.save(stockCode, newList);
 						return;
 					}
 				} else {
@@ -81,7 +80,7 @@ public class UpdateStockPriceOHLCV  extends UpdateBase {
 					oldList.add(newValue);
 				}
 			}
-			StorageJPX.StockPriceOHLCV.save(stockCode, oldList);
+			StorageJPX.PriceHistoryDayCSV.save(stockCode, oldList);
 		}
 	}
 	private List<StockPrice> getPriceList(StockDetail.Data data) {

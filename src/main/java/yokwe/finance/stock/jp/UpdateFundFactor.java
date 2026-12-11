@@ -14,7 +14,7 @@ public class UpdateFundFactor extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJITA.FundInfoJITA, StorageJPX.StockPriceOHLCV).
+		input(StorageJITA.FundInfoJITA, StorageJPX.PriceHistoryDayCSV).
 		output(StorageStockJP.FundFactor).
 		build();
 
@@ -60,7 +60,7 @@ public class UpdateFundFactor extends UpdateBase {
 				if (stockCode.isEmpty()) {
 					countB++;
 				} else {
-					var stockPriceOHLCV = StorageJPX.StockPriceOHLCV.getList(stockCode).stream().filter(o -> o.date.equals(date)).findFirst();
+					var stockPriceOHLCV = StorageJPX.PriceHistoryDayCSV.getList(stockCode).stream().filter(o -> o.date.equals(date)).findFirst();
 					if (stockPriceOHLCV.isPresent()) {
 						countC++;
 						var stockPrice = stockPriceOHLCV.get().close;

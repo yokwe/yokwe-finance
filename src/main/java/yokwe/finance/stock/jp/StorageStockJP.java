@@ -15,7 +15,7 @@ public class StorageStockJP {
 	//
 
 	public static final Storage.LoadSaveDirectoryList<StockPrice>
-		StockPriceOHLCV = StorageJPX.StockPriceOHLCV;
+		PriceHistoryDayCSV = StorageJPX.PriceHistoryDayCSV;
 
 	public static final Storage.LoadSaveFileList<StockInfoJP>
 		StockInfoJP     = new Storage.LoadSaveFileList<StockInfoJP>    (StockInfoJP.class, storage, "stock-info-jp.csv");

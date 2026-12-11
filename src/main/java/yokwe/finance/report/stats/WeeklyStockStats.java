@@ -36,7 +36,7 @@ public class WeeklyStockStats {
 		var list = StorageJPX.StockInfoJPX.getList();
 		for(var e: list) {
 			var code      = e.stockCode;
-			var priceList = StorageJPX.StockPriceOHLCV.getList(code).stream().map(o -> new DailyValue(o.date, o.close)).collect(Collectors.toList());
+			var priceList = StorageJPX.PriceHistoryDayCSV.getList(code).stream().map(o -> new DailyValue(o.date, o.close)).collect(Collectors.toList());
 			var divList   = StorageJPX.StockDiv.getList(code);
 
 			var stats = new WeeklyStockStats(code, priceList, divList);

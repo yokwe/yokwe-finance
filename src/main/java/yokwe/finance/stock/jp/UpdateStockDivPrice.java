@@ -19,7 +19,7 @@ public class UpdateStockDivPrice extends UpdateBase {
 		input(
 			StorageStockJP.StockInfoJP,
 			StorageStockJP.FundFactor,
-			StorageJPX.StockPriceOHLCV,
+			StorageJPX.PriceHistoryDayCSV,
 			StorageJITA.FundPrice,
 			StorageJPX.StockDiv,
 			StorageJITA.FundDiv,
@@ -74,7 +74,7 @@ public class UpdateStockDivPrice extends UpdateBase {
 				scaleMap.put(scale, scaleMap.containsKey(scale) ? scaleMap.get(scale) + 1 : 1);
 			}
 
-			var printOHLCVList = StorageJPX.StockPriceOHLCV.getList(stockCode);
+			var printOHLCVList = StorageJPX.PriceHistoryDayCSV.getList(stockCode);
 			// update stockPrice
 			{
 				List<DailyValue> priceList;

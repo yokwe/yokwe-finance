@@ -205,7 +205,7 @@ public class PriceHistory {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
 					for(var e: section1.data.values()) {
-						return toOHLCVList(e.A_HISTDAYL);
+						return toStockPriceList(e.A_HISTDAYL);
 					}
 				}
 				logger.error("Unexpected section1.data");
@@ -277,7 +277,7 @@ public class PriceHistory {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
 					for(var e: section1.data.values()) {
-						return toOHLCVList(e.A_HISTWEEKL);
+						return toStockPriceList(e.A_HISTWEEKL);
 					}
 				}
 				logger.error("Unexpected section1.data");
@@ -348,7 +348,7 @@ public class PriceHistory {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
 					for(var e: section1.data.values()) {
-						return toOHLCVList(e.A_HISTMONTHL);
+						return toStockPriceList(e.A_HISTMONTHL);
 					}
 				}
 				logger.error("Unexpected section1.data");
@@ -360,7 +360,7 @@ public class PriceHistory {
 		}
 	}
 
-	private static List<StockPrice> toOHLCVList(String[][] array) {
+	private static List<StockPrice> toStockPriceList(String[][] array) {
 		var ret = new ArrayList<StockPrice>(array.length);
 
 		BigDecimal lastOpen  = null;

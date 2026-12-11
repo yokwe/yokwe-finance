@@ -1,16 +1,10 @@
 package yokwe.finance.data.jpx;
 
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import yokwe.finance.data.type.StockPrice;
-import yokwe.finance.data.type.StockCodeJP;
-import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
-import yokwe.util.Storage;
-import yokwe.util.http.HttpUtil;
 import yokwe.util.json.JSON;
 import yokwe.util.update.UpdateBase;
 
@@ -18,7 +12,7 @@ public class UpdatePriceHistoryDay extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockInfoJPX).
+		input(StorageJPX.StockCodeName, StorageJPX.PriceHistoryDayJSON).
 		output(StorageJPX.PriceHistoryDayCSV).
 		build();
 
@@ -30,88 +24,32 @@ public class UpdatePriceHistoryDay extends UpdateBase {
 	public void update() {
 		this.gracePeriod = Duration.ofHours(20);
 
-		var stockList = StorageJPX.StockInfoJPX.getList();
-		stockList.removeIf(o -> !o.isinCode.startsWith("JP"));
-		logger.info("stockList {}", stockList.size());
+		var codeList = StorageJPX.StockCodeName.getList().stream().map(o -> o.code).collect(Collectors.toList());
+		logger.info("codeList {}", codeList.size());
 
-		{
-			// delete unknown file
-			var validFileSet = stockList.stream().map(o -> loadSaveJSON.getFile(o.stockCode)).collect(Collectors.toSet());
-			FileUtil.deleteFile(loadSaveJSON.getDir(), o -> !validFileSet.contains(o));
-		}
-		{
-			// delete unknown file
-			var validFileSet = stockList.stream().map(o -> loadSaveCSV.getFile(o.stockCode)).collect(Collectors.toSet());
-			FileUtil.deleteFile(loadSaveCSV.getDir(), o -> !validFileSet.contains(o));
-		}
-
-		download(stockList);
-		update(stockList);
+		update(codeList);
 	}
 
-	private static final Storage.LoadSaveDirectoryString      loadSaveJSON = StorageJPX.PriceHistoryDayJSON;
-	private static final Storage.LoadSaveDirectoryList<StockPrice> loadSaveCSV  = StorageJPX.PriceHistoryDayCSV;
+	void update(List<String> codeList) {
+		logger.info("update    {}", codeList.size());
 
-	void download(List<StockInfoJPX> stockList) {
-		var http = HttpUtil.getInstance().withCharset("SHIFT_JIS");
-
-		var list = new ArrayList<StockInfoJPX>(stockList.size());
-		for(var e: stockList) {
-			if (needsUpdate(loadSaveJSON.getFile(e.stockCode))) {
-				list.add(e);
-			}
-		}
-		logger.info("download  {}", list.size());
+		var loadSaveJSON = StorageJPX.PriceHistoryDayJSON;
+		var loadSaveCSV  = StorageJPX.PriceHistoryDayCSV;
 
 		int count = 0;
-		for(var e: list) {
-			if ((++count % 100) == 1) {
-				logger.info("{}  /  {}", count, list.size());
+		for(var code: codeList) {
+			if ((++count % 500) == 1) {
+				logger.info("{}  /  {}", count, codeList.size());
 			} else {
-//				logger.info("{}  /  {}", count, list.size());
+//				logger.info("{}  /  {}", count, codeList.size());
 			}
-			var stockCode = e.stockCode;
 
-			var url = getURL(stockCode);
-			var string = http.downloadStringOrNull(url);
+			var string = loadSaveJSON.load(code);
 			if (string != null) {
-				loadSaveJSON.save(stockCode, string);
-				// sanity check
-				JSON.unmarshal(PriceHistory.Day.class, string);
+				var priceHistory = JSON.unmarshal(PriceHistory.Day.class, string);
+				loadSaveCSV.save(code, priceHistory.toPriceHistory());
 			} else {
-				logger.warn("download failed  {}", stockCode);
-			}
-		}
-	}
-	private static final String URL_TEMPLATE  = "https://quote.jpx.co.jp/jpxhp/chartapi/jcgi/qjsonp.cgi?F=json/ja_stk_hist_d&quote=%s/T";
-	private String getURL(String stockCode) {
-		return String.format(URL_TEMPLATE, StockCodeJP.toStockCode4(stockCode));
-	}
-
-	void update(List<StockInfoJPX> stockList) {
-		var list = new ArrayList<StockInfoJPX>(stockList.size());
-		for(var e: stockList) {
-			if (needsUpdate(loadSaveCSV.getFile(e.stockCode))) {
-				list.add(e);
-			}
-		}
-		logger.info("update    {}", list.size());
-
-		int count = 0;
-		for(var e: list) {
-			if ((++count % 100) == 1) {
-				logger.info("{}  /  {}", count, list.size());
-			} else {
-//				logger.info("{}  /  {}", count, list.size());
-			}
-			var stockCode = e.stockCode;
-
-			var string = loadSaveJSON.load(stockCode);
-			if (string != null) {
-				var priceList = JSON.unmarshal(PriceHistory.Day.class, string).toPriceHistory();
-				loadSaveCSV.save(stockCode, priceList);
-			} else {
-				logger.warn("load failed  {}", stockCode);
+				logger.warn("load failed  {}", code);
 			}
 		}
 

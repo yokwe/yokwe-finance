@@ -26,7 +26,7 @@ public class UpdateStockTrade extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockCodeName, StorageJPX.StockIntraJSON).
+		input(StorageJPX.StockCodeName, StorageJPX.PriceHistoryIntraJSON).
 		output(StorageJPX.StockTradeJPX).
 		build();
 
@@ -42,7 +42,7 @@ public class UpdateStockTrade extends UpdateBase {
 		var stockTradeList = new ArrayList<StockTradeJPX>();
 
 		for(var code: codeList) {
-			var file = StorageJPX.StockIntraJSON.getFile(code);
+			var file = StorageJPX.PriceHistoryIntraJSON.getFile(code);
 //			logger.info("file  {}  {}", file.canRead(), file.toPath());
 
 			var string = FileUtil.read().file(file);

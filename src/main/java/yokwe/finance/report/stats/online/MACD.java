@@ -73,7 +73,7 @@ public class MACD implements OnlineDoubleUnaryOperator {
 
 		var stockName = StorageJPX.StockInfoJPX.getList().stream().filter(o -> o.stockCode.equals(stockCode)).map(o -> o.name).findAny().get();
 		logger.info("{}  {}", stockCode, stockName);
-		var priceList = StorageJPX.StockPriceOHLCV.getList(stockCode).stream().map(o -> new DailyValue(o.date, o.close)).collect(Collectors.toList());
+		var priceList = StorageJPX.PriceHistoryDayCSV.getList(stockCode).stream().map(o -> new DailyValue(o.date, o.close)).collect(Collectors.toList());
 		var stopDate  = priceList.getLast().date;
 		var startDate = stopDate.minusYears(1).plusDays(1);
 		priceList.removeIf(o -> o.date.isBefore(startDate));
