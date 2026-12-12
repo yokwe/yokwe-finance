@@ -2,7 +2,6 @@ package yokwe.finance.data.jpx;
 
 import java.util.stream.Collectors;
 
-import yokwe.finance.data.jpx.UpdateStockInfoJPX.StockDetail;
 import yokwe.util.FileUtil;
 import yokwe.util.StringUtil;
 import yokwe.util.json.JSON;
@@ -25,7 +24,7 @@ public class A001 {
 			var file = StorageJPX.StockDetailJSON.getFile(code);
 
 			var string = FileUtil.read().file(file);
-			var json = JSON.unmarshal(StockDetail.class, string);
+			var json = JSON.unmarshal(yokwe.finance.data.jpx.JSONType.StockDetail.class, string);
 			var dataList = json.section1.data.values().stream().collect(Collectors.toList());
 			var data = dataList.getFirst();
 
