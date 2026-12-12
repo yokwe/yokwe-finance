@@ -10,14 +10,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 
-import yokwe.finance.data.type.StockCodeJP;
-import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
 import yokwe.util.ToString;
 import yokwe.util.UnexpectedException;
-import yokwe.util.json.JSON;
 import yokwe.util.json.JSON.Ignore;
 import yokwe.util.json.JSON.Optional;
 import yokwe.util.update.UpdateBase;
@@ -26,7 +22,7 @@ public class UpdateStockTrade extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockCodeName, StorageJPX.PriceHistoryIntraJSON).
+		input(StorageJPX.StockCodeName, StorageJPX.PriceHistoryIntraCSV).
 		output(StorageJPX.StockTradeJPX).
 		build();
 
@@ -36,128 +32,34 @@ public class UpdateStockTrade extends UpdateBase {
 
 	@Override
 	public void update() {
-		var codeList = StorageJPX.StockCodeName.getList().stream().map(o -> o.code).collect(Collectors.toList());
-		logger.info("codeList  {}", codeList.size());
+		var codeNameList = StorageJPX.StockCodeName.getList();
+		logger.info("codeNameList  {}", codeNameList.size());
 
 		var stockTradeList = new ArrayList<StockTradeJPX>();
 
-		for(var code: codeList) {
-			var file = StorageJPX.PriceHistoryIntraJSON.getFile(code);
-//			logger.info("file  {}  {}", file.canRead(), file.toPath());
+		for(var e: codeNameList) {
+			var code = e.code;
+			var name = e.name;
 
-			var string = FileUtil.read().file(file);
-//			logger.info("string  {}", string.length());
-
-			var json = JSON.unmarshal(StockIntra.class, string);
-
-			if (json.section1.data == null) {
-				// no data
+			var stockPriceList = StorageJPX.PriceHistoryIntraCSV.getList(code);
+			if (stockPriceList.isEmpty()) {
+				logger.info("stockPriceList is empty  {}  {}", code, name);
 				continue;
-			}
-			var data = json.section1.data.values().stream().toList().getFirst();
-			if (data.HISTMDATE1.isEmpty()) {
-				// no data
-				continue;
-			}
-
-			var stockCode = StockCodeJP.toStockCode5(data.TTCODE.replace("/T", ""));
-
-			var liquidityMap = new TreeMap<LocalDate, Integer>();
-
-			var histList = new ArrayList<History>();
-
-			if (!data.HISTMDATE1.isEmpty()) {
-				var date = data.HISTMDATE1;
-				var hist = data.HISTMIN1;
-
-				var list = toHistoryList(hist);
-				liquidityMap.put(toLocalDate(date), list.size());
-				histList.addAll(list);
-			}
-			if (!data.HISTMDATE2.isEmpty()) {
-				var date = data.HISTMDATE2;
-				var hist = data.HISTMIN2;
-
-				var list = toHistoryList(hist);
-				liquidityMap.put(toLocalDate(date), list.size());
-				histList.addAll(list);
-			}
-			if (!data.HISTMDATE3.isEmpty()) {
-				var date = data.HISTMDATE3;
-				var hist = data.HISTMIN3;
-
-				var list = toHistoryList(hist);
-				liquidityMap.put(toLocalDate(date), list.size());
-				histList.addAll(list);
-			}
-			if (!data.HISTMDATE4.isEmpty()) {
-				var date = data.HISTMDATE4;
-				var hist = data.HISTMIN4;
-
-				var list = toHistoryList(hist);
-				liquidityMap.put(toLocalDate(date), list.size());
-				histList.addAll(list);
-			}
-			if (!data.HISTMDATE5.isEmpty()) {
-				var date = data.HISTMDATE5;
-				var hist = data.HISTMIN5;
-
-				var list = toHistoryList(hist);
-				liquidityMap.put(toLocalDate(date), list.size());
-				histList.addAll(list);
-			}
-			if (!data.HISTMDATE6.isEmpty()) {
-				var date = data.HISTMDATE6;
-				var hist = data.HISTMIN6;
-
-				var list = toHistoryList(hist);
-				liquidityMap.put(toLocalDate(date), list.size());
-				histList.addAll(list);
-			}
-			//
-			if (!data.HISTMDATE7.isEmpty()) {
-				var date = data.HISTMDATE7;
-				var hist = data.HISTMIN7;
-
-				var list = toHistoryList(hist);
-				liquidityMap.put(toLocalDate(date), list.size());
-				histList.addAll(list);
-			}
-			if (!data.HISTMDATE8.isEmpty()) {
-				var date = data.HISTMDATE8;
-				var hist = data.HISTMIN8;
-
-				var list = toHistoryList(hist);
-				liquidityMap.put(toLocalDate(date), list.size());
-				histList.addAll(list);
-			}
-			if (!data.HISTMDATE9.isEmpty()) {
-				var date = data.HISTMDATE9;
-				var hist = data.HISTMIN9;
-
-				var list = toHistoryList(hist);
-				liquidityMap.put(toLocalDate(date), list.size());
-				histList.addAll(list);
-			}
-			if (!data.HISTMDATE10.isEmpty()) {
-				var date = data.HISTMDATE10;
-				var hist = data.HISTMIN10;
-
-				var list = toHistoryList(hist);
-				liquidityMap.put(toLocalDate(date), list.size());
-				histList.addAll(list);
 			}
 
 			long volume = 0;
 			long value  = 0;
+			var liquidityMap = new TreeMap<LocalDate, Integer>();
 
-			for(var e: histList) {
-				var v = e.volume.longValue();
-				volume += v;
-				value  += v * e.close.doubleValue();
+			for(var stockPrice: stockPriceList) {
+				volume += stockPrice.volume;
+				value  += stockPrice.volume * stockPrice.close.doubleValue();
+
+				var date = stockPrice.date.toLocalDate();
+
+				// count number of per-minutes entry per day
+				liquidityMap.put(date, (liquidityMap.containsKey(date) ? liquidityMap.get(date) + 1 : 1));
 			}
-
-			var tradeUnit = Integer.parseInt(data.LOSH);
 
 			var days = liquidityMap.size();
 
@@ -171,23 +73,22 @@ public class UpdateStockTrade extends UpdateBase {
 			var dateLast  = liquidityMap.lastKey();
 
 			var stockTrade = new StockTradeJPX();
-			stockTrade.stockCode  = stockCode;
+			stockTrade.stockCode  = code;
 			stockTrade.dateFirst  = dateFirst;
 			stockTrade.dateLast   = dateLast;
 			stockTrade.days       = days;
 			stockTrade.liquidity  = liquidity;
-			stockTrade.tradeUnit  = tradeUnit;
 			stockTrade.volume     = volume / days;
-			stockTrade.units      = volume / (days * tradeUnit);
 			stockTrade.value      = value  / days;
 
 			stockTradeList.add(stockTrade);
 		}
 
-		// fix liquidity
+		// calculate liquidity
+		//   divide number of per-minutes entry per day by max value of them
 		if (!stockTradeList.isEmpty()) {
 			var max = stockTradeList.stream().map(o -> o.liquidity).max(BigDecimal::compareTo).get();
-			logger.info("max liquidity  {}", max.toPlainString());
+			logger.info("max liquidity  {}", max.stripTrailingZeros().toPlainString());
 			for(var e: stockTradeList) {
 				e.liquidity = e.liquidity.divide(max, 2, RoundingMode.HALF_EVEN);
 			}
