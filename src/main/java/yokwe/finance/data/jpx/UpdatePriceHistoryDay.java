@@ -46,8 +46,8 @@ public class UpdatePriceHistoryDay extends UpdateBase {
 
 			var string = loadSaveJSON.load(code);
 			if (string != null) {
-				var priceHistory = JSON.unmarshal(PriceHistory.Day.class, string);
-				loadSaveCSV.save(code, priceHistory.toPriceHistory());
+				var priceHistory = JSON.unmarshal(JSONType.Day.class, string);
+				loadSaveCSV.save(code, priceHistory.toStockPriceList());
 			} else {
 				logger.warn("load failed  {}", code);
 			}
