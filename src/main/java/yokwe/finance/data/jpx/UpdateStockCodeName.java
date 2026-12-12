@@ -32,7 +32,7 @@ public class UpdateStockCodeName extends UpdateBase {
 
 	private void downloadFile() {
 		// delete files in StorageJPX.StockListJSON
-		FileUtil.deleteFile(StorageJPX.StockListJSON.getDir(), o -> o.isFile());
+		StorageJPX.StockListJSON.deleteFiles(o -> o.isFile());
 
 		int pagecount = 99;
 		int count = 0;
@@ -70,7 +70,7 @@ public class UpdateStockCodeName extends UpdateBase {
 		int countB = 0;
 		int countC = 0;
 
-		var fileList = FileUtil.listFile(StorageJPX.StockListJSON.getDir());
+		var fileList = StorageJPX.StockListJSON.listFiles(o -> o.isFile());
 		for(var file: fileList) {
 			var string = FileUtil.read().file(file);
 			var json   = JSON.unmarshal(StockList.class, string);

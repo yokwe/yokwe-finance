@@ -27,12 +27,17 @@ public class StorageJITA {
 	// package
 	//
 
-	static final Storage.LoadSaveDirectoryString
-		FundInfoPage = new Storage.LoadSaveDirectoryString(storage, "fund-info-page", o -> o + ".json");
-	static final Storage.LoadSaveDirectoryString
-		FundDivPrice = new Storage.LoadSaveDirectoryString(storage, "fund-div-price", o -> o + ".csv");
+	static final Storage.LoadSaveFile
+		ListedFundForInvestorXLSX = new Storage.LoadSaveFile(storage, "listed-fund-for-investor.xlsx");
+	static final Storage.LoadSaveFile
+		UnlistedFundForInvestorXLSX = new Storage.LoadSaveFile(storage, "unisted-fund-for-investor.xlsx");
 	static final Storage.LoadSaveFileList<ListedFundForInvestor>
 		ListedFundForInvestor = new Storage.LoadSaveFileList<ListedFundForInvestor>(ListedFundForInvestor.class,  storage, "listed-fund-for-investor.csv");
 	static final Storage.LoadSaveFileList<UnlistedFundForInvestor>
 		UnlistedFundForInvestor = new Storage.LoadSaveFileList<UnlistedFundForInvestor>(UnlistedFundForInvestor.class,  storage, "unlisted-fund-for-investor.csv");
+
+	static final Storage.LoadSaveDirectoryString
+		FundInfoPage = new Storage.LoadSaveDirectoryString(storage, "fund-info-page", o -> o + ".json");
+	static final Storage.LoadSaveDirectoryString
+		FundDivPrice = new Storage.LoadSaveDirectoryString(storage, "fund-div-price", o -> o + ".csv");
 }

@@ -23,7 +23,7 @@ public class UpdateNISAInfo extends UpdateSimpleGeneric<Void> {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageJPX.StockInfoJPX).
+		input(StorageJPX.StockInfoJPX, StorageJITA.FundInfoJITA).
 		output(StorageJITA.NISAInfo).
 		build();
 
@@ -40,7 +40,7 @@ public class UpdateNISAInfo extends UpdateSimpleGeneric<Void> {
 //				var urlString = "https://www.toushin.or.jp/files/static/486/listed_fund_for_investor.xlsx";
 				var urlString = "https://www.imaj.or.jp/find/nisa_growth_productslist/xlsx-cms/listed_fund_for_investor.xlsx";
 
-				var fileXLSX  = LISTED_XLSX;
+				var fileXLSX  = StorageJITA.ListedFundForInvestorXLSX.getFile();
 				var clazz     = ListedFundForInvestor.class;
 
 				var list = downloadAndExtact(urlString, fileXLSX, clazz);
@@ -50,7 +50,7 @@ public class UpdateNISAInfo extends UpdateSimpleGeneric<Void> {
 			{
 //				var urlString = "https://www.toushin.or.jp/files/static/486/unlisted_fund_for_investor.xlsx";
 				var urlString = "https://www.imaj.or.jp/find/nisa_growth_productslist/xlsx-cms/unlisted_fund_for_investor.xlsx";
-				var fileXLSX  = UNLISTED_XLSX;
+				var fileXLSX  = StorageJITA.UnlistedFundForInvestorXLSX.getFile();
 				var clazz     = UnlistedFundForInvestor.class;
 
 				var list = downloadAndExtact(urlString, fileXLSX, clazz);
@@ -69,8 +69,6 @@ public class UpdateNISAInfo extends UpdateSimpleGeneric<Void> {
 
 		return null;
 	}
-	private static File LISTED_XLSX   = StorageJITA.storage.getFile("listed-fund-for-investor.xlsx");
-	private static File UNLISTED_XLSX = StorageJITA.storage.getFile("unlisted-fund-for-investor.xlsx");
 	private <E extends Sheet & Comparable<E>> List<E> downloadAndExtact(String urlString, File fileXLSX, Class<E> clazz) {
 		logger.info("download {}", urlString);
 

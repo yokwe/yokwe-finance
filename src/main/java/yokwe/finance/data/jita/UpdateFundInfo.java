@@ -5,7 +5,6 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
@@ -25,7 +24,7 @@ public class UpdateFundInfo extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input().
+		input(StorageJPX.StockInfoJPX).
 		output(StorageJITA.FundInfoJITA).
 		build();
 
@@ -51,7 +50,7 @@ public class UpdateFundInfo extends UpdateBase {
 		}
 
 		// delete old json file
-		FileUtil.deleteFile(StorageJITA.FundInfoPage.getDir(), o -> o.getName().endsWith(".json"));
+		StorageJITA.FundInfoPage.deleteFiles(o -> o.isFile());
 
 		int pageNo    = 0;
 		int startNo   = 0;
@@ -101,22 +100,17 @@ public class UpdateFundInfo extends UpdateBase {
 
 
 	private void updateFile() {
-		updateJSONFile();
-	}
+		var fileList = StorageJITA.FundInfoPage.listFiles(o -> o.isFile());
+		logger.info("updateFile  {}", fileList.size());
 
-	private void updateJSONFile() {
-		var fileArray = StorageJITA.FundInfoPage.getDir().listFiles(o -> o.getName().endsWith(".json"));
-		Arrays.sort(fileArray);
-		logger.info("updateFile  {}", fileArray.length);
-
-		var list = new ArrayList<FundInfoJP>(fileArray.length);
+		var list = new ArrayList<FundInfoJP>(fileList.size());
 
 		int count = 0;
-		for(var file: fileArray) {
+		for(var file: fileList) {
 			if ((count++ % 100) == 0) {
-				logger.info("{}  /  {}", count, fileArray.length);
+				logger.info("{}  /  {}", count, fileList.size());
 			} else {
-//				logger.info("{}  /  {}", count, fileArray.length);
+//				logger.info("{}  /  {}", count, fileList.size());
 			}
 			var string = FileUtil.read().file(file);
 			var data = JSON.unmarshal(FundDataSearch.class, string);

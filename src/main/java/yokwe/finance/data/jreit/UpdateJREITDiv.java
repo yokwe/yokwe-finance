@@ -11,7 +11,6 @@ import java.util.regex.Pattern;
 import yokwe.finance.data.type.DailyValue;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.finance.data.type.StockInfoJP;
-import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
 import yokwe.util.ScrapeUtil;
 import yokwe.util.ScrapeUtil.AsNumber;
@@ -39,7 +38,7 @@ public class UpdateJREITDiv extends UpdateBase {
 		deleteUnknownFile(list);
 
 		// delete files in StorageJREIT.Page
-		FileUtil.deleteFile(StorageJREIT.Page.getDir(), o -> o.isFile());
+		StorageJREIT.Page.deleteFiles(o -> o.isFile());
 
 		int count = 0;
 
