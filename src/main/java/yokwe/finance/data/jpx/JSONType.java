@@ -371,90 +371,89 @@ public class JSONType {
 		public List<StockPriceIntra> toStockPriceIntraList() {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
-					for(var data: section1.data.values()) {
+					var data = section1.data.values().stream().findFirst().get();
 
-						var histList = new ArrayList<History>();
+					var histList = new ArrayList<History>();
 
-						if (!data.HISTMDATE1.isEmpty()) {
-							var date = toLocalDate(data.HISTMDATE1);
-							var hist = data.HISTMIN1;
+					if (!data.HISTMDATE1.isEmpty()) {
+						var date = toLocalDate(data.HISTMDATE1);
+						var hist = data.HISTMIN1;
 
-							var list = toHistoryList(date, hist);
-							histList.addAll(list);
-						}
-						if (!data.HISTMDATE2.isEmpty()) {
-							var date = toLocalDate(data.HISTMDATE2);
-							var hist = data.HISTMIN2;
-
-							var list = toHistoryList(date, hist);
-							histList.addAll(list);
-						}
-						if (!data.HISTMDATE3.isEmpty()) {
-							var date = toLocalDate(data.HISTMDATE3);
-							var hist = data.HISTMIN3;
-
-							var list = toHistoryList(date, hist);
-							histList.addAll(list);
-						}
-						if (!data.HISTMDATE4.isEmpty()) {
-							var date = toLocalDate(data.HISTMDATE4);
-							var hist = data.HISTMIN4;
-
-							var list = toHistoryList(date, hist);
-							histList.addAll(list);
-						}
-						if (!data.HISTMDATE5.isEmpty()) {
-							var date = toLocalDate(data.HISTMDATE5);
-							var hist = data.HISTMIN5;
-
-							var list = toHistoryList(date, hist);
-							histList.addAll(list);
-						}
-						if (!data.HISTMDATE6.isEmpty()) {
-							var date = toLocalDate(data.HISTMDATE6);
-							var hist = data.HISTMIN6;
-
-							var list = toHistoryList(date, hist);
-							histList.addAll(list);
-						}
-						//
-						if (!data.HISTMDATE7.isEmpty()) {
-							var date = toLocalDate(data.HISTMDATE7);
-							var hist = data.HISTMIN7;
-
-							var list = toHistoryList(date, hist);
-							histList.addAll(list);
-						}
-						if (!data.HISTMDATE8.isEmpty()) {
-							var date = toLocalDate(data.HISTMDATE8);
-							var hist = data.HISTMIN8;
-
-							var list = toHistoryList(date, hist);
-							histList.addAll(list);
-						}
-						if (!data.HISTMDATE9.isEmpty()) {
-							var date = toLocalDate(data.HISTMDATE9);
-							var hist = data.HISTMIN9;
-
-							var list = toHistoryList(date, hist);
-							histList.addAll(list);
-						}
-						if (!data.HISTMDATE10.isEmpty()) {
-							var date = toLocalDate(data.HISTMDATE10);
-							var hist = data.HISTMIN10;
-
-							var list = toHistoryList(date, hist);
-							histList.addAll(list);
-						}
-
-						var ret = new ArrayList<StockPriceIntra>(histList.size());
-						for(var e: histList) {
-							ret.add(new StockPriceIntra(e.dateTime, e.open, e.high, e.low, e.close, e.volume));
-						}
-						Collections.sort(ret);
-
-						return ret;
+						var list = toHistoryList(date, hist);
+						histList.addAll(list);
 					}
+					if (!data.HISTMDATE2.isEmpty()) {
+						var date = toLocalDate(data.HISTMDATE2);
+						var hist = data.HISTMIN2;
+
+						var list = toHistoryList(date, hist);
+						histList.addAll(list);
+					}
+					if (!data.HISTMDATE3.isEmpty()) {
+						var date = toLocalDate(data.HISTMDATE3);
+						var hist = data.HISTMIN3;
+
+						var list = toHistoryList(date, hist);
+						histList.addAll(list);
+					}
+					if (!data.HISTMDATE4.isEmpty()) {
+						var date = toLocalDate(data.HISTMDATE4);
+						var hist = data.HISTMIN4;
+
+						var list = toHistoryList(date, hist);
+						histList.addAll(list);
+					}
+					if (!data.HISTMDATE5.isEmpty()) {
+						var date = toLocalDate(data.HISTMDATE5);
+						var hist = data.HISTMIN5;
+
+						var list = toHistoryList(date, hist);
+						histList.addAll(list);
+					}
+					if (!data.HISTMDATE6.isEmpty()) {
+						var date = toLocalDate(data.HISTMDATE6);
+						var hist = data.HISTMIN6;
+
+						var list = toHistoryList(date, hist);
+						histList.addAll(list);
+					}
+					//
+					if (!data.HISTMDATE7.isEmpty()) {
+						var date = toLocalDate(data.HISTMDATE7);
+						var hist = data.HISTMIN7;
+
+						var list = toHistoryList(date, hist);
+						histList.addAll(list);
+					}
+					if (!data.HISTMDATE8.isEmpty()) {
+						var date = toLocalDate(data.HISTMDATE8);
+						var hist = data.HISTMIN8;
+
+						var list = toHistoryList(date, hist);
+						histList.addAll(list);
+					}
+					if (!data.HISTMDATE9.isEmpty()) {
+						var date = toLocalDate(data.HISTMDATE9);
+						var hist = data.HISTMIN9;
+
+						var list = toHistoryList(date, hist);
+						histList.addAll(list);
+					}
+					if (!data.HISTMDATE10.isEmpty()) {
+						var date = toLocalDate(data.HISTMDATE10);
+						var hist = data.HISTMIN10;
+
+						var list = toHistoryList(date, hist);
+						histList.addAll(list);
+					}
+
+					var ret = new ArrayList<StockPriceIntra>(histList.size());
+					for(var e: histList) {
+						ret.add(new StockPriceIntra(e.dateTime, e.open, e.high, e.low, e.close, e.volume));
+					}
+					Collections.sort(ret);
+
+					return ret;
 				}
 				logger.error("Unexpected section1.data");
 				logger.error("  data  {}", section1.data.size());
@@ -514,7 +513,7 @@ public class JSONType {
 				return this.dateTime.compareTo(that.dateTime);
 			}
 		}
-		public static List<History> toHistoryList(LocalDate date, String[][] stringArray) {
+		private static List<History> toHistoryList(LocalDate date, String[][] stringArray) {
 			var list = new ArrayList<History>(stringArray.length);
 
 			for(var e: stringArray) {
@@ -524,7 +523,7 @@ public class JSONType {
 			Collections.sort(list);
 			return list;
 		}
-		public static List<History> toHistoryList(LocalDate date, String string) {
+		private static List<History> toHistoryList(LocalDate date, String string) {
 			var list = new ArrayList<History>();
 
 			if (!string.isEmpty()) {
@@ -601,9 +600,8 @@ public class JSONType {
 		public List<StockPrice> toStockPriceList() {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
-					for(var e: section1.data.values()) {
-						return JSONType.toStockPriceList(e.A_HISTDAYL);
-					}
+					var data = section1.data.values().stream().findFirst().get();
+					return JSONType.toStockPriceList(data.A_HISTDAYL);
 				}
 				logger.error("Unexpected section1.data");
 				logger.error("  data  {}", section1.data.size());
@@ -673,9 +671,8 @@ public class JSONType {
 		public List<StockPrice> toStockPriceList() {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
-					for(var e: section1.data.values()) {
-						return JSONType.toStockPriceList(e.A_HISTWEEKL);
-					}
+					var data = section1.data.values().stream().findFirst().get();
+					return JSONType.toStockPriceList(data.A_HISTWEEKL);
 				}
 				logger.error("Unexpected section1.data");
 				logger.error("  data  {}", section1.data.size());
@@ -744,9 +741,8 @@ public class JSONType {
 		public List<StockPrice> toStockPriceList() {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
-					for(var e: section1.data.values()) {
-						return JSONType.toStockPriceList(e.A_HISTMONTHL);
-					}
+					var data = section1.data.values().stream().findFirst().get();
+					return JSONType.toStockPriceList(data.A_HISTMONTHL);
 				}
 				logger.error("Unexpected section1.data");
 				logger.error("  data  {}", section1.data.size());
