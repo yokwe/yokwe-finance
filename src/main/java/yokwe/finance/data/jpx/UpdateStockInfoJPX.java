@@ -79,12 +79,9 @@ public class UpdateStockInfoJPX extends UpdateBase {
 
 				var stockTrade = stockTradeMap.get(stockCode);
 				if (stockTrade == null) {
-					logger.error("Unexpected stockCode");
-					logger.error("  {}!", stockCode);
-					throw new UnexpectedException("Unexpected stockCode");
+					logger.warn("stockTrade is null  {}  {}", stockCode, name);
 				}
-				var liquidity = stockTrade.liquidity;
-
+				var liquidity = stockTrade == null ? BigDecimal.ZERO : stockTrade.liquidity;
 
 				list.add(new StockInfoJPX(stockCode, isinCode, type, tradeUnit, date, volume, issued, previous, liquidity, name));
 			}
