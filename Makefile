@@ -125,66 +125,29 @@ update-report-us:
 	( make -f tmp/update-all.make -n update-report-stock-us ) | tee tmp/update-all.bash | cat -n
 	( make -f tmp/update-all.make    update-report-stock-us )
 	
-
-update-data-jp: \
-	update-data-jpx \
-	update-data-jita \
-	update-data-moneybu \
-	update-brokerage
+# from update-orphans
+update-data-jp:
+	ant brokerage-click-update-trading-fund-jp
+	ant brokerage-prestia-update-trading-fund-prestia
+	ant brokerage-rakuten-update-trading-fund-jp
+	ant brokerage-rakuten-update-trading-stock-us
+	ant brokerage-smtb-update-trading-fund-jp
+	ant brokerage-sony-update-trading-fund-jp
+	ant data-jpx-update-etf
+	ant data-jpx-update-etn
+	ant data-jpx-update-infra
+	ant data-jpx-update-marketmaker
+	ant data-jpx-update-reit
+	ant data-jpx-update-stock-code-name
+	ant data-mizuho-update-fx-rate
+	ant data-moneybu-update-stock-list
+	ant data-nikkei-update-webpage
 	make update-report-jp
 
-update-data-us: \
-	update-us-exchange \
-	update-quotes \
-	update-rakuten-us
-	make update-report-us
-
-update-quotes:
-	ant stock-us-update-quotes
+# from update-orphans
+update-data-us:
+	ant data-nasdaq-update-stock-code-name
+	make update-report-jp
 
 update-fx:
-	ant data-mizuho-update-fx-rate
-
-
-#
-# secondary targets
-#
-
-update-data-jpx:
-	ant \
-	data-jpx-update-stock-code-name \
-	data-jpx-update-etf \
-	data-jpx-update-etn \
-	data-jpx-update-infra \
-	data-jpx-update-reit \
-	data-jpx-update-marketmaker \
-	data-jpx-update-price-history-day \
-	data-jpx-update-price-history-week
-
-update-data-jita:
-	ant \
-	data-jita-update-fund-info
-
-update-data-moneybu:
-	ant \
-	data-moneybu-update-stock-list
-
-update-us-exchange:
-	ant \
-	data-bats-update-stock-code-name \
-	data-nasdaq-update-stock-code-name \
-	data-nyse-update-stock-code-name
-
-update-brokerage:
-	ant \
-	brokerage-click-update-trading-fund-jp \
-	brokerage-nikko-update-trading-fund-jp \
-	brokerage-prestia-update-trading-fund-prestia \
-	brokerage-rakuten-update-trading-fund-jp \
-	brokerage-rakuten-update-trading-stock-us \
-	brokerage-sony-update-trading-fund-jp \
-	brokerage-smtb-update-trading-fund-jp
-
-
-update-data-mizuho:
 	ant data-mizuho-update-fx-rate
