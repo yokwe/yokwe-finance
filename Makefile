@@ -128,18 +128,15 @@ update-report-us:
 # from update-orphans
 update-data-jp:
 	ant brokerage-click-update-trading-fund-jp
+	ant brokerage-nikko-update-fund-info-nikko
 	ant brokerage-prestia-update-trading-fund-prestia
-	ant brokerage-rakuten-update-trading-fund-jp
 	ant brokerage-rakuten-update-trading-stock-us
-	ant brokerage-smtb-update-trading-fund-jp
-	ant brokerage-sony-update-trading-fund-jp
 	ant data-jpx-update-etf
 	ant data-jpx-update-etn
 	ant data-jpx-update-infra
 	ant data-jpx-update-marketmaker
 	ant data-jpx-update-reit
 	ant data-jpx-update-stock-code-name
-	ant data-mizuho-update-fx-rate
 	ant data-moneybu-update-stock-list
 	ant data-nikkei-update-webpage
 	make update-report-jp
