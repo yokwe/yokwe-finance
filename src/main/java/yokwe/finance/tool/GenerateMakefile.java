@@ -50,7 +50,9 @@ public class GenerateMakefile {
 		var groupNameSet   = makefileList.stream().map(o -> toMakeGroup(o)).collect(Collectors.toCollection(TreeSet::new));
 		var groupUpdateSet = groupNameSet.stream().map(o -> "update-" + o).collect(Collectors.toCollection(TreeSet::new));
 
-		var orphanSet      = makefileList.stream().filter(o -> o.inputList.isEmpty()).map(o -> Utils.toAntTarget(o)).collect(Collectors.toCollection(TreeSet::new));
+		var orphanSet = makefileList.stream().filter(o -> o.inputList.isEmpty()).map(o -> Utils.toAntTarget(o)).collect(Collectors.toCollection(TreeSet::new));
+		var jpSet     = orphanSet.stream().filter(o -> !o.contains("nasdaq")).collect(Collectors.toCollection(TreeSet::new));
+		var usSet     = orphanSet.stream().filter(o -> !jpSet.contains(o)).collect(Collectors.toCollection(TreeSet::new));
 
 		var sw = new StringWriter();
 		try (var out = new PrintWriter(sw)) {
@@ -74,6 +76,28 @@ public class GenerateMakefile {
 			out.println("#");
 			out.println("update-orphans:");
 			for(var e: orphanSet) {
+				out.println("\tant " + e);
+			}
+			out.println();
+			out.println();
+
+
+			out.println("#");
+			out.println("# update-data-jp");
+			out.println("#");
+			out.println("update-data-jp:");
+			for(var e: jpSet) {
+				out.println("\tant " + e);
+			}
+			out.println();
+			out.println();
+
+
+			out.println("#");
+			out.println("# update-data-us");
+			out.println("#");
+			out.println("update-data-us:");
+			for(var e: usSet) {
 				out.println("\tant " + e);
 			}
 			out.println();
