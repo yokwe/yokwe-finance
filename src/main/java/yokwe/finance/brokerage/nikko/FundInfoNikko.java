@@ -3,7 +3,6 @@ package yokwe.finance.brokerage.nikko;
 import yokwe.util.ToString;
 
 public class FundInfoNikko implements Comparable<FundInfoNikko> {
-    public String     isinCode;
     public String     fundCode;
 
     public String     quickFundRisk;
@@ -24,6 +23,6 @@ public class FundInfoNikko implements Comparable<FundInfoNikko> {
 
 	@Override
 	public int compareTo(FundInfoNikko that) {
-		return this.isinCode.compareTo(that.isinCode);
+		return this.fundCode.compareTo(that.fundCode);
 	}
 }

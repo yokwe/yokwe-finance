@@ -8,8 +8,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import yokwe.finance.data.jita.StorageJITA;
+import yokwe.finance.data.type.FundInfoJP;
 import yokwe.finance.data.type.TradingFund;
-import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.util.CSVUtil;
 import yokwe.util.Makefile;
 import yokwe.util.ToString;
@@ -20,7 +21,7 @@ public class UpdateTradingFundJP extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageNikko.FundInfoNikko). // StorageJITA.FundInfo
+		input(StorageNikko.FundInfoNikko, StorageJITA.FundInfoJITA).
 		output(StorageNikko.TradingFundJPNikko).
 		build();
 
@@ -39,24 +40,22 @@ public class UpdateTradingFundJP extends UpdateBase {
 
 
 	void downloadFile() {
-		String url     = "https://www.smbcnikko.co.jp/products/inv/direct_fee/csv/coursedata.csv";
-
+		var url    = "https://www.smbcnikko.co.jp/products/inv/direct_fee/csv/coursedata.csv";
 		var string = HttpUtil.getInstance().withCharset(CHARSET).downloadString(url);
 		StorageNikko.CourseData.save(string);
 		logger.info("courdata.csv  {}", string.length());
 	}
 
 	void updateFile() {
-		var noLoad = "ノーロード";
-		var fundCodeMap = StorageFundJP.FundInfo.getList().stream().collect(Collectors.toMap(o -> o.fundCode, Function.identity()));
+		var fundInfoMap = StorageJITA.FundInfoJITA.getList().stream().collect(Collectors.toMap(o -> o.fundCode, Function.identity()));
+		var nikkoMap    = StorageNikko.FundInfoNikko.load().stream().collect(Collectors.toMap(o -> o.fundCode, Function.identity()));
 
+		var noLoad  = "ノーロード";
 		var pat     = Pattern.compile("(?<percent>[0-9]+\\.[0-9]+)％");
 		var patFund = Pattern.compile("銘柄コード：(?<nikkoCode>.{4})　投信協会コード：(?<fundCode>.{8})");
 
 		var dataList = CSVUtil.read(CourseData.class).withHeader(false).withSeparator('|').file(new StringReader(StorageNikko.CourseData.load()));
 		logger.info("dataList  {}", dataList.size());
-
-		var fundInfoMap = StorageNikko.FundInfoNikko.load().stream().collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
 
 		int countA = 0;
 		int countB = 0;
@@ -71,13 +70,13 @@ public class UpdateTradingFundJP extends UpdateBase {
 		var list = new ArrayList<TradingFund>();
 		for(var data: dataList) {
 			String     isinCode;
+			String     fundCode;
 			BigDecimal salesFee;
 			String     fundName;
 
-			if (fundCodeMap.containsKey(data.fundCode)) {
-				var fundInfo = fundCodeMap.get(data.fundCode);
-				isinCode = fundInfo.isinCode;
-				fundName = fundInfo.name;
+			FundInfoJP fundInfo = fundInfoMap.get(data.fundCode);
+
+			if (fundInfo != null) {
 				countA++;
 			} else {
 				// find correct fundCode from fund page
@@ -87,10 +86,8 @@ public class UpdateTradingFundJP extends UpdateBase {
 				if (m.find()) {
 					String newFundCode  = m.group("fundCode");
 
-					if (fundCodeMap.containsKey(newFundCode)) {
-						var fundInfo = fundCodeMap.get(newFundCode);
-						isinCode = fundInfo.isinCode;
-						fundName = fundInfo.name;
+					if (fundInfoMap.containsKey(newFundCode)) {
+						fundInfo = fundInfoMap.get(newFundCode);
 						countB++;
 					} else {
 						logger.info("bogus new fundCode  {}  {}  {}  {}", newFundCode, data.fundCode, data.nikkoCode, data.name);
@@ -103,6 +100,10 @@ public class UpdateTradingFundJP extends UpdateBase {
 					continue;
 				}
 			}
+
+			isinCode = fundInfo.isinCode;
+			fundCode = fundInfo.fundCode;
+			fundName = fundInfo.name;
 
 			if (data.salesFee.startsWith(noLoad)) {
 				salesFee = BigDecimal.ZERO;
@@ -120,17 +121,16 @@ public class UpdateTradingFundJP extends UpdateBase {
 				}
 			}
 
-			var fundInfo = fundInfoMap.get(isinCode);
-			if (fundInfo.directCourse) {
+			var nikko = nikkoMap.get(fundCode);
+			if (nikko.directCourse) {
 				countH++;
-				list.add(new TradingFund(isinCode, salesFee, fundName));
 			} else {
 				countI++;
 				// not tradable in direct course
-//				logger.info("no direct cource  {}  {}", isinCode, fundName);
-				list.add(new TradingFund(isinCode, NOT_TRADABLE, fundName));
+				salesFee = NOT_TRADABLE;
 			}
 
+			list.add(new TradingFund(isinCode, salesFee, fundName));
 		}
 
 		logger.info("countA  {}", countA);

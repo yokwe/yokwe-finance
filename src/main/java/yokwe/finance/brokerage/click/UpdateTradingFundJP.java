@@ -2,11 +2,8 @@ package yokwe.finance.brokerage.click;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import yokwe.finance.data.type.TradingFund;
-import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.util.Makefile;
 import yokwe.util.ToString;
 import yokwe.util.http.HttpUtil;
@@ -17,7 +14,7 @@ public class UpdateTradingFundJP extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(). // StorageJITA.FundInfo
+		input().
 		output(StorageClick.TradingFundJPClick).
 		build();
 
@@ -74,22 +71,12 @@ public class UpdateTradingFundJP extends UpdateBase {
 	void updateFile() {
 		var list = new ArrayList<TradingFund>();
 
-		var fundMap = StorageFundJP.FundInfo.getList().stream().collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
-
 		var fundList = StorageClick.FundListJSON.load();
 		logger.info("fundList  {}", fundList.size());
 		for(var e: fundList) {
 			var isinCode = e.isinCode;
 			var salesFee = BigDecimal.ZERO;
-			String name;
-			if (fundMap.containsKey(isinCode)) {
-				name = fundMap.get(isinCode).name;
-			} else {
-				// FIXME temporary fix for JP90C000EV26  ダイワ・グローバルＩｏＴ関連株Ｆ　ＡＩ新時代　（為替Ｈあり）
-				logger.warn("Unexpected isinCode  {}  {}", e.isinCode, e.fundname);
-				continue;
-			}
-
+			var name     = e.fundname;
 			list.add(new TradingFund(isinCode, salesFee, name));
 		}
 

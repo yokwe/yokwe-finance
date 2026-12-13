@@ -8,9 +8,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import yokwe.finance.brokerage.smtb.WebPage.PageInfo;
+import yokwe.finance.data.jita.StorageJITA;
 import yokwe.finance.data.type.FundInfoJP;
 import yokwe.finance.data.type.TradingFund;
-import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
 import yokwe.util.UnexpectedException;
@@ -21,7 +21,7 @@ public class UpdateTradingFundJP extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-//		input(StorageJITA.FundInfo).
+		input(StorageJITA.FundInfoJITA).
 		output(StorageSMTB.TradingFundJPSMTB).
 		build();
 
@@ -39,7 +39,7 @@ public class UpdateTradingFundJP extends UpdateBase {
 
 	void downloadFile() {
 		// delete all file in WebPage
-		StorageSMTB.WebPage.deleteFiles(o -> true);
+		StorageSMTB.WebPage.deleteFiles(o -> o.isFile());
 
 		int pageNoMax;
 		{
@@ -87,40 +87,39 @@ public class UpdateTradingFundJP extends UpdateBase {
 		int countB = 0;
 		int countC = 0;
 		int countD = 0;
-		var fundInfoList = StorageFundJP.FundInfo.getList();
-		var fundCodeMap  = fundInfoList.stream().collect(Collectors.toMap(o -> o.fundCode, Function.identity()));
+		var fundInfoList = StorageJITA.FundInfoJITA.getList();
+		var fundInfoMap  = fundInfoList.stream().collect(Collectors.toMap(o -> o.fundCode, Function.identity()));
 
-		for(var file: StorageSMTB.WebPage.getDir().listFiles((d, n) -> n.endsWith(".html"))) {
+		for(var file: StorageSMTB.WebPage.listFiles(o -> o.isFile())) {
 			var page = FileUtil.read().file(file);
 
 			var fundList = WebPage.FundInfo.getInstance(page);
-			for(var e: fundList) {
-				var fundCode = e.fundCode;
-				var fundName = normalizeString(e.fundName);
-				if (e.initialFee.isEmpty()) {
+			for(var fund: fundList) {
+				var fundCode = fund.fundCode;
+				var fundName = normalizeString(fund.fundName);
+				if (fund.initialFee.isEmpty()) {
 //					logger.info("skip  {}  {}", fundCode, fundName);
 					countA++;
 					continue;
 				}
-				var salesFee = new BigDecimal(e.initialFee);
+				var salesFee = new BigDecimal(fund.initialFee);
 
 //				logger.info("fund  {}  {}", fundCode, fundName);
-				FundInfoJP fundInfo = null;
-				if (fundCodeMap.containsKey(fundCode)) {
-					fundInfo = fundCodeMap.get(fundCode);
+				FundInfoJP fundInfo = fundInfoMap.get(fundCode);
+				if (fundInfo != null) {
 					countB++;
 				} else {
-					for(var ee: fundInfoList) {
-						if (normalizeString(ee.name).equals(fundName)) {
-							fundInfo = ee;
+					for(var e: fundInfoList) {
+						if (normalizeString(e.name).equals(fundName)) {
+							fundInfo = e;
 						}
 					}
 					if (fundInfo != null) {
 						countC++;
 					} else {
 						logger.error("Unexpected fund");
-						logger.error("  fund  {}", e);
-						logger.error("        {}!", normalizeString(e.fundName));
+						logger.error("  fund  {}", fund);
+						logger.error("        {}!", normalizeString(fund.fundName));
 						countD++;
 						throw new UnexpectedException("Unexpected fund");
 					}

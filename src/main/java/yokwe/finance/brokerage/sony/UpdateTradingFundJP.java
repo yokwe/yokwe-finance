@@ -18,25 +18,25 @@ import yokwe.util.update.UpdateBase;
 
 public class UpdateTradingFundJP extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
-	
+
 	public static Makefile MAKEFILE = Makefile.builder().
-//		input(StorageJITA.FundInfo).
+		input(StorageJITA.FundInfoJITA).
 		output(StorageSony.TradingFundJPSony).
 		build();
-	
+
 	public static void main(String[] args) {
 		callUpdate();
 	}
-	
+
 	@Override
 	public void update() {
 		downloadFile();
-		
+
 		var list = new ArrayList<TradingFund>();
 		buildList(list);
 		save(list, StorageSony.TradingFundJPSony); // use save for make
 	}
-	
+
 	private String getURL() {
 		String queryString;
 		{
@@ -44,32 +44,32 @@ public class UpdateTradingFundJP extends UpdateBase {
 	        // valid values
 	        // 02YYYYMMDD0----00000
 	        // 02202512050269000000
-	        
+
 	        // 02202512060269500000
 	        // 02202512060269600000
 	        // 02202512060269700000
-	        
+
 	        // 02202512070269800000
 	        // 02202512070269900000
 	        // 02202512070270000000
-	        
+
 	        // 02202512080270100000
 	        // 02202512080270200000
 	        // 02202512080270300000
 	        // 02202512080270400000
-	        // 
+	        //
 	        // 02202512090270500000
 	        // 02202512090270600000
 	        // 02202512090270700000
 	        // 02202512090270800000
-	        
+
 	        // 02202512090270834223
 	        // 02202512090270834494
 	        // 02202512090270834645
-	        
-	        // 
+
+	        //
 	        var com_id_session = "02202512080270100000";
-			
+
 			var map = new LinkedHashMap<String, String>();
 			// _com_id_product=1&
 			// _com_id_company=C160035&
@@ -96,7 +96,7 @@ public class UpdateTradingFundJP extends UpdateBase {
 			map.put("_" + Long.toString(currentTimeMillis), "");
 			queryString = map.entrySet().stream().map(o -> o.getKey() + "=" + o.getValue()).collect(Collectors.joining("&"));
 		}
-		
+
 		var url = "https://www.wam.abic.co.jp/ap03/services/cafndlst/getCAFndLst";
 		return url + "?" + queryString;
 	}
@@ -110,22 +110,22 @@ public class UpdateTradingFundJP extends UpdateBase {
 		logger.info("file  {}  {}", string.length(), file.toPath());
 		FileUtil.write().file(file, string);
 	}
-	
+
 	private void buildList(List<TradingFund> list) {
 		var file = StorageSony.FundListJSON.getFile();
 		var string = FileUtil.read().file(file);
-		
+
 		var data = JSON.unmarshal(FundList.Data.class, string);
 		if (data == null) {
 			logger.error("JSON unmarshal failed");
 			logger.error("  string {}", string);
 			throw new UnexpectedException("JSON unmarshal failed");
 		}
-		
+
 		var map = StorageJITA.FundInfoJITA.getList().stream().collect(Collectors.toMap(o -> o.fundCode, Function.identity()));
-		
+
 		logger.info("ns_favourregisterfund  {}", data.ns_favourregisterfund.length);
-		
+
 		int countA = 0;
 		int countB = 0;
 		int countC = 0;
@@ -135,7 +135,7 @@ public class UpdateTradingFundJP extends UpdateBase {
 				countA++;
 				continue;
 			}
-			
+
 			var fundCode = e.id_abicfund.substring(1);
 			if (map.containsKey(fundCode)) {
 				var fundInfo = map.get(fundCode);

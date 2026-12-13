@@ -11,10 +11,10 @@ public class StorageNikko {
 	// public
 	//
 
-	public static final Storage.LoadSaveFileList<TradingFund>
-		TradingFundJPNikko = new Storage.LoadSaveFileList<TradingFund>(TradingFund.class, storage, "trading-fund-jp-nikko.csv");
 	public static final Storage.LoadSaveFileList<FundInfoNikko>
 		FundInfoNikko = new Storage.LoadSaveFileList<FundInfoNikko>(FundInfoNikko.class, storage, "fund-info-nikko.csv");
+	public static final Storage.LoadSaveFileList<TradingFund>
+		TradingFundJPNikko = new Storage.LoadSaveFileList<TradingFund>(TradingFund.class, storage, "trading-fund-jp-nikko.csv");
 
 	//
 	// package

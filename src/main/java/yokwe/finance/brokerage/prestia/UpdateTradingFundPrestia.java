@@ -5,11 +5,8 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.function.Function;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
-import yokwe.finance.data.jita.StorageJITA;
 import yokwe.finance.data.type.Currency;
 import yokwe.finance.data.type.DailyValue;
 import yokwe.util.Makefile;
@@ -23,7 +20,7 @@ public class UpdateTradingFundPrestia extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-//		input(StorageJITA.FundInfo).
+		input().
 		output(StoragePrestia.TradingFundPrestia, StoragePrestia.FundDiv, StoragePrestia.FundPrice).
 		build();
 
@@ -87,24 +84,9 @@ public class UpdateTradingFundPrestia extends UpdateBase {
 
 		var tradingFundList = new ArrayList<TradingFundPrestia>();
 
-		var unlistedMap = StorageJITA.FundInfoJITA.getList().stream().collect(Collectors.toMap(o -> o.fundCode, Function.identity()));
-
 		for(var e: fundList.fundlist.data) {
 			var prstCode = e.PRSTCode;
 			var fundName = e.FundName;
-
-			{
-				var code = e.FundCode;
-				if (unlistedMap.containsKey(code)) {
-//					logger.info("XX  {}  {}", fundCode, fundName);
-				} else {
-					if (code.startsWith("G")) {
-						//
-					} else {
-						logger.info("YY  {}  {}  {}", prstCode, code, fundName);
-					}
-				}
-			}
 
 			{
 				var fundDetail = JSON.unmarshal(Raw.FundDetail.class, StoragePrestia.FundDetailJSON.load(prstCode));
