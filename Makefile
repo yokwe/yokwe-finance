@@ -117,6 +117,14 @@ update-all-debug:
 #	make -f tmp/update-all.make -n update-all
 	( make -f tmp/update-all.make -n update-all ) | cat -n
 
+update-data-jp:
+	( make -f tmp/update-all.make -n update-data-jp )  | tee tmp/update-all.bash | cat -n
+	( make -f tmp/update-all.make    update-data-jp )
+
+update-data-us:
+	( make -f tmp/update-all.make -n update-data-us )  | tee tmp/update-all.bash | cat -n
+	( make -f tmp/update-all.make    update-data-us )
+
 update-report-jp:
 	( make -f tmp/update-all.make -n update-report-stock-jp update-report-fund-jp update-report-etf ) | tee tmp/update-all.bash | cat -n
 	( make -f tmp/update-all.make    update-report-stock-jp update-report-fund-jp update-report-etf )
@@ -124,27 +132,3 @@ update-report-jp:
 update-report-us:
 	( make -f tmp/update-all.make -n update-report-stock-us ) | tee tmp/update-all.bash | cat -n
 	( make -f tmp/update-all.make    update-report-stock-us )
-	
-# from update-orphans
-update-data-jp:
-	ant brokerage-click-update-trading-fund-jp
-	ant brokerage-nikko-update-fund-info-nikko
-	ant brokerage-prestia-update-trading-fund-prestia
-	ant brokerage-rakuten-update-trading-stock-us
-	ant data-jpx-update-etf
-	ant data-jpx-update-etn
-	ant data-jpx-update-infra
-	ant data-jpx-update-marketmaker
-	ant data-jpx-update-reit
-	ant data-jpx-update-stock-code-name
-	ant data-moneybu-update-stock-list
-	ant data-nikkei-update-webpage
-	make update-report-jp
-
-# from update-orphans
-update-data-us:
-	ant data-nasdaq-update-stock-code-name
-	make update-report-jp
-
-update-fx:
-	ant data-mizuho-update-fx-rate
