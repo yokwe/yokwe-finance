@@ -132,3 +132,6 @@ update-report-jp:
 update-report-us:
 	( make -f tmp/update-all.make -n update-report-stock-us ) | tee tmp/update-all.bash | cat -n
 	( make -f tmp/update-all.make    update-report-stock-us )
+
+update-fx:
+	ant data-mizuho-update-fx-rate
