@@ -18,6 +18,8 @@ public class StockList implements Comparable<StockList> {
 	public int        tradeUnit;     // 売買単位
 	public int        marketMake;    // 0 => NO  1 => YES
 
+	public String     management;
+
 	public LocalDate  date;
 	public BigDecimal price;
 	public BigDecimal dividendYield; // 分配金利回り unit is percent

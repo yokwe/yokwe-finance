@@ -19,6 +19,7 @@ public class UpdateStockList extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
+		input().
 		output(StorageMoneybu.StockListMoneybu).
 		build();
 
@@ -98,6 +99,8 @@ public class UpdateStockList extends UpdateBase {
 		ret.targetIndex   = data.targetIndex;
 		ret.tradeUnit     = data.unit;
 		ret.marketMake    = data.marketMake;
+
+		ret.management    = data.managementCompany.name;
 
 		ret.date          = toLocalDate(data.date);
 		ret.price         = data.price;
@@ -182,8 +185,8 @@ public class UpdateStockList extends UpdateBase {
      		public int        favoriteCount;
      		@Ignore
      		public int        isFavorite;
-     		@Ignore
-     		public String     managementCompany;
+
+     		public ManagementCompany     managementCompany;
 
      		@Optional
      		public BigDecimal y1return;
@@ -193,6 +196,17 @@ public class UpdateStockList extends UpdateBase {
 
      		public int        unit;          // 売買単位
      		public int        marketMake;    // 0 => NO  1 => YES
+
+     		@Override
+     		public String toString() {
+     		    return ToString.withFieldName(this);
+     		}
+    	}
+
+    	public static class ManagementCompany {
+    		public String code;
+    		public String name;
+    		public String url;
 
      		@Override
      		public String toString() {

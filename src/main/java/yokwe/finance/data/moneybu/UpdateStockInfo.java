@@ -3,19 +3,16 @@ package yokwe.finance.data.moneybu;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.TreeMap;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.util.Makefile;
+import yokwe.util.StringUtil;
 import yokwe.util.ToString;
 import yokwe.util.http.HttpUtil;
 import yokwe.util.json.JSON;
@@ -27,7 +24,7 @@ public class UpdateStockInfo extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-		input(StorageMoneybu.StockListMoneybu, StorageJPX.StockInfoJPX).
+		input(StorageMoneybu.StockListMoneybu).
 		output(StorageMoneybu.StockInfoMoneybu).
 		build();
 
@@ -56,7 +53,7 @@ public class UpdateStockInfo extends UpdateBase {
 		Collections.shuffle(list);
 		int count = 0;
 		for(var e: list) {
-			if ((count++ % 40) == 0) {
+			if ((count++ % 50) == 0) {
 				logger.info("{}", count - 1);
 			} else {
 //				logger.info("{}", e.code);
@@ -86,14 +83,11 @@ public class UpdateStockInfo extends UpdateBase {
 		//
 		var stockInfoList = new ArrayList<StockInfoMoneybu>(stockList.size());
 
-		var stockMap = StorageJPX.StockInfoJPX.getList().stream().collect(Collectors.toMap(o->o.stockCode, Function.identity()));
-		var today    = LocalDate.now();
-
 		logger.info("update  {}", stockList.size());
 		int count         = 0;
 		int countNotFound = 0;
 		for(var e: stockList) {
-			if ((count++ % 40) == 0) {
+			if ((count++ % 50) == 0) {
 				logger.info("{}", count - 1);
 			} else {
 //				logger.info("{}", count - 1);
@@ -108,41 +102,22 @@ public class UpdateStockInfo extends UpdateBase {
 
 			var raw = JSON.unmarshal(Raw.class, string);
 
-			var stockCode = e.code;
-			if (stockMap.containsKey(stockCode)) {
-				var stock = stockMap.get(stockCode);
+			StockInfoMoneybu stockInfo = new StockInfoMoneybu();
 
-				var duration = durationInMonth(toLocalDate(raw.data.listingDate), today);
+			stockInfo.stockCode     = StockCodeJP.toStockCode5(raw.data.stockCode);
+			stockInfo.inceptionDate = toLocalDate(raw.data.listingDate);
+			stockInfo.expenseRatio  = raw.data.managementFeeTotal == null ? raw.data.managementFee : raw.data.managementFeeTotal;
 
-				StockInfoMoneybu stockInfo = new StockInfoMoneybu();
+			stockInfo.divYield      = raw.data.dividendYield == null ? StockInfoMoneybu.UNKNOWN_DIV_YIELD : raw.data.dividendYield.scaleByPowerOfTen(-2);
+			stockInfo.category      = raw.data.categoryName;
+			stockInfo.inav          = raw.data.inav == 1;
 
-				stockInfo.stockCode = stock.stockCode;
-				stockInfo.isinCode  = stock.isinCode;
-				stockInfo.name      = stock.name;
-				stockInfo.duration  = duration;
-				stockInfo.divYield  = raw.data.dividendYield == null ? StockInfoMoneybu.UNKNOWN_DIV_YIELD : raw.data.dividendYield.scaleByPowerOfTen(-2);
+			stockInfo.index         = raw.data.targetIndex;
+			stockInfo.management    = e.management;
 
-				stockInfo.divDate  = StockInfoMoneybu.UNKNOWN_DIV_DATE;
-				stockInfo.divValue = 12 < duration ? BigDecimal.ZERO : StockInfoMoneybu.UNKNOWN_DIV_VALUE;
-				if (raw.data.dividendHist != null && raw.data.dividendHist.length != 0) {
-					// locate last non zero dividend
-					var map = new TreeMap<LocalDate, BigDecimal>();
-					for(var ee: raw.data.dividendHist) {
-						map.put(toLocalDate(ee.date), ee.dividend);
-					}
-					var entry = map.lastEntry();
-					stockInfo.divDate  = entry.getKey();
-					stockInfo.divValue = entry.getValue();
-				}
+			stockInfo.name          = StringUtil.toFullWidth(raw.data.stockName);
 
-				stockInfo.category   = raw.data.categoryName;
-				stockInfo.inav       = raw.data.inav == 1;
-
-				stockInfoList.add(stockInfo);
-			} else {
-				// delisted in jpx but not delisted in moneybu
-				logger.warn("Unexpected code  {}  {}", e.code, e.name);
-			}
+			stockInfoList.add(stockInfo);
 		}
 
 		logger.info("count          {}", count);
@@ -158,21 +133,8 @@ public class UpdateStockInfo extends UpdateBase {
 	}
 	private static DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy/M/d");
 
-	private int durationInMonth(LocalDate startDate, LocalDate endDate) {
-		// startDate and endDate is inclusive
-		if (startDate.isAfter(endDate)) {
-			return 0;
-		} else {
-			LocalDate endDatePlusOne = endDate.plusDays(1);
-			Period    period         = startDate.until(endDatePlusOne);
-			return period.getYears() * 12 + period.getMonths();
-		}
-	}
 
-
-
-
-    public static class Raw {
+    static class Raw {
     	public static class Icons {
     		// value must be 0 or 1
     	      public int genbutsu;

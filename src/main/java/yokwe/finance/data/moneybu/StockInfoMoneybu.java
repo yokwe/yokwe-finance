@@ -12,16 +12,16 @@ public class StockInfoMoneybu implements Comparable<StockInfoMoneybu> {
 	public static final BigDecimal UNKNOWN_DIV_YIELD = BigDecimal.TWO.negate();
 
 	public String     stockCode;
-	public String     isinCode;
+	public LocalDate  inceptionDate;
+	public BigDecimal expenseRatio;
 
-	public int        duration; // listing duration in month
-
-	public LocalDate  divDate;
-	public BigDecimal divValue;
 	public BigDecimal divYield;
 
 	public String     category;
 	public boolean    inav;
+
+	public String     index;
+	public String     management;
 
 	public String     name;
 
@@ -36,12 +36,6 @@ public class StockInfoMoneybu implements Comparable<StockInfoMoneybu> {
 	    return ToString.withFieldName(this);
 	}
 
-	public boolean hasDivDate() {
-		return divDate.compareTo(UNKNOWN_DIV_DATE) != 0;
-	}
-	public boolean hasDivValue() {
-		return divValue.compareTo(UNKNOWN_DIV_VALUE) != 0;
-	}
 	public boolean hasDivYield() {
 		return divYield.compareTo(UNKNOWN_DIV_YIELD) != 0;
 	}
