@@ -112,8 +112,8 @@ public class UpdateStockInfo extends UpdateBase {
 			stockInfo.category      = raw.data.categoryName;
 			stockInfo.inav          = raw.data.inav == 1;
 
-			stockInfo.index         = raw.data.targetIndex;
-			stockInfo.management    = e.management;
+			stockInfo.index         = StringUtil.toFullWidth(raw.data.targetIndex.strip());
+			stockInfo.management    = StringUtil.toFullWidth(e.management);
 
 			stockInfo.name          = StringUtil.toFullWidth(raw.data.stockName);
 
