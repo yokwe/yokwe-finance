@@ -4,9 +4,11 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -15,6 +17,7 @@ import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.moneybu.StorageMoneybu;
 import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.finance.stock.jp.StorageStockJP;
+import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
 import yokwe.util.StringUtil;
 import yokwe.util.UnexpectedException;
@@ -104,45 +107,45 @@ public class UpdateReport extends UpdateBase {
 				throw new UnexpectedException("unexpected stockCode");
 			}
 
-			var info = new ReportForm();
+			var form = new ReportForm();
 
-			info.stockCode  = e.stockCode;
-			info.isinCode   = e.isinCode;
-			info.fundCode   = e.fundCode;
-			info.name       = e.name;
-			info.management = StringUtil.toFullWidth(marketMaker.managementCompany);
-			info.inception  = e.inceptionDate;
-			info.age        = new BigDecimal(durationInYearMonth(e.inceptionDate, lastPrice.date));
-			info.index      = StringUtil.toFullWidth(marketMaker.indexName.strip());
+			form.stockCode  = e.stockCode;
+			form.isinCode   = e.isinCode;
+			form.fundCode   = e.fundCode;
+			form.name       = e.name;
+			form.management = StringUtil.toFullWidth(marketMaker.managementCompany);
+			form.inception  = e.inceptionDate;
+			form.age        = new BigDecimal(durationInYearMonth(e.inceptionDate, lastPrice.date));
+			form.index      = StringUtil.toFullWidth(marketMaker.indexName.strip());
 
-			info.area       = e.investingArea;
-			info.asset      = e.investingAsset;
-			info.foreignTax = taxAdjustedSet.contains(e.stockCode) ? "Y" : "N";
+			form.area       = e.investingArea;
+			form.asset      = SIMPLE_CATEGORY_MAP.get(moneybu.category);
+			form.foreignTax = taxAdjustedSet.contains(e.stockCode) ? "Y" : "N";
 
-			info.expenseRatio   = e.expenseRatio;
-			info.settlementDate = e.settlementDate;
+			form.expenseRatio   = e.expenseRatio;
+			form.settlementDate = e.settlementDate;
 
-			info.minInvest = lastPrice.value.multiply(new BigDecimal(stockInfo.tradeUnit));
-			info.nav       = navList.getLast().value;
-			info.liquidity = stockInfo.liquidity;
-			info.mm        = marketMaker.type.toString();
-			info.inav      = moneybu.inav ? "1" : "0";
+			form.minInvest = lastPrice.value.multiply(new BigDecimal(stockInfo.tradeUnit));
+			form.nav       = navList.getLast().value;
+			form.liquidity = stockInfo.liquidity;
+			form.mm        = marketMaker.type.toString();
+			form.inav      = moneybu.inav ? "1" : "0";
 
-			info.divc           = e.divFreq;
-			info.divList        = divList.size();
+			form.divc           = e.divFreq;
+			form.divList        = divList.size();
 
 			if (moneybu.hasDivYield()) {
 				countA++;
-				info.divYield  = moneybu.divYield;
+				form.divYield  = moneybu.divYield;
 //				logger.info("AA  {}  {}  {}  {}", stockCode, 0, lastPrice.close.toPlainString(), info.divYield.toPlainString());
 			} else {
-				info.divYield = BigDecimal.ONE.negate();
+				form.divYield = BigDecimal.ONE.negate();
 
 				var divListSize = divList.size();
 				if (divListSize == 0) {
 					countB++;
 					// no dividend
-				} else if (divListSize < info.divc) {
+				} else if (divListSize < form.divc) {
 					countC++;
 					// less than one year dividend
 					var divValue = BigDecimal.ZERO;
@@ -150,32 +153,32 @@ public class UpdateReport extends UpdateBase {
 						divValue = divValue.add(divList.get(i).value);
 					}
 					// convert to one year divValue
-					var numerator   = divValue.multiply(BigDecimal.valueOf(info.divc));
+					var numerator   = divValue.multiply(BigDecimal.valueOf(form.divc));
 					var denominator = lastPrice.value.multiply(BigDecimal.valueOf(divListSize));
 
-					info.divYield = numerator.divide(denominator, 4, RoundingMode.HALF_EVEN);
+					form.divYield = numerator.divide(denominator, 4, RoundingMode.HALF_EVEN);
 //					logger.info("CC  {}  {}  {}  {}", stockCode, divValue.toPlainString(), lastPrice.close, info.divYield.toPlainString());
 				} else {
 					countD++;
 					// more than one year dividend
 					var divValue = BigDecimal.ZERO;
-					for(var i = 0; i < info.divc; i++) {
-						var n = divListSize - info.divc;
+					for(var i = 0; i < form.divc; i++) {
+						var n = divListSize - form.divc;
 						divValue = divValue.add(divList.get(n).value);
 					}
 
-					info.divYield = divValue.divide(lastPrice.value, 4, RoundingMode.HALF_EVEN);
+					form.divYield = divValue.divide(lastPrice.value, 4, RoundingMode.HALF_EVEN);
 //					logger.info("DD  {}  {}  {}  {}", stockCode, divValue.toPlainString(), lastPrice.close, info.divYield.toPlainString());
 				}
 			}
 
 			if (divList.isEmpty()) {
-				info.divYieldLast = BigDecimal.ONE.negate();
+				form.divYieldLast = BigDecimal.ONE.negate();
 			} else {
-				info.divYieldLast = divList.getLast().value.multiply(BigDecimal.valueOf(info.divc)).divide(lastPrice.value, 4, RoundingMode.HALF_EVEN);
+				form.divYieldLast = divList.getLast().value.multiply(BigDecimal.valueOf(form.divc)).divide(lastPrice.value, 4, RoundingMode.HALF_EVEN);
 			}
 
-			list.add(info);
+			list.add(form);
 		}
 
 		logger.info("countA  {}", countA);
@@ -188,6 +191,24 @@ public class UpdateReport extends UpdateBase {
 
 		report(list);
 	}
+
+	static final Map<String, String> SIMPLE_CATEGORY_MAP = Map.ofEntries(
+		Map.entry("アクティブ運用型ETF",		"アクティブ"),
+		Map.entry("インバース商品",			"インバース"),
+		Map.entry("エンハンスト型ETF",			"エンハンスト"),
+		Map.entry("ボラティリティETF",			"ボラティリティ"),
+		Map.entry("レバレッジ商品",			"レバレッジ"),
+		Map.entry("外国株ETF",				"外国株"),
+		Map.entry("外国株ETN",				"外国株"),
+		Map.entry("外国債券ETF",				"外国債券"),
+		Map.entry("国内株ETF",				"国内株"),
+		Map.entry("国内株ETN",				"国内株"),
+		Map.entry("国内債券ETF",				"国内債券"),
+		Map.entry("商品（外国投資法人債）ETF",	"商品（外国投資法人債）"),
+		Map.entry("商品ETF",					"商品"),
+		Map.entry("不動産ETF",				"不動産"),
+		Map.entry("不動産ETN",				"不動産")
+	);
 
 	void report(List<ReportForm> reportList) {
 		String urlReport = StringUtil.toURLString(StorageReportETF.ReportODS.getFile());
@@ -219,6 +240,11 @@ public class UpdateReport extends UpdateBase {
 			// stop LibreOffice process
 			LibreOffice.terminate();
 		}
+
+		var oldFile = StorageReportETF.ReportODS.getFile();
+		var newFile = StorageReportETF.ReportODS.getFile(LocalDateTime.now());
+		logger.info("copy {} to {}", oldFile, newFile);
+		FileUtil.copy(oldFile, newFile);
 	}
 	private static final String URL_TEMPLATE  = StringUtil.toURLString(new File("data/form/REPORT-ETF.ods"));
 
