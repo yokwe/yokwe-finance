@@ -148,8 +148,11 @@ public class UpdateReport extends UpdateBase {
 			BigDecimal    nav = fundInfo.totalNetAssets;
 
 			ReportForm report = new ReportForm();
-			report.isinCode  = fundInfo.isinCode;
-			report.fundCode  = fundInfo.fundCode;
+			report.isinCode   = fundInfo.isinCode;
+			report.fundCode   = fundInfo.fundCode;
+			report.name       = fundInfo.name;
+			report.management = fundInfo.management;
+
 
 			report.inception  = fundInfo.inceptionDate;
 			report.redemption = fundInfo.noRedemptionDate() ? null : fundInfo.redemptionDate;
@@ -265,8 +268,6 @@ public class UpdateReport extends UpdateBase {
 					}
 				}
 			}
-
-			report.name     = fundInfo.name;
 
 			if (nisaInfoMap.containsKey(isinCode)) {
 				var nisaInfo = nisaInfoMap.get(isinCode);

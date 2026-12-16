@@ -132,9 +132,11 @@ public class UpdateFundInfo extends UpdateBase {
 	private static final Map<String, String> STOCK_CODE_MAP = StorageJPX.StockInfoJPX.getList().stream().collect(Collectors.toMap(o -> o.isinCode, o -> o.stockCode));
 	//                       isinCode stockCode
 	private FundInfoJP toFundInfo(FundDataSearch.ResultInfo resultInfo) {
-		String    isinCode       = resultInfo.isinCd;
-		String    fundCode       = resultInfo.associFundCd;
-		String    stockCode      = STOCK_CODE_MAP.getOrDefault(isinCode, "");
+		var isinCode   = resultInfo.isinCd;
+		var fundCode   = resultInfo.associFundCd;
+		var stockCode  = STOCK_CODE_MAP.getOrDefault(isinCode, "");
+		var name       = resultInfo.fundNm;
+		var management = resultInfo.entrustCmpNm;
 
 		LocalDate listingDate;
 		{
@@ -151,13 +153,12 @@ public class UpdateFundInfo extends UpdateBase {
 			}
 		}
 
-		int        divFreq = resultInfo.setlFqcy.equals("-") ? 0 : Integer.parseInt(resultInfo.setlFqcy);
-		String     name    = resultInfo.fundNm;
+		var divFreq = resultInfo.setlFqcy.equals("-") ? 0 : Integer.parseInt(resultInfo.setlFqcy);
 
-		BigDecimal expenseRatio = new BigDecimal(resultInfo.trustReward).scaleByPowerOfTen(-2); // percent to value
-		BigDecimal buyFreeMax   = (resultInfo.buyFee != null) ? new BigDecimal(resultInfo.buyFee).scaleByPowerOfTen(-2) : BigDecimal.ZERO;
+		var expenseRatio = new BigDecimal(resultInfo.trustReward).scaleByPowerOfTen(-2); // percent to value
+		var buyFreeMax   = (resultInfo.buyFee != null) ? new BigDecimal(resultInfo.buyFee).scaleByPowerOfTen(-2) : BigDecimal.ZERO;
 
-		String     fundType = FundDataSearch.FundType.getInstance(resultInfo.unitOpenDiv).getName();
+		var fundType = FundDataSearch.FundType.getInstance(resultInfo.unitOpenDiv).getName();
 
 		String investingArea;
 		{
@@ -196,8 +197,8 @@ public class UpdateFundInfo extends UpdateBase {
 			investingArea = String.join(" ", areaList);
 		}
 
-		String investingAsset = FundDataSearch.InvestingAsset.getInstance(resultInfo.investAssetKindCd).getName();
-		String indexFundType  = FundDataSearch.IndexFundType.getInstance(resultInfo.supplementKindCd).getName();
+		var investingAsset = FundDataSearch.InvestingAsset.getInstance(resultInfo.investAssetKindCd).getName();
+		var indexFundType  = FundDataSearch.IndexFundType.getInstance(resultInfo.supplementKindCd).getName();
 		String settlementDate;
 
 		{
@@ -261,7 +262,7 @@ public class UpdateFundInfo extends UpdateBase {
 			expenseRatio, buyFreeMax,
 			fundType, investingArea, investingAsset, indexFundType, settlementDate,
 			totalNetAssets, standardDate, standardPrice,
-			name
+			management, name
 			);
 		return fund;
 	}

@@ -62,6 +62,8 @@ public class FundInfoJP implements Comparable<FundInfoJP> {
     public LocalDate         standardDate;
     public BigDecimal        standardPrice;
 
+    public String             management;
+
     // LAST
     // "fundNm" : "あおぞら・グローバル・バランス・ファンド（部分為替ヘッジあり）",
     public String            name;
@@ -104,7 +106,7 @@ public class FundInfoJP implements Comparable<FundInfoJP> {
 			BigDecimal expenseRatio, BigDecimal buyFeeMax,
 			String fundType, String investingArea, String investingAsset, String indexFundType, String settlementDate,
 			BigDecimal totalNetAssets, LocalDate standardDate, BigDecimal standardPrice,
-			String name
+			String management, String name
 			) {
 			this.isinCode       = isinCode;
 			this.fundCode       = fundCode;
@@ -122,11 +124,12 @@ public class FundInfoJP implements Comparable<FundInfoJP> {
 			this.indexFundType  = indexFundType;
 			this.settlementDate = settlementDate;
 
-			this.totalNetAssets     = totalNetAssets;
-			this.standardDate       = standardDate;
-			this.standardPrice      = standardPrice;
+			this.totalNetAssets = totalNetAssets;
+			this.standardDate   = standardDate;
+			this.standardPrice  = standardPrice;
 
-			this.name           = name;
+			this.management = management;
+			this.name       = name;
 		}
 
 	@Override

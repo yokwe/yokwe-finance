@@ -10,12 +10,14 @@ import yokwe.util.libreoffice.Sheet;
 @Sheet.HeaderRow(0)
 @Sheet.DataRow(1)
 public class ReportForm extends Sheet implements Comparable<ReportForm> {
-	@Sheet.ColumnName("isinコード")		public String isinCode   = "";
-	@Sheet.ColumnName("ファンドコード")	public String fundCode   = "";
+	@Sheet.ColumnName("ISIN")	public String isinCode   = "";
+	@Sheet.ColumnName("ファンド")	public String fundCode   = "";
+	@Sheet.ColumnName("名前")	public String name       = "";
+	@Sheet.ColumnName("管理会社")	public String management = "";
 
 	@Sheet.ColumnName("設定日")  public LocalDate  inception   = null;
 	@Sheet.ColumnName("償還日")  public LocalDate  redemption  = null;
-	@Sheet.ColumnName("年月")    public BigDecimal age         = null; // yy.mm
+	@Sheet.ColumnName("期間")    public BigDecimal age         = null; // yy.mm
 
 	@Sheet.ColumnName("地域")		public String area      = "";
 	@Sheet.ColumnName("対象")		public String asset     = "";
@@ -53,7 +55,6 @@ public class ReportForm extends Sheet implements Comparable<ReportForm> {
 	@Sheet.ColumnName("配当品質10年") public BigDecimal divScore10Y = null;
 
 	//
-	@Sheet.ColumnName("名前")     public String name = "";
 	@Sheet.ColumnName("|")        public String bar  = "|";
 
 	@Sheet.ColumnName("日興")       public BigDecimal nikko   = null;
