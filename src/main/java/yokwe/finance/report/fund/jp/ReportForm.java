@@ -10,25 +10,22 @@ import yokwe.util.libreoffice.Sheet;
 @Sheet.HeaderRow(0)
 @Sheet.DataRow(1)
 public class ReportForm extends Sheet implements Comparable<ReportForm> {
-	@Sheet.ColumnName("isinコード")      public String isinCode   = "";
-	@Sheet.ColumnName("ファンドコード")  public String fundCode   = "";
-	@Sheet.ColumnName("銘柄コード")      public String stockCode  = "";
+	@Sheet.ColumnName("isinコード")		public String isinCode   = "";
+	@Sheet.ColumnName("ファンドコード")	public String fundCode   = "";
 
 	@Sheet.ColumnName("設定日")  public LocalDate  inception   = null;
 	@Sheet.ColumnName("償還日")  public LocalDate  redemption  = null;
 	@Sheet.ColumnName("年月")    public BigDecimal age         = null; // yy.mm
 
-	@Sheet.ColumnName("投資対象")    public String investingAsset = "";
-	@Sheet.ColumnName("投資地域")    public String investingArea  = "";
-	@Sheet.ColumnName("二重課税")    public String taxAdjuettment = "";
-	@Sheet.ColumnName("ファンド型")  public String indexFundType  = "";
+	@Sheet.ColumnName("地域")		public String area      = "";
+	@Sheet.ColumnName("対象")		public String asset     = "";
+	@Sheet.ColumnName("ファンド型")	public String fundType  = "";
 
-	@Sheet.ColumnName("管理費")      public BigDecimal expenseRatio = null;
-	@Sheet.ColumnName("購入費最大")  public BigDecimal buyFeeMax    = null;
-	@Sheet.ColumnName("資産総額")    public BigDecimal nav          = null;
-	@Sheet.ColumnName("配当回数")    public BigDecimal divc         = null;
-	@Sheet.ColumnName("RSI14")       public BigDecimal rsi14        = null;
-	@Sheet.ColumnName("RSI7")        public BigDecimal rsi7         = null;
+	@Sheet.ColumnName("管理費")		public BigDecimal expenseRatio = null;
+	@Sheet.ColumnName("資産総額")		public BigDecimal nav          = null;
+	@Sheet.ColumnName("配当回数")		public BigDecimal divc         = null;
+	@Sheet.ColumnName("RSI14")		public BigDecimal rsi14        = null;
+	@Sheet.ColumnName("RSI7")		public BigDecimal rsi7         = null;
 
 	@Sheet.ColumnName("sd1年")  public BigDecimal sd1Y  = null;
 	@Sheet.ColumnName("sd3年")  public BigDecimal sd3Y  = null;

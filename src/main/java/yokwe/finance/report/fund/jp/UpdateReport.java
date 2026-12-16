@@ -16,7 +16,6 @@ import yokwe.finance.brokerage.nikko.StorageNikko;
 import yokwe.finance.brokerage.rakuten.StorageRakuten;
 import yokwe.finance.brokerage.smtb.StorageSMTB;
 import yokwe.finance.brokerage.sony.StorageSony;
-import yokwe.finance.data.analysis.StorageAnalysis;
 import yokwe.finance.data.nikkei.StorageNikkei;
 import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.finance.report.stats.MonthlyStats;
@@ -34,21 +33,20 @@ public class UpdateReport extends UpdateBase {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public static Makefile MAKEFILE = Makefile.builder().
-			input(
-					StorageAnalysis.ForeignTaxAdjusted,
-					StorageFundJP.FundInfo,
-					StorageFundJP.FundDiv,
-					StorageFundJP.FundPrice,
-					StorageFundJP.NISAInfo,
-					StorageNikko.TradingFundJPNikko,
-					StorageRakuten.TradingFundJPRakuten,
-					StorageSMTB.TradingFundJPSMTB,
-					StorageSony.TradingFundJPSony,
-					StorageClick.TradingFundJPClick,
-					StorageNikkei.FundDivInfo
-				).
-			output(StorageReportFundJP.ReportODS).
-			build();
+		input(
+			StorageFundJP.FundInfo,
+			StorageFundJP.FundDiv,
+			StorageFundJP.FundPrice,
+			StorageFundJP.NISAInfo,
+			StorageNikko.TradingFundJPNikko,
+			StorageRakuten.TradingFundJPRakuten,
+			StorageSMTB.TradingFundJPSMTB,
+			StorageSony.TradingFundJPSony,
+			StorageClick.TradingFundJPClick,
+			StorageNikkei.FundDivInfo
+		).
+		output(StorageReportFundJP.ReportODS).
+		build();
 
 	public static void main(String[] args) {
 		callUpdate();
@@ -86,8 +84,6 @@ public class UpdateReport extends UpdateBase {
 		var fundInfoList = StorageFundJP.FundInfo.getList();
 
 		var fundDivMap   = StorageNikkei.FundDivInfo.getList().stream().collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
-		var taxSet       = StorageAnalysis.ForeignTaxAdjusted.getList().stream().map(o -> o.stockCode).collect(Collectors.toSet());
-
 		var clickMap     = StorageClick.TradingFundJPClick.getList().stream().collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
 		var nikkoMap     = StorageNikko.TradingFundJPNikko.getList().stream().collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
 		var rakutenMap   = StorageRakuten.TradingFundJPRakuten.getList().stream().collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
@@ -110,6 +106,9 @@ public class UpdateReport extends UpdateBase {
 			logger.info("fundInfoList  {}", fundInfoList.size());
 			// remove entry if it is fund and it is not trading fund
 			fundInfoList.removeIf(o -> o.stockCode.isEmpty() && !set.contains(o.isinCode));
+			logger.info("fundInfoList  {}", fundInfoList.size());
+			// exclude ETF
+			fundInfoList.removeIf(o -> !o.stockCode.isEmpty());
 			logger.info("fundInfoList  {}", fundInfoList.size());
 		}
 
@@ -151,21 +150,18 @@ public class UpdateReport extends UpdateBase {
 			ReportForm report = new ReportForm();
 			report.isinCode  = fundInfo.isinCode;
 			report.fundCode  = fundInfo.fundCode;
-			report.stockCode = fundInfo.stockCode;
 
 			report.inception  = fundInfo.inceptionDate;
 			report.redemption = fundInfo.noRedemptionDate() ? null : fundInfo.redemptionDate;
 			report.age        = new BigDecimal(durationInYearMonth(fundInfo.inceptionDate, LAST_DATE_OF_LAST_MONTH));
 
 			// Use toushin category
-			report.investingAsset = fundInfo.investingAsset;
-			report.investingArea  = fundInfo.investingArea;
-			report.taxAdjuettment = taxSet.contains(fundInfo.stockCode) ? "1" : "0";
+			report.asset = fundInfo.investingAsset;
+			report.area  = fundInfo.investingArea;
 
-			report.indexFundType  = fundInfo.indexFundType.replace("該当なし", "アクティブ型").replace("型", "");
+			report.fundType  = fundInfo.indexFundType.replace("該当なし", "アクティブ型").replace("型", "");
 
 			report.expenseRatio = fundInfo.expenseRatio.multiply(CONSUMPTION_TAX_RATE);
-			report.buyFeeMax    = fundInfo.buyFeeMax.multiply(CONSUMPTION_TAX_RATE);
 			report.nav          = nav;
 			report.divc         = BigDecimal.valueOf(fundInfo.divFreq);
 
@@ -280,39 +276,29 @@ public class UpdateReport extends UpdateBase {
 			}
 
 
-			if (report.stockCode.isEmpty()) {
-				// FUND
+			// FUND
 
-				// nikko
-				if (nikkoMap.containsKey(isinCode)) {
-					report.nikko = nikkoMap.get(isinCode).salesFee;
-				}
-				// rakuten
-				if (rakutenMap.containsKey(isinCode)) {
-					report.rakuten = rakutenMap.get(isinCode).salesFee;
-				}
-				// prestia
-//				report.prestia = "";
-				// smtb
-				if (smtbMap.containsKey(isinCode)) {
-					report.smtb = smtbMap.get(isinCode).salesFee;
-				}
-				// sony
-				if (sonyMap.containsKey(isinCode)) {
-					report.sony = sonyMap.get(isinCode).salesFee;
-				}
-				// click
-				if (clickMap.containsKey(isinCode)) {
-					report.click = clickMap.get(isinCode).salesFee;
-				}
-			} else {
-				// ETF
-				report.nikko   = BigDecimal.ZERO;
-				report.rakuten = BigDecimal.ZERO;
-//				report.prestia = "";
-//				report.smtb    = "";
-//				report.sony    = "";
-//				report.click   = "";
+			// nikko
+			if (nikkoMap.containsKey(isinCode)) {
+				report.nikko = nikkoMap.get(isinCode).salesFee;
+			}
+			// rakuten
+			if (rakutenMap.containsKey(isinCode)) {
+				report.rakuten = rakutenMap.get(isinCode).salesFee;
+			}
+			// prestia
+//			report.prestia = "";
+			// smtb
+			if (smtbMap.containsKey(isinCode)) {
+				report.smtb = smtbMap.get(isinCode).salesFee;
+			}
+			// sony
+			if (sonyMap.containsKey(isinCode)) {
+				report.sony = sonyMap.get(isinCode).salesFee;
+			}
+			// click
+			if (clickMap.containsKey(isinCode)) {
+				report.click = clickMap.get(isinCode).salesFee;
 			}
 
 			// special case
