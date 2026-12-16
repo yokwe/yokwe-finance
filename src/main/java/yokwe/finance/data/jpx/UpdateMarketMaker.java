@@ -5,6 +5,7 @@ import java.time.Duration;
 
 import yokwe.finance.data.type.StockCodeJP;
 import yokwe.util.Makefile;
+import yokwe.util.StringUtil;
 import yokwe.util.URLUtil;
 import yokwe.util.http.HttpUtil;
 import yokwe.util.libreoffice.LibreOffice;
@@ -75,9 +76,14 @@ public class UpdateMarketMaker extends UpdateBase {
 							}
 
 							// remove new line in index name
-							if (e.indexName.contains("\n")) {
-								e.indexName = e.indexName.replace("\n", "");
-							}
+							if (e.index.contains("\n")) {
+								e.index = e.index.replace("\n", "");
+							};
+
+							// change to full with character
+							e.name       = StringUtil.toFullWidth(e.name);
+							e.index      = StringUtil.toFullWidth(e.index);
+							e.management = StringUtil.toFullWidth(e.management);
 						}
 					}
 

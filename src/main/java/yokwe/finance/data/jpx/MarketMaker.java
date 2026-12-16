@@ -24,11 +24,11 @@ public class MarketMaker extends Sheet implements Comparable<MarketMaker> {
 	@Sheet.ColumnName("Type")
 	public Type type;
 	@Sheet.ColumnName("対象指標")
-	public String indexName;
+	public String index;
 	@Sheet.ColumnName("名称")
 	public String name;
 	@Sheet.ColumnName("管理会社")
-	public String managementCompany;
+	public String management;
 	//
 	@Sheet.ColumnName("Spread")
 	public String spread;

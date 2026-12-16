@@ -60,25 +60,25 @@ public class UpdateReport extends UpdateBase {
 		var fundInfoMap    = StorageFundJP.FundInfo.getList().stream().filter(o -> !o.stockCode.isEmpty()).collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
 		var moneybuMap     = StorageMoneybu.StockInfoMoneybu.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 
-		logger.info("taxAdjust   {}", taxAdjustedSet.size());
-		logger.info("stockInfo   {}", stockInfoMap.size());
-		logger.info("fundInfo    {}", fundInfoMap.size());
-		logger.info("marketMaker {}", marketMakerMap.size());
-		logger.info("moneybu     {}", moneybuMap.size());
+		logger.info("taxAdjust    {}", taxAdjustedSet.size());
+		logger.info("stockInfo    {}", stockInfoMap.size());
+		logger.info("fundInfo     {}", fundInfoMap.size());
+		logger.info("marketMaker  {}", marketMakerMap.size());
+		logger.info("moneybu      {}", moneybuMap.size());
 
-		var fundList = fundInfoMap.values().stream().collect(Collectors.toList());
-		logger.info("fundList    {}", fundList.size());
+		var fundInfoList = fundInfoMap.values().stream().collect(Collectors.toList());
+		logger.info("fundInfoList {}", fundInfoList.size());
 
-		var list = new ArrayList<ReportForm>(fundList.size());
+		var list = new ArrayList<ReportForm>(fundInfoList.size());
 
 		int countA = 0;
 		int countB = 0;
 		int countC = 0;
 		int countD = 0;
 
-		for(var e: fundList) {
-			var stockCode = e.stockCode;
-			var isinCode  = e.isinCode;
+		for(var fundInfo: fundInfoList) {
+			var stockCode = fundInfo.stockCode;
+			var isinCode  = fundInfo.isinCode;
 
 			var priceList = StorageStockJP.StockPrice.getList(stockCode);
 			var divList   = StorageStockJP.StockDiv.getList(stockCode);
@@ -109,21 +109,21 @@ public class UpdateReport extends UpdateBase {
 
 			var form = new ReportForm();
 
-			form.stockCode  = e.stockCode;
-			form.isinCode   = e.isinCode;
-			form.fundCode   = e.fundCode;
-			form.name       = e.name;
-			form.management = StringUtil.toFullWidth(marketMaker.managementCompany);
-			form.inception  = e.inceptionDate;
-			form.age        = new BigDecimal(durationInYearMonth(e.inceptionDate, lastPrice.date));
-			form.index      = StringUtil.toFullWidth(marketMaker.indexName.strip());
+			form.stockCode  = fundInfo.stockCode;
+			form.isinCode   = fundInfo.isinCode;
+			form.fundCode   = fundInfo.fundCode;
+			form.name       = fundInfo.name;
+			form.management = fundInfo.management;
+			form.inception  = fundInfo.inceptionDate;
+			form.age        = new BigDecimal(durationInYearMonth(fundInfo.inceptionDate, lastPrice.date));
+			form.index      = marketMaker.index;
 
-			form.area       = e.investingArea;
+			form.area       = fundInfo.investingArea;
 			form.asset      = SIMPLE_CATEGORY_MAP.get(moneybu.category);
-			form.foreignTax = taxAdjustedSet.contains(e.stockCode) ? "Y" : "N";
+			form.foreignTax = taxAdjustedSet.contains(fundInfo.stockCode) ? "Y" : "N";
 
-			form.expenseRatio   = e.expenseRatio;
-			form.settlementDate = e.settlementDate;
+			form.expenseRatio   = fundInfo.expenseRatio;
+			form.settlementDate = fundInfo.settlementDate;
 
 			form.minInvest = lastPrice.value.multiply(new BigDecimal(stockInfo.tradeUnit));
 			form.nav       = navList.getLast().value;
@@ -131,7 +131,7 @@ public class UpdateReport extends UpdateBase {
 			form.mm        = marketMaker.type.toString();
 			form.inav      = moneybu.inav ? "1" : "0";
 
-			form.divc           = e.divFreq;
+			form.divc           = fundInfo.divFreq;
 			form.divList        = divList.size();
 
 			if (moneybu.hasDivYield()) {
