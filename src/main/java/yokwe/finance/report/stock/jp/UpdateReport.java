@@ -28,12 +28,12 @@ public class UpdateReport extends UpdateBase {
 
 	public static Makefile MAKEFILE = Makefile.builder().
 		input(
-				StorageFundJP.NISAInfo,
-				StorageFundJP.FundDiv,
-				StorageStockJP.StockInfoJP,
-				StorageStockJP.PriceHistoryDayCSV,
-				StorageStockJP.StockDiv
-			).
+			StorageFundJP.NISAInfo,
+			StorageFundJP.FundDiv,
+			StorageStockJP.StockInfoJP,
+			StorageStockJP.PriceHistoryDayCSV,
+			StorageStockJP.StockDiv
+		).
 		output(StorageReportStockJP.ReportODS).
 		build();
 
@@ -69,7 +69,13 @@ public class UpdateReport extends UpdateBase {
 			var nisaMap        = StorageFundJP.NISAInfo.getList().stream().collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
 			var taxAdjustSet   = StorageAnalysis.ForeignTaxAdjusted.getList().stream().map(o -> o.stockCode).collect(Collectors.toSet());
 
-			for(var stockInfo: StorageStockJP.StockInfoJP.getList()) {
+			var stockInfoList = StorageStockJP.StockInfoJP.getList();
+			logger.info("stockInfoList  {}", stockInfoList.size());
+			// exclude ETF
+			stockInfoList.removeIf(o -> o.type.isETF());
+			logger.info("stockInfoList  {}", stockInfoList.size());
+
+			for(var stockInfo: stockInfoList) {
 				var stockCode  = stockInfo.stockCode;
 				var priceList  = StorageStockJP.PriceHistoryDayCSV.getList(stockCode);
 				var divList    = stockInfo.type.isETF() ? StorageFundJP.FundDiv.getList(stockInfo.isinCode) : StorageStockJP.StockDiv.getList(stockCode);
