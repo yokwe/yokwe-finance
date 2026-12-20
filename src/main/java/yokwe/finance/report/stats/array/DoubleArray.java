@@ -1,4 +1,4 @@
-package yokwe.finance.report.stats;
+package yokwe.finance.report.stats.array;
 
 import java.lang.reflect.Array;
 import java.math.BigDecimal;
@@ -20,15 +20,15 @@ import yokwe.util.DoubleUtil;
 
 public final class DoubleArray {
 	// FIXME add test case for each methods
-	
-	
+
+
 	///////////////////////////////////////////////////////////////////////////
 	// T[] to double[]
 	///////////////////////////////////////////////////////////////////////////
 	public static <T> double[] toDoubleArray(T[] array, int startIndex, int stopIndexPlusOne, ToDoubleFunction<T> map) {
 		Util.checkIndex(array, startIndex, stopIndexPlusOne);
 //		return Arrays.stream(array, startIndex, stopIndexPlusOne).mapToDouble(map).toArray();
-		
+
 		int length = stopIndexPlusOne - startIndex;
 		double[] result = new double[length];
 		for(int i = 0, j = startIndex; i < length; i++, j++) {
@@ -45,19 +45,19 @@ public final class DoubleArray {
 	public static double[] toDoubleArray(BigDecimal[] array) {
 		return toDoubleArray(array, 0, array.length);
 	}
-	
-	
-	
+
+
+
 	///////////////////////////////////////////////////////////////////////////
 	// double[] to R[]
 	///////////////////////////////////////////////////////////////////////////
 	private static final class Generator<R> implements IntFunction<R[]> {
 		private final Class<R> clazz;
-		
+
 		public Generator(Class<R> clazz) {
 			this.clazz = clazz;
 		}
-		
+
 		@Override
 		@SuppressWarnings("unchecked")
 		public R[] apply(int value) {
@@ -86,16 +86,16 @@ public final class DoubleArray {
 	public static BigDecimal[] toArray(double[] array) {
 		return toArray(array, 0, array.length);
 	}
-	
-	
-	
+
+
+
 	///////////////////////////////////////////////////////////////////////////
 	// double[] to double[]
 	///////////////////////////////////////////////////////////////////////////
 	public static double[] toDoubleArray(double[] array, int startIndex, int stopIndexPlusOne, DoubleUnaryOperator op) {
 		Util.checkIndex(array, startIndex, stopIndexPlusOne);
 //		return Arrays.stream(array, startIndex, stopIndexPlusOne).map(op).toArray();
-		
+
 		int length = stopIndexPlusOne - startIndex;
 		double[] result = new double[length];
 		for(int i = 0, j = startIndex; i < length; i++, j++) {
@@ -106,15 +106,15 @@ public final class DoubleArray {
 	public static double[] toDoubleArray(double[] array, DoubleUnaryOperator op) {
 		return toDoubleArray(array, 0, array.length, op);
 	}
-	
-	
-	
+
+
+
 	///////////////////////////////////////////////////////////////////////////
 	// double[] double[] to double[]
 	///////////////////////////////////////////////////////////////////////////
 	public static double[] toDoubleArray(double[] a, double[] b, int startIndex, int stopIndexPlusOne, DoubleBinaryOperator op) {
 		Util.checkIndex(a, b, startIndex, stopIndexPlusOne);
-		
+
 		int length = stopIndexPlusOne - startIndex;
 		double[] result = new double[length];
 		for(int i = startIndex, j = 0; i < stopIndexPlusOne; i++, j++) {
@@ -137,9 +137,9 @@ public final class DoubleArray {
 		Util.checkIndex(a, b);
 		return multiply(a, b, 0, a.length);
 	}
-	
-	
-	
+
+
+
 	///////////////////////////////////////////////////////////////////////////
 	// double[] double[] to double
 	///////////////////////////////////////////////////////////////////////////
@@ -171,8 +171,8 @@ public final class DoubleArray {
 		return correlation(a, b, 0, a.length);
 	}
 
-	
-	
+
+
 	///////////////////////////////////////////////////////////////////////////
 	// double[] to double
 	///////////////////////////////////////////////////////////////////////////
@@ -229,10 +229,10 @@ public final class DoubleArray {
 		Util.checkIndex(array);
 		var op = new Variance();
 		op.accept(array);
-		
+
 		double sd   = op.standardDeviation();
 		double mean = op.mean();
 		return DoubleArray.toDoubleArray(array, o -> (o - mean) / sd);
 	}
-	
+
 }

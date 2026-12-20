@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import yokwe.finance.data.type.DailyValue;
+import yokwe.finance.report.stats.array.DoubleArray;
 import yokwe.finance.report.stats.online.RSI;
 import yokwe.util.UnexpectedException;
 

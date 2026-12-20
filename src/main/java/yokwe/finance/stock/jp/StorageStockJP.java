@@ -2,8 +2,8 @@ package yokwe.finance.stock.jp;
 
 import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.type.DailyValue;
-import yokwe.finance.data.type.StockPrice;
 import yokwe.finance.data.type.StockInfoJP;
+import yokwe.finance.data.type.StockPrice;
 import yokwe.finance.stock.StorageStock;
 import yokwe.util.Storage;
 
@@ -27,7 +27,7 @@ public class StorageStockJP {
 		StockVol        = new Storage.LoadSaveDirectoryList<DailyValue>(DailyValue.class,  storage, "stock-vol", o -> o + ".csv");
 
 	//
-	// pacakge
+	// package
 	//
 	static final Storage.LoadSaveFileList<FundFactor>
 		FundFactor = new Storage.LoadSaveFileList<FundFactor>(FundFactor.class, storage, "fund-factor.csv");

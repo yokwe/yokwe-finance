@@ -16,6 +16,7 @@ import yokwe.finance.data.analysis.StorageAnalysis;
 import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.moneybu.StorageMoneybu;
 import yokwe.finance.fund.jp.StorageFundJP;
+import yokwe.finance.report.stats.WeeklyStockStats;
 import yokwe.finance.stock.jp.StorageStockJP;
 import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
@@ -39,7 +40,7 @@ public class UpdateReport extends UpdateBase {
 
 			StorageStockJP.StockPrice,
 			StorageStockJP.StockDiv,
-			StorageFundJP.FundNAV
+			StorageFundJP.FundUnit
 			).
 		output(StorageReportETF.ReportODS).
 		build();
@@ -83,6 +84,7 @@ public class UpdateReport extends UpdateBase {
 			var priceList = StorageStockJP.StockPrice.getList(stockCode);
 			var divList   = StorageStockJP.StockDiv.getList(stockCode);
 			var navList   = StorageFundJP.FundNAV.getList(isinCode);
+			var unitList  = StorageFundJP.FundUnit.getList(isinCode);
 
 			var lastPrice = priceList.getLast();
 
@@ -105,6 +107,11 @@ public class UpdateReport extends UpdateBase {
 				logger.error("unexpected stockCode");
 				logger.error("  {}!", stockCode);
 				throw new UnexpectedException("unexpected stockCode");
+			}
+
+			{
+				var stats = WeeklyStockStats.getInstance(stockCode, priceList, divList);
+
 			}
 
 			var form = new ReportForm();
