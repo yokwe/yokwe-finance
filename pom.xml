@@ -13,6 +13,9 @@
     
     <properties>
         <automatic-module-name>yokwe.finance</automatic-module-name>
+        <maven.compiler.release>25</maven.compiler.release>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
     </properties>
 
     <dependencies>
