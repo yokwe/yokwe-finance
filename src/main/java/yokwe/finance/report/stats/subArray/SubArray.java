@@ -16,26 +16,26 @@ public final class SubArray implements Iterable<Double> {
 	static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public final double[] array; // array object
-	public final Index    index;
+	public final Range    range;
 
-	public SubArray(double[] array, Index index) {
+	public SubArray(double[] array, Range range) {
 		Objects.requireNonNull(array);
-		Objects.requireNonNull(index);
-		Objects.checkFromToIndex(index.startIndex, index.stopIndexPlusOne, array.length);
+		Objects.requireNonNull(range);
+		Objects.checkFromToIndex(range.startIndex, range.stopIndexPlusOne, array.length);
 
 		this.array = array;
-		this.index = index;
+		this.range = range;
 	}
 
 	public SubArray(double[] array) {
 		Objects.requireNonNull(array);
 
-		this(array, new Index(array));
+		this(array, new Range(array));
 	}
 
 	public SubArray subArray(int startIndex, int stopIndexPlusOne) {
-		var newIndex = index.subIndex(startIndex, stopIndexPlusOne);
-		return new SubArray(array, newIndex);
+		var newRange = range.subRange(startIndex, stopIndexPlusOne);
+		return new SubArray(array, newRange);
 	}
 
 	public SubArray subArray(SubArray that) {
@@ -48,7 +48,7 @@ public final class SubArray implements Iterable<Double> {
 			throw new UnexpectedException("Unexpected value");
 		}
 
-		return new SubArray(this.array, that.index);
+		return new SubArray(this.array, that.range);
 	}
 	public <T> SubArray subArray(SubArrayObject<T> that) {
 		Objects.requireNonNull(that);
@@ -60,16 +60,16 @@ public final class SubArray implements Iterable<Double> {
 			throw new UnexpectedException("Unexpected value");
 		}
 
-		return new SubArray(this.array, that.index);
+		return new SubArray(this.array, that.range);
 	}
 
-	public SubArray subArray(Index idnex) {
-		return new SubArray(array, index);
+	public SubArray subArray(Range idnex) {
+		return new SubArray(array, range);
 	}
 
 	@Override
 	public String toString() {
-		return "{{%d .. %d}  {%s .. %s}}".formatted(index.startIndex, index.stopIndexPlusOne, getFirst(), getLast());
+		return "{{%d .. %d}  {%s .. %s}}".formatted(range.startIndex, range.stopIndexPlusOne, getFirst(), getLast());
 	}
 
 	public String toStringArray() {
@@ -82,13 +82,13 @@ public final class SubArray implements Iterable<Double> {
 	// access array element
 	//
 	public double get(int i) {
-		return array[index.getPos(i)];
+		return array[range.getPos(i)];
 	}
 	public double getFirst() {
-		return array[index.startIndex];
+		return array[range.startIndex];
 	}
 	public double getLast() {
-		return array[index.stopIndexPlusOne];
+		return array[range.stopIndexPlusOne];
 	}
 
 
@@ -98,7 +98,7 @@ public final class SubArray implements Iterable<Double> {
 
 	@Override
 	public PrimitiveIterator.OfDouble iterator() {
-		return new IteratorOfDouble(array, index.iterator());
+		return new IteratorOfDouble(array, range.iterator());
 	}
 	private static class IteratorOfDouble implements PrimitiveIterator.OfDouble {
 		double[]                array;
@@ -125,7 +125,7 @@ public final class SubArray implements Iterable<Double> {
 	// Convert to DoubleStream
 	//
 	public DoubleStream toDoubleStream() {
-		return Arrays.stream(array, index.startIndex, index.stopIndexPlusOne);
+		return Arrays.stream(array, range.startIndex, range.stopIndexPlusOne);
 	}
 
 
@@ -163,14 +163,14 @@ public final class SubArray implements Iterable<Double> {
 		Objects.requireNonNull(operator);
 		Objects.requireNonNull(left);
 		Objects.requireNonNull(right);
-		if (!left.index.equals(right.index)) {
-			logger.error("index not equals");
-			logger.error("  left   {}", left.index);
-			logger.error("  right  {}", right.index);
-			throw new UnexpectedException("index not equals");
+		if (!left.range.equals(right.range)) {
+			logger.error("range not equals");
+			logger.error("  left   {}", left.range);
+			logger.error("  right  {}", right.range);
+			throw new UnexpectedException("range not equals");
 		}
 
-		for(var i: left.index) {
+		for(var i: left.range) {
 			operator.accept(left.array[i], right.array[i]);
 		}
 		return operator.getAsDouble();
@@ -179,7 +179,7 @@ public final class SubArray implements Iterable<Double> {
 	public double[] map(MapOperator operator) {
 		Objects.requireNonNull(operator);
 
-		var ret = new double[index.length];
+		var ret = new double[range.length];
 		var i = 0;
 		for(var e: array) {
 			ret[i++] = operator.applyAsDouble(e);
@@ -190,16 +190,16 @@ public final class SubArray implements Iterable<Double> {
 		Objects.requireNonNull(operator);
 		Objects.requireNonNull(left);
 		Objects.requireNonNull(right);
-		if (!left.index.equals(right.index)) {
-			logger.error("index not equals");
-			logger.error("  left   {}", left.index);
-			logger.error("  right  {}", right.index);
-			throw new UnexpectedException("index not equals");
+		if (!left.range.equals(right.range)) {
+			logger.error("range not equals");
+			logger.error("  left   {}", left.range);
+			logger.error("  right  {}", right.range);
+			throw new UnexpectedException("range not equals");
 		}
 
-		var ret = new double[left.index.length];
+		var ret = new double[left.range.length];
 		var j = 0;
-		for(var i: left.index) {
+		for(var i: left.range) {
 			ret[j++] = operator.applyAsDouble(left.array[i], right.array[i]);
 		}
 		return ret;

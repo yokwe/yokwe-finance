@@ -11,29 +11,29 @@ public class SubArrayObject<T> implements Iterable<T>{
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public final T[]   array; // array object
-	public final Index index;
+	public final Range range;
 
-	public SubArrayObject(T[] array, Index index) {
+	public SubArrayObject(T[] array, Range range) {
 		Objects.requireNonNull(array);
-		Objects.requireNonNull(index);
-		Objects.checkFromToIndex(index.startIndex, index.stopIndexPlusOne, array.length);
+		Objects.requireNonNull(range);
+		Objects.checkFromToIndex(range.startIndex, range.stopIndexPlusOne, array.length);
 
 		this.array = array;
-		this.index = index;
+		this.range = range;
 	}
 
 	public SubArrayObject(T[] array) {
 		Objects.requireNonNull(array);
 
-		this(array, new Index(array));
+		this(array, new Range(array));
 	}
 
 	public SubArrayObject<T> subArray(int startIndex, int stopIndexPlusOne) {
-		var newIndex = index.subIndex(startIndex, stopIndexPlusOne);
-		return new SubArrayObject<T>(array, newIndex);
+		var newRange = range.subRange(startIndex, stopIndexPlusOne);
+		return new SubArrayObject<T>(array, newRange);
 	}
-	public SubArrayObject<T> subArray(Index index) {
-		return new SubArrayObject<T>(array, index);
+	public SubArrayObject<T> subArray(Range range) {
+		return new SubArrayObject<T>(array, range);
 	}
 	public <S> SubArrayObject<T> subArray(SubArrayObject<S> that) {
 		Objects.requireNonNull(that);
@@ -45,12 +45,12 @@ public class SubArrayObject<T> implements Iterable<T>{
 			throw new UnexpectedException("Unexpected value");
 		}
 
-		return new SubArrayObject<T>(this.array, that.index);
+		return new SubArrayObject<T>(this.array, that.range);
 	}
 
 	@Override
 	public String toString() {
-		return "{{%d .. %d}  {%s .. %s}}".formatted(index.startIndex, index.stopIndexPlusOne, getFirst(), getLast());
+		return "{{%d .. %d}  {%s .. %s}}".formatted(range.startIndex, range.stopIndexPlusOne, getFirst(), getLast());
 	}
 
 	public String toStringArray() {
@@ -61,18 +61,18 @@ public class SubArrayObject<T> implements Iterable<T>{
 	// access array element
 	//
 	public T get(int i) {
-		return array[index.getPos(i)];
+		return array[range.getPos(i)];
 	}
 	public T getFirst() {
-		return array[index.startIndex];
+		return array[range.startIndex];
 	}
 	public T getLast() {
-		return array[index.stopIndexPlusOne];
+		return array[range.stopIndexPlusOne];
 	}
 
 	// Convert to List<T>
 	public List<T> toList() {
-		return List.of(array).subList(index.startIndex, index.stopIndexPlusOne);
+		return List.of(array).subList(range.startIndex, range.stopIndexPlusOne);
 	}
 
 

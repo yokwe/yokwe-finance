@@ -6,14 +6,14 @@ import java.util.stream.IntStream;
 
 import yokwe.util.UnexpectedException;
 
-public final class Index implements Iterable<Integer> {
+public final class Range implements Iterable<Integer> {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public final int startIndex;
 	public final int stopIndexPlusOne;
 	public final int length;
 
-	public Index(int startIndex, int stopIndexPlusOne) {
+	public Range(int startIndex, int stopIndexPlusOne) {
 		// sanity check
 		if (startIndex < 0 || stopIndexPlusOne < 0 || stopIndexPlusOne < startIndex) {
 			logger.error("Unexpected value");
@@ -26,11 +26,11 @@ public final class Index implements Iterable<Integer> {
 		this.stopIndexPlusOne = stopIndexPlusOne;
 		this.length           = stopIndexPlusOne - startIndex;
 	}
-	public Index(double[] array) {
+	public Range(double[] array) {
 		Objects.nonNull(array);
 		this(0, array.length);
 	}
-	public <T> Index(T[] array) {
+	public <T> Range(T[] array) {
 		Objects.nonNull(array);
 		this(0, array.length);
 	}
@@ -42,8 +42,8 @@ public final class Index implements Iterable<Integer> {
 
 	@Override
 	public boolean equals(Object object) {
-		if (object != null && object instanceof Index) {
-			var that = (Index)object;
+		if (object != null && object instanceof Range) {
+			var that = (Range)object;
 			return this.startIndex == that.startIndex && this.stopIndexPlusOne == that.stopIndexPlusOne;
 		} else {
 			return false;
@@ -72,7 +72,7 @@ public final class Index implements Iterable<Integer> {
 
 
 
-	public Index subIndex(int startIndex_, int stopIndexPlusOne_) {
+	public Range subRange(int startIndex_, int stopIndexPlusOne_) {
 		var offset = this.startIndex;
 		var newStartIndex       = offset + startIndex_;
 		var newStopIndexPlusOne = offset + stopIndexPlusOne_;
@@ -87,7 +87,7 @@ public final class Index implements Iterable<Integer> {
 			throw new UnexpectedException("Unexpected value");
 		}
 
-		return new Index(newStartIndex, newStopIndexPlusOne);
+		return new Range(newStartIndex, newStopIndexPlusOne);
 	}
 
 	public int getPos(int i) {

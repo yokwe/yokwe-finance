@@ -7,19 +7,19 @@ import java.util.Objects;
 
 import yokwe.util.UnexpectedException;
 
-public final class StartIndex {
+public final class DateRange {
 	static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public final int          arrayLength;
 	public final int[]        indexArray;
-	public final Index        index;
+	public final Range        range;
 
 	public final SubArrayObject<LocalDate> dateArray;
 	public final LocalDate                 firstDate;
 	public final LocalDate                 lastDate;
 
 
-	public StartIndex(LocalDate[] dateArray) {
+	public DateRange(LocalDate[] dateArray) {
 		Objects.requireNonNull(dateArray);
 
 		arrayLength = dateArray.length;
@@ -27,7 +27,7 @@ public final class StartIndex {
 		// special case  -  dateArray is empty
 		if (dateArray.length < 14) {
 			indexArray = new int[0];
-			index      = new Index(0, 0);
+			range      = new Range(0, 0);
 		} else {
 			var lastDate = dateArray[dateArray.length - 1];
 			var lastWeekNumber = -1;
@@ -49,7 +49,7 @@ public final class StartIndex {
 			}
 
 			indexArray = list.stream().mapToInt(o -> o).toArray();
-			index = new Index(indexArray[0], indexArray[indexArray.length - 1]);
+			range = new Range(indexArray[0], indexArray[indexArray.length - 1]);
 
 //				for(int i = 0; i < 3; i++) {
 //					logger.info("indexArray  {}  {}  {}", i, indexArray[i], dateArray[indexArray[i]]);
@@ -59,7 +59,7 @@ public final class StartIndex {
 //				}
 		}
 
-		this.dateArray = new SubArrayObject<>(dateArray, index);
+		this.dateArray = new SubArrayObject<>(dateArray, range);
 		this.firstDate = this.dateArray.getFirst();
 		this.lastDate  = this.dateArray.getLast();
 	}
@@ -71,7 +71,7 @@ public final class StartIndex {
 	}
 
 	public boolean isEmpty() {
-		return index.isEmpty();
+		return range.isEmpty();
 	}
 
 	public boolean contains(int nWeek, int nOffset) {
@@ -85,7 +85,7 @@ public final class StartIndex {
 		return 0 <= pos && pos < indexArray.length;
 	}
 
-	public Index getIndex(int nWeek, int nOffset) {
+	public Range getRange(int nWeek, int nOffset) {
 		if (!contains(nWeek, nOffset)) {
 			logger.error("out of range");
 			logger.error("  nWeek    {}", nWeek);
@@ -100,14 +100,14 @@ public final class StartIndex {
 		// check against arrayLength
 		Objects.checkFromToIndex(startIndex, stopIndexPlusOne, arrayLength);
 
-		return new Index(startIndex, stopIndexPlusOne);
+		return new Range(startIndex, stopIndexPlusOne);
 	}
-	public Index getIndex() {
-		return index;
+	public Range getRange() {
+		return range;
 	}
 
 	public SubArrayObject<LocalDate> getDateArray(int nWeek, int nOffset) {
-		var index = getIndex(nWeek, nOffset);
-		return dateArray.subArray(index);
+		var range = getRange(nWeek, nOffset);
+		return dateArray.subArray(range);
 	}
 }

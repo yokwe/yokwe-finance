@@ -12,38 +12,38 @@ import yokwe.finance.report.stats.subArray.operator.RSI_Cutler;
 import yokwe.finance.report.stats.subArray.operator.RSI_Wilder;
 import yokwe.finance.stock.jp.StorageStockJP;
 
-public class WeeklyStatsForStcok {
+public class StatsForStock {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public final String           stockCode;
-	public final StartIndex       startIndex;
+	public final DateRange        dateRange;
 	public final SubArray         priceArray;
 	public final SubArray         volArray;
 	public final List<DailyValue> divList;   // for divCount and divValue
 	public final SubArray         divArray;  // for rate of return
 
 
-	public WeeklyStatsForStcok(String stockCode, List<StockPrice> priceList, List<DailyValue> divList) {
+	public StatsForStock(String stockCode, List<StockPrice> priceList, List<DailyValue> divList) {
 		this.stockCode = stockCode;
 
-		var dateArray  = priceList.stream().map(o -> o.date).toArray(LocalDate[]::new);
-		var priceArray = priceList.stream().mapToDouble(o -> o.close.doubleValue()).toArray();
-		var volArray   = priceList.stream().mapToDouble(o -> (double)o.volume).toArray();
+		var dateArray   = priceList.stream().map(o -> o.date).toArray(LocalDate[]::new);
+		var priceArray  = priceList.stream().mapToDouble(o -> o.close.doubleValue()).toArray();
+		var volArray    = priceList.stream().mapToDouble(o -> (double)o.volume).toArray();
 
-		this.startIndex = new StartIndex(dateArray);
+		this.dateRange  = new DateRange(dateArray);
 
-		this.priceArray = new SubArray(priceArray, startIndex.index);
-		this.volArray   = new SubArray(volArray, startIndex.index);
+		this.priceArray = new SubArray(priceArray, dateRange.range);
+		this.volArray   = new SubArray(volArray, dateRange.range);
 		this.divList    = divList;
 
-		var divMap    = this.divList.stream().collect(Collectors.toMap(o -> o.date, o -> o.value));
-		var divArray  = Arrays.asList(dateArray).stream().mapToDouble(o -> divMap.containsKey(o) ? divMap.get(o).doubleValue() : 0).toArray();
-		this.divArray = new SubArray(divArray, startIndex.index);
+		var divMap     = this.divList.stream().collect(Collectors.toMap(o -> o.date, o -> o.value));
+		var divArray   = Arrays.asList(dateArray).stream().mapToDouble(o -> divMap.containsKey(o) ? divMap.get(o).doubleValue() : 0).toArray();
+		this.divArray  = new SubArray(divArray, dateRange.range);
 	}
 
 	@Override
 	public String toString() {
-		return "{%s  %s}".formatted(stockCode, startIndex.toString());
+		return "{%s  %s}".formatted(stockCode, dateRange.toString());
 	}
 
 
@@ -52,15 +52,15 @@ public class WeeklyStatsForStcok {
 	}
 
 
-	public final int    divCount(Index index) {
-		var subArray  = startIndex.dateArray.subArray(index);
+	public final int    divCount(Range range) {
+		var subArray  = dateRange.dateArray.subArray(range);
 		var fromDate = subArray.getFirst().minusDays(7);
 		var toDate   = subArray.getLast();
 
 		return (int)divList.stream().filter(o -> between(o.date, fromDate, toDate)).count();
 	}
-	public final double divValue(Index index) {
-		var subArray  = startIndex.dateArray.subArray(index);
+	public final double divValue(Range range) {
+		var subArray  = dateRange.dateArray.subArray(range);
 		var fromDate = subArray.getFirst().minusDays(7);
 		var toDate   = subArray.getLast();
 
@@ -82,10 +82,10 @@ public class WeeklyStatsForStcok {
 		var priceList = StorageStockJP.PriceHistoryDayCSV.getList(stockCode);
 		var divList   = StorageStockJP.StockDiv.getList(stockCode);
 
-		var stats = new WeeklyStatsForStcok(stockCode, priceList, divList);
+		var stats = new StatsForStock(stockCode, priceList, divList);
 		logger.info("stats  {}", stats);
 
-		var dateArray = stats.startIndex.getDateArray(52, 0);
+		var dateArray = stats.dateRange.getDateArray(52, 0);
 
 		var priceArray = stats.priceArray.subArray(dateArray);
 		logger.info("dateArray  {}", dateArray);
