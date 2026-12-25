@@ -8,7 +8,17 @@ import java.util.Objects;
 import yokwe.util.UnexpectedException;
 
 public final class DateRange {
-	static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
+	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
+
+	public static final int   WEEK_PER_YEAR  = 52;  // 52 week (364 day) for 1 year
+	public static final int   MONTH_PER_YEAR = 12;  // 12 month for 1 year
+	public static final float WEEK_PER_MONTH = (float)WEEK_PER_YEAR / (float)MONTH_PER_YEAR;
+
+	public static final int toWeek(int nMonth) {
+		int year  = nMonth / 12;
+		int month = nMonth % 12;
+		return (year * WEEK_PER_YEAR) + Math.round(month * WEEK_PER_MONTH);
+	}
 
 	public final int          arrayLength;
 	public final int[]        indexArray;
@@ -74,20 +84,25 @@ public final class DateRange {
 		return range.isEmpty();
 	}
 
-	public boolean contains(int nWeek, int nOffset) {
-		if (nWeek <= 0 || nOffset < 0) {
-			logger.error("Unexpected value");
-			logger.error("  nWeek    {}", nWeek);
-			logger.error("  nOffset  {}", nOffset);
-			throw new UnexpectedException("Unexpected value");
-		}
-		var pos = nOffset + nWeek;
-		return 0 <= pos && pos < indexArray.length;
+	// NOTE unit of duration and offset is month
+	public boolean contains(int duration, int offset) {
+		int nWeek   = toWeek(duration);
+		int nOffset = toWeek(offset);
+
+		var startPos = nOffset;
+		var stopPos  = nOffset + nWeek;
+		return 0 <= startPos && stopPos < indexArray.length && startPos <= stopPos;
 	}
 
-	public Range getRange(int nWeek, int nOffset) {
-		if (!contains(nWeek, nOffset)) {
+	// NOTE unit of duration and offset is month
+	public Range getRange(int duration, int offset) {
+		int nWeek   = toWeek(duration);
+		int nOffset = toWeek(offset);
+
+		if (!contains(duration, offset)) {
 			logger.error("out of range");
+			logger.error("  duration {}", duration);
+			logger.error("  offset   {}", offset);
 			logger.error("  nWeek    {}", nWeek);
 			logger.error("  nOffset  {}", nOffset);
 			logger.error("  length   {}", indexArray.length);
