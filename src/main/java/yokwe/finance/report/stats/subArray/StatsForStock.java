@@ -85,23 +85,18 @@ public class StatsForStock {
 		var stats = new StatsForStock(stockCode, priceList, divList);
 		logger.info("stats  {}", stats);
 
-		var dateArray = stats.dateRange.getDateArray(52, 0);
+		var dateArray = stats.dateRange.getDateArray(12, 0);
 
 		var priceArray = stats.priceArray.subArray(dateArray);
 		logger.info("dateArray  {}", dateArray);
-		logger.info("first {}  {}", dateArray.getFirst(), priceArray.getFirst());
-		logger.info("last  {}  {}", dateArray.getLast(), priceArray.getLast());
-		logger.info("count {}", Stats.count(priceArray));
-		logger.info("sum   {}", Stats.sum(priceArray));
+		logger.info("first      {}  {}", dateArray.getFirst(), priceArray.getFirst());
+		logger.info("last       {}  {}", dateArray.getLast(), priceArray.getLast());
+		logger.info("count      {}", Stats.count(priceArray));
+		logger.info("sum        {}", Stats.sum(priceArray));
 
-		logger.info("rsi       {}", String.format("%.2f", Stats.rsi(priceArray, new RSI_Wilder(14))));
-		logger.info("rsi       {}", String.format("%.2f", Stats.rsi(priceArray, new RSI_Wilder(7))));
-		logger.info("rsi       {}", String.format("%.2f", Stats.rsi(priceArray, new RSI_Cutler(14))));
-
-
-//		logger.info("dateArray  {}  {} .. {}", dateArray.length, dateArray[0], dateArray[dateArray.length - 1]);
-//		logger.info("stats.dateArray  {}", stats.startIndex.dateArray.toString());
-//		logger.info("stats.dateArray  {}", stats.startIndex.dateArray.toStringArray());
+		logger.info("rsi        {}", String.format("%.2f", Stats.rsi(priceArray, new RSI_Wilder(14))));
+		logger.info("rsi        {}", String.format("%.2f", Stats.rsi(priceArray, new RSI_Wilder(7))));
+		logger.info("rsi        {}", String.format("%.2f", Stats.rsi(priceArray, new RSI_Cutler(14))));
 	}
 
 }
