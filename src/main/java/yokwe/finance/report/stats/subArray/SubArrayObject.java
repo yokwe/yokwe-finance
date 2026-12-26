@@ -50,23 +50,20 @@ public class SubArrayObject<T> implements Iterable<T>{
 
 	@Override
 	public String toString() {
-		return "{{%d .. %d}  {%s .. %s}}".formatted(range.startIndex, range.stopIndexPlusOne, getFirst(), getLast());
+		return "[%s .. %s)".formatted(getStart(), getStopPlusOne());
 	}
 
 	public String toStringArray() {
-		return "{{%d .. %d}  {%s .. %s}}".formatted(0, array.length - 1, array[0], array[array.length - 1]);
+		return "[%s .. %s)".formatted(array[0], array[array.length - 1]);
 	}
 
 	//
 	// access array element
 	//
-	public T get(int i) {
-		return array[range.getPos(i)];
-	}
-	public T getFirst() {
+	public T getStart() {
 		return array[range.startIndex];
 	}
-	public T getLast() {
+	public T getStopPlusOne() {
 		return array[range.stopIndexPlusOne];
 	}
 

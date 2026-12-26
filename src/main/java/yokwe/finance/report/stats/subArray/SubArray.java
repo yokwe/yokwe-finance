@@ -69,11 +69,11 @@ public final class SubArray implements Iterable<Double> {
 
 	@Override
 	public String toString() {
-		return "{{%d .. %d}  {%s .. %s}}".formatted(range.startIndex, range.stopIndexPlusOne, getFirst(), getLast());
+		return "{{%d .. %d}  [%s .. %s)}".formatted(range.startIndex, range.stopIndexPlusOne, getStart(), getStopPlusOne());
 	}
 
 	public String toStringArray() {
-		return "{{%d .. %d}  {%s .. %s}}".formatted(0, array.length - 1, array[0], array[array.length - 1]);
+		return "{{%d .. %d}  [%s .. %s)}".formatted(0, array.length - 1, array[0], array[array.length - 1]);
 	}
 
 
@@ -81,13 +81,10 @@ public final class SubArray implements Iterable<Double> {
 	//
 	// access array element
 	//
-	public double get(int i) {
-		return array[range.getPos(i)];
-	}
-	public double getFirst() {
+	public double getStart() {
 		return array[range.startIndex];
 	}
-	public double getLast() {
+	public double getStopPlusOne() {
 		return array[range.stopIndexPlusOne];
 	}
 

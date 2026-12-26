@@ -1,0 +1,106 @@
+package yokwe.finance.report.stats.subArray;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import yokwe.finance.data.type.DailyValue;
+import yokwe.finance.report.stats.subArray.operator.RSI_Cutler;
+import yokwe.finance.report.stats.subArray.operator.RSI_Wilder;
+import yokwe.finance.stock.jp.StorageStockJP;
+
+public class StatsForPriceDiv {
+	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
+
+	public final String           code;
+	public final DateRange        dateRange;
+	public final SubArray         priceArray;
+	public final List<DailyValue> divList;   // for divCount and divValue
+	public final SubArray         divArray;  // for rate of return
+
+
+	public StatsForPriceDiv(String code, List<DailyValue> priceList, List<DailyValue> divList) {
+		this.code       = code;
+
+		// add dummy data for stopIndexPlusOne
+		var newPriceList = new ArrayList<DailyValue>(priceList);
+		var lastEntry = newPriceList.getLast();
+		newPriceList.add(new DailyValue(lastEntry.date.plusDays(1), BigDecimal.ONE.negate()));
+
+		var dateArray   = newPriceList.stream().map(o -> o.date).toArray(LocalDate[]::new);
+		var priceArray  = newPriceList.stream().mapToDouble(o -> o.value.doubleValue()).toArray();
+
+		this.dateRange  = new DateRange(dateArray);
+
+		logger.info("AA  {}", this.dateRange.dateArray.array[this.dateRange.dateArray.array.length - 1]);
+
+		this.priceArray = new SubArray(priceArray, dateRange.range);
+		this.divList    = divList;
+
+		var divMap     = this.divList.stream().collect(Collectors.toMap(o -> o.date, o -> o.value));
+		var divArray   = Arrays.asList(dateArray).stream().mapToDouble(o -> divMap.containsKey(o) ? divMap.get(o).doubleValue() : 0).toArray();
+		this.divArray  = new SubArray(divArray, dateRange.range);
+	}
+
+	@Override
+	public String toString() {
+		return "{%s  %s}".formatted(code, dateRange.toString());
+	}
+
+	private static final boolean between(LocalDate date, LocalDate fromDate, LocalDate toDate) { // fromDate is inclusive toDate is exclusive
+		return !date.isBefore(fromDate) && date.isBefore(toDate);
+	}
+
+	public final int    divCount(Range range) {
+		var subArray  = dateRange.dateArray.subArray(range);
+		var fromDate = subArray.getStart().minusDays(7);
+		var toDate   = subArray.getStopPlusOne();
+
+		return (int)divList.stream().filter(o -> between(o.date, fromDate, toDate)).count();
+	}
+	public final double divValue(Range range) {
+		var subArray  = dateRange.dateArray.subArray(range);
+		var fromDate = subArray.getStart().minusDays(7);
+		var toDate   = subArray.getStopPlusOne();
+
+		var sum = divList.stream().filter(o -> between(o.date, fromDate, toDate)).map(o -> o.value).reduce(BigDecimal.ZERO, BigDecimal::add);
+		return sum.doubleValue();
+	}
+
+	public static void main(String[] args) {
+		logger.info("START");
+		test();
+		logger.info("STOP");
+	}
+	private static void test() {
+		var stockCode = "13010";
+
+		var stockName = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).map(o -> o.name).findAny().get();
+		logger.info("{}  {}", stockCode, stockName);
+		var priceList = StorageStockJP.StockPrice.getList(stockCode);
+		var divList   = StorageStockJP.StockDiv.getList(stockCode);
+
+//		priceList.removeIf(o -> o.date.isAfter(LocalDate.of(2026, 12, 23)));
+
+		var stats = new StatsForPriceDiv(stockCode, priceList, divList);
+		logger.info("stats  {}", stats);
+
+		var dateArray = stats.dateRange.getDateArray(12, 0);
+
+		var priceArray = stats.priceArray.subArray(dateArray);
+		logger.info("dateArray   {}", dateArray.toString());
+		logger.info("dateArray   {}", dateArray.toStringArray());
+		logger.info("first       {}  {}", dateArray.getStart(), priceArray.getStart());
+		logger.info("lastPlusOne {}  {}", dateArray.getStopPlusOne(), priceArray.getStopPlusOne());
+		logger.info("count       {}", Stats.count(priceArray));
+		logger.info("sum         {}", Stats.sum(priceArray));
+
+		logger.info("rsi         {}", String.format("%.2f", Stats.rsi(priceArray, new RSI_Wilder(14))));
+		logger.info("rsi         {}", String.format("%.2f", Stats.rsi(priceArray, new RSI_Wilder(7))));
+		logger.info("rsi         {}", String.format("%.2f", Stats.rsi(priceArray, new RSI_Cutler(14))));
+	}
+
+}

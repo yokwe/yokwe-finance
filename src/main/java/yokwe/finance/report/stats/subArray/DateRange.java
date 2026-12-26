@@ -1,6 +1,7 @@
 package yokwe.finance.report.stats.subArray;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Objects;
@@ -20,13 +21,14 @@ public final class DateRange {
 		return (year * WEEK_PER_YEAR) + Math.round(month * WEEK_PER_MONTH);
 	}
 
-	public final int          arrayLength;
-	public final int[]        indexArray;
-	public final Range        range;
+	public final int       arrayLength;
+	public final int[]     indexArray;
+	public final Range     range;
 
-	public final SubArrayObject<LocalDate> dateArray;
-	public final LocalDate                 firstDate;
-	public final LocalDate                 lastDate;
+	public final DateArray dateArray;
+	public final LocalDate firstDate;
+	public final LocalDate lastPlusOneDate;
+	public final Period    period; // YY.MM
 
 
 	public DateRange(LocalDate[] dateArray) {
@@ -40,6 +42,9 @@ public final class DateRange {
 			range      = new Range(0, 0);
 		} else {
 			var lastDate = dateArray[dateArray.length - 1];
+
+
+			logger.info("XX  {}", lastDate);
 			var lastWeekNumber = -1;
 
 			var list = new ArrayList<Integer>((dateArray.length / 5) + 1);
@@ -61,17 +66,18 @@ public final class DateRange {
 			indexArray = list.stream().mapToInt(o -> o).toArray();
 			range = new Range(indexArray[0], indexArray[indexArray.length - 1]);
 
-//				for(int i = 0; i < 3; i++) {
-//					logger.info("indexArray  {}  {}  {}", i, indexArray[i], dateArray[indexArray[i]]);
-//				}
-//				for(int i = indexArray.length - 3; i < indexArray.length; i++) {
-//					logger.info("indexArray  {}  {}  {}", i, indexArray[i], dateArray[indexArray[i]]);
-//				}
+				for(int i = 20; i < 28; i++) {
+					logger.info("indexArray  {}  {}  {}", i, indexArray[i], dateArray[indexArray[i]]);
+				}
+				for(int i = indexArray.length - 3; i < indexArray.length; i++) {
+					logger.info("indexArray  {}  {}  {}", i, indexArray[i], dateArray[indexArray[i]]);
+				}
 		}
 
-		this.dateArray = new SubArrayObject<>(dateArray, range);
-		this.firstDate = this.dateArray.getFirst();
-		this.lastDate  = this.dateArray.getLast();
+		this.dateArray       = new DateArray(dateArray, range);
+		this.firstDate       = this.dateArray.getStart();
+		this.lastPlusOneDate = this.dateArray.getStopPlusOne();
+		this.period          = this.dateArray.getPeriod();
 	}
 
 
@@ -83,6 +89,7 @@ public final class DateRange {
 	public boolean isEmpty() {
 		return range.isEmpty();
 	}
+
 
 	// NOTE unit of duration and offset is month
 	public boolean contains(int duration, int offset) {
@@ -115,14 +122,23 @@ public final class DateRange {
 		// check against arrayLength
 		Objects.checkFromToIndex(startIndex, stopIndexPlusOne, arrayLength);
 
-		return new Range(startIndex, stopIndexPlusOne);
+		return new Range(startIndex, stopIndexPlusOne, duration);
 	}
 	public Range getRange() {
 		return range;
 	}
 
-	public SubArrayObject<LocalDate> getDateArray(int nWeek, int nOffset) {
-		var range = getRange(nWeek, nOffset);
+	// NOTE unit of duration and offset is month
+	public Period getPeriod(int duration, int offset) {
+		var range = getRange(duration, offset);
+		return getPeriod(range);
+	}
+	public Period getPeriod(Range range) {
+		return dateArray.subArray(range).getPeriod();
+	}
+
+	public DateArray getDateArray(int duration, int offset) {
+		var range = getRange(duration, offset);
 		return dateArray.subArray(range);
 	}
 }

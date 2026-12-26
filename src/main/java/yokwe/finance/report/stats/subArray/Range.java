@@ -12,8 +12,9 @@ public final class Range implements Iterable<Integer> {
 	public final int startIndex;
 	public final int stopIndexPlusOne;
 	public final int length;
+	public final int duration;
 
-	public Range(int startIndex, int stopIndexPlusOne) {
+	public Range(int startIndex, int stopIndexPlusOne, int duration) {
 		// sanity check
 		if (startIndex < 0 || stopIndexPlusOne < 0 || stopIndexPlusOne < startIndex) {
 			logger.error("Unexpected value");
@@ -25,6 +26,10 @@ public final class Range implements Iterable<Integer> {
 		this.startIndex       = startIndex;
 		this.stopIndexPlusOne = stopIndexPlusOne;
 		this.length           = stopIndexPlusOne - startIndex;
+		this.duration         = duration;
+	}
+	public Range(int startIndex, int stopIndexPlusOne) {
+		this(startIndex, stopIndexPlusOne, -1);
 	}
 	public Range(double[] array) {
 		Objects.nonNull(array);
@@ -71,7 +76,6 @@ public final class Range implements Iterable<Integer> {
 	}
 
 
-
 	public Range subRange(int startIndex_, int stopIndexPlusOne_) {
 		var offset = this.startIndex;
 		var newStartIndex       = offset + startIndex_;
@@ -88,20 +92,5 @@ public final class Range implements Iterable<Integer> {
 		}
 
 		return new Range(newStartIndex, newStopIndexPlusOne);
-	}
-
-	public int getPos(int i) {
-		var pos = startIndex + i;
-
-		// sanity check
-		if (pos < startIndex || stopIndexPlusOne <= pos) {
-			logger.error("Unexpected value");
-			logger.error("  {}", pos);
-			logger.error("  {}", startIndex);
-			logger.error("  {}", stopIndexPlusOne);
-			throw new UnexpectedException("Unexpected value");
-		}
-
-		return pos;
 	}
 }
