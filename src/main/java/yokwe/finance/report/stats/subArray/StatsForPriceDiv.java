@@ -12,7 +12,7 @@ import yokwe.finance.report.stats.subArray.operator.RSI_Cutler;
 import yokwe.finance.report.stats.subArray.operator.RSI_Wilder;
 import yokwe.finance.stock.jp.StorageStockJP;
 
-public class StatsForPriceDiv {
+public final class StatsForPriceDiv {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public final String           code;
@@ -34,9 +34,6 @@ public class StatsForPriceDiv {
 		var priceArray  = newPriceList.stream().mapToDouble(o -> o.value.doubleValue()).toArray();
 
 		this.dateRange  = new DateRange(dateArray);
-
-		logger.info("AA  {}", this.dateRange.dateArray.array[this.dateRange.dateArray.array.length - 1]);
-
 		this.priceArray = new SubArray(priceArray, dateRange.range);
 		this.divList    = divList;
 
@@ -50,24 +47,35 @@ public class StatsForPriceDiv {
 		return "{%s  %s}".formatted(code, dateRange.toString());
 	}
 
-	private static final boolean between(LocalDate date, LocalDate fromDate, LocalDate toDate) { // fromDate is inclusive toDate is exclusive
-		return !date.isBefore(fromDate) && date.isBefore(toDate);
+	public Range range(int duration, int offset) {
+		return dateRange.getRange(duration, offset);
 	}
 
-	public final int    divCount(Range range) {
+	public DateArray dateArray(Range range) {
+		return dateRange.getDateArray(range);
+	}
+
+	public SubArray priceArray(Range range) {
+		return priceArray.subArray(range);
+	}
+
+	public int    divCount(Range range) {
 		var subArray  = dateRange.dateArray.subArray(range);
 		var fromDate = subArray.getStart().minusDays(7);
 		var toDate   = subArray.getStopPlusOne();
 
 		return (int)divList.stream().filter(o -> between(o.date, fromDate, toDate)).count();
 	}
-	public final double divValue(Range range) {
+	public double divValue(Range range) {
 		var subArray  = dateRange.dateArray.subArray(range);
 		var fromDate = subArray.getStart().minusDays(7);
 		var toDate   = subArray.getStopPlusOne();
 
 		var sum = divList.stream().filter(o -> between(o.date, fromDate, toDate)).map(o -> o.value).reduce(BigDecimal.ZERO, BigDecimal::add);
 		return sum.doubleValue();
+	}
+	private static final boolean between(LocalDate date, LocalDate fromDate, LocalDate toDate) { // fromDate is inclusive toDate is exclusive
+		return !date.isBefore(fromDate) && date.isBefore(toDate);
 	}
 
 	public static void main(String[] args) {
@@ -88,11 +96,12 @@ public class StatsForPriceDiv {
 		var stats = new StatsForPriceDiv(stockCode, priceList, divList);
 		logger.info("stats  {}", stats);
 
-		var dateArray = stats.dateRange.getDateArray(12, 0);
+		var range = stats.range(12, 0);
 
-		var priceArray = stats.priceArray.subArray(dateArray);
+		var dateArray  = stats.dateArray(range);
+		var priceArray = stats.priceArray(range);
 		logger.info("dateArray   {}", dateArray.toString());
-		logger.info("dateArray   {}", dateArray.toStringArray());
+//		logger.info("dateArray   {}", dateArray.toStringArray());
 		logger.info("first       {}  {}", dateArray.getStart(), priceArray.getStart());
 		logger.info("lastPlusOne {}  {}", dateArray.getStopPlusOne(), priceArray.getStopPlusOne());
 		logger.info("count       {}", Stats.count(priceArray));
