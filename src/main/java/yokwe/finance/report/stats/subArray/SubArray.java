@@ -63,7 +63,7 @@ public final class SubArray implements Iterable<Double> {
 		return new SubArray(this.array, that.range);
 	}
 
-	public SubArray subArray(Range idnex) {
+	public SubArray subArray(Range range) {
 		return new SubArray(array, range);
 	}
 
