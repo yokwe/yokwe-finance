@@ -42,9 +42,6 @@ public final class DateRange {
 			range      = new Range(0, 0);
 		} else {
 			var lastDate = dateArray[dateArray.length - 1];
-
-
-			logger.info("XX  {}", lastDate);
 			var lastWeekNumber = -1;
 
 			var list = new ArrayList<Integer>((dateArray.length / 5) + 1);
@@ -66,12 +63,12 @@ public final class DateRange {
 			indexArray = list.stream().mapToInt(o -> o).toArray();
 			range = new Range(indexArray[0], indexArray[indexArray.length - 1]);
 
-				for(int i = 20; i < 28; i++) {
-					logger.info("indexArray  {}  {}  {}", i, indexArray[i], dateArray[indexArray[i]]);
-				}
-				for(int i = indexArray.length - 3; i < indexArray.length; i++) {
-					logger.info("indexArray  {}  {}  {}", i, indexArray[i], dateArray[indexArray[i]]);
-				}
+//			for(int i = 20; i < 28; i++) {
+//				logger.info("indexArray  {}  {}  {}", i, indexArray[i], dateArray[indexArray[i]]);
+//			}
+//			for(int i = indexArray.length - 3; i < indexArray.length; i++) {
+//				logger.info("indexArray  {}  {}  {}", i, indexArray[i], dateArray[indexArray[i]]);
+//			}
 		}
 
 		this.dateArray       = new DateArray(dateArray, range);
@@ -139,6 +136,9 @@ public final class DateRange {
 
 	public DateArray getDateArray(int duration, int offset) {
 		var range = getRange(duration, offset);
+		return getDateArray(range);
+	}
+	public DateArray getDateArray(Range range) {
 		return dateArray.subArray(range);
 	}
 }
