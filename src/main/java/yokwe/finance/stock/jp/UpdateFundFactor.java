@@ -41,7 +41,7 @@ public class UpdateFundFactor extends UpdateBase {
 		var percentMap = new TreeMap<Integer, Integer>();
 
 		for(var fundInfo: fundInfoList) {
-			if ((count++ % 100) == 0) {
+			if ((count++ % 500) == 0) {
 				logger.info("{}  /  {}  {}", count, fundInfoList.size(), fundInfo.isinCode);
 			} else {
 //				logger.info("{}  /  {}  {}", count, fundInfoList.size(), fundInfo.isinCode);
