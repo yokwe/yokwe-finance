@@ -47,33 +47,12 @@ public class StockStats {
 			logger.warn("number of price in date range is too small {}  {}  {}", dateStartY1, dateStop, priceArrayY1.length);
 			return null;
 		}
-		double[] closeArrayY1 = Arrays.stream(priceArrayY1).mapToDouble(o -> o.close.doubleValue()).toArray();
-		double[] volArrayY1   = Arrays.stream(priceArrayY1).mapToDouble(o -> o.volume).toArray(); // intentionally use double[] for vol5 and vol21
-
-		var dateArrayY1 = Arrays.stream(priceArrayY1).map(o -> o.date).toArray(LocalDate[]::new);
-
-
-		logger.info("dateStartY1  {}", dateStartY1);
-		for(int i = 0; i < 5; i++) {
-			logger.info("closeArrayY1  AA  {}  {}", dateArrayY1[i], closeArrayY1[i]);
-		}
-		for(int i = closeArrayY1.length - 1 - 5; i < closeArrayY1.length - 1; i++) {
-			logger.info("closeArrayY1  BB  {}  {}", dateArrayY1[i], closeArrayY1[i]);
-		}
-
-
-		DailyValue[] divArrayY1 = divList.stream().filter(o -> !o.date.isBefore(dateStartY1) && !o.date.isAfter(dateStop)).toArray(DailyValue[]::new);
+		var closeArrayY1 = Arrays.stream(priceArrayY1).mapToDouble(o -> o.close.doubleValue()).toArray();
+		var volArrayY1   = Arrays.stream(priceArrayY1).mapToDouble(o -> o.volume).toArray(); // intentionally use double[] for vol5 and vol21
+		var divArrayY1   = divList.stream().filter(o -> !o.date.isBefore(dateStartY1) && !o.date.isAfter(dateStop)).toArray(DailyValue[]::new);
 
 		// build stats
 		StockStats stats = new StockStats();
-
-		{
-			int duration = 14;
-			var rsi = new RSI(duration).applyAsDouble(closeArrayY1);
-			logger.info("rsi  {}", rsi);
-		}
-
-		System.exit(0);
 
 		{
 			var lastPrice     = priceArrayY1[priceArrayY1.length - 1];
