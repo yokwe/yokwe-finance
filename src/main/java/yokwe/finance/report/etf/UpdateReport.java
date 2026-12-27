@@ -16,7 +16,6 @@ import yokwe.finance.data.analysis.StorageAnalysis;
 import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.moneybu.StorageMoneybu;
 import yokwe.finance.fund.jp.StorageFundJP;
-import yokwe.finance.report.stats.WeeklyStockStats;
 import yokwe.finance.stock.jp.StorageStockJP;
 import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
@@ -40,7 +39,8 @@ public class UpdateReport extends UpdateBase {
 
 			StorageStockJP.StockPrice,
 			StorageStockJP.StockDiv,
-			StorageFundJP.FundUnit
+			StorageFundJP.FundPrice,
+			StorageFundJP.FundDiv
 			).
 		output(StorageReportETF.ReportODS).
 		build();
@@ -81,12 +81,12 @@ public class UpdateReport extends UpdateBase {
 			var stockCode = fundInfo.stockCode;
 			var isinCode  = fundInfo.isinCode;
 
-			var priceList = StorageStockJP.StockPrice.getList(stockCode);
-			var divList   = StorageStockJP.StockDiv.getList(stockCode);
-			var navList   = StorageFundJP.FundNAV.getList(isinCode);
-			var unitList  = StorageFundJP.FundUnit.getList(isinCode);
+			var stockPriceList = StorageStockJP.StockPrice.getList(stockCode);
+			var fundPriceList  = StorageFundJP.FundPrice.getList(isinCode);
+			var divList        = StorageStockJP.StockDiv.getList(stockCode);
 
-			var lastPrice = priceList.getLast();
+			var lastStockPrice = stockPriceList.getLast();
+			var lastFundPrice  = fundPriceList.getLast();
 
 			var stockInfo = stockInfoMap.get(stockCode);
 			if (stockInfo == null) {
@@ -110,8 +110,8 @@ public class UpdateReport extends UpdateBase {
 			}
 
 			{
-				var stats = WeeklyStockStats.getInstance(stockCode, priceList, divList);
-
+//				var priceList = stockPriceList.stream().map(o -> new DailyValue(o.date, o.price)).toList();
+//				var stats = WeeklyStockStats.getInstance(stockCode, priceList, divList);
 			}
 
 			var form = new ReportForm();
@@ -122,7 +122,7 @@ public class UpdateReport extends UpdateBase {
 			form.name       = fundInfo.name;
 			form.management = fundInfo.management;
 			form.inception  = fundInfo.inceptionDate;
-			form.age        = new BigDecimal(durationInYearMonth(fundInfo.inceptionDate, lastPrice.date));
+			form.age        = new BigDecimal(durationInYearMonth(fundInfo.inceptionDate, lastStockPrice.date));
 			form.index      = marketMaker.index;
 
 			form.area       = fundInfo.investingArea;
@@ -132,8 +132,8 @@ public class UpdateReport extends UpdateBase {
 			form.expenseRatio   = fundInfo.expenseRatio;
 			form.settlementDate = fundInfo.settlementDate;
 
-			form.minInvest = lastPrice.value.multiply(new BigDecimal(stockInfo.tradeUnit));
-			form.nav       = navList.getLast().value;
+			form.minInvest = lastStockPrice.price.multiply(new BigDecimal(stockInfo.tradeUnit));
+			form.nav       = lastFundPrice.nav;
 			form.liquidity = stockInfo.liquidity;
 			form.mm        = marketMaker.type.toString();
 			form.inav      = moneybu.inav ? "1" : "0";
@@ -161,7 +161,7 @@ public class UpdateReport extends UpdateBase {
 					}
 					// convert to one year divValue
 					var numerator   = divValue.multiply(BigDecimal.valueOf(form.divc));
-					var denominator = lastPrice.value.multiply(BigDecimal.valueOf(divListSize));
+					var denominator = lastStockPrice.price.multiply(BigDecimal.valueOf(divListSize));
 
 					form.divYield = numerator.divide(denominator, 4, RoundingMode.HALF_EVEN);
 //					logger.info("CC  {}  {}  {}  {}", stockCode, divValue.toPlainString(), lastPrice.close, info.divYield.toPlainString());
@@ -174,7 +174,7 @@ public class UpdateReport extends UpdateBase {
 						divValue = divValue.add(divList.get(n).value);
 					}
 
-					form.divYield = divValue.divide(lastPrice.value, 4, RoundingMode.HALF_EVEN);
+					form.divYield = divValue.divide(lastStockPrice.price, 4, RoundingMode.HALF_EVEN);
 //					logger.info("DD  {}  {}  {}  {}", stockCode, divValue.toPlainString(), lastPrice.close, info.divYield.toPlainString());
 				}
 			}
@@ -182,7 +182,7 @@ public class UpdateReport extends UpdateBase {
 			if (divList.isEmpty()) {
 				form.divYieldLast = BigDecimal.ONE.negate();
 			} else {
-				form.divYieldLast = divList.getLast().value.multiply(BigDecimal.valueOf(form.divc)).divide(lastPrice.value, 4, RoundingMode.HALF_EVEN);
+				form.divYieldLast = divList.getLast().value.multiply(BigDecimal.valueOf(form.divc)).divide(lastStockPrice.price, 4, RoundingMode.HALF_EVEN);
 			}
 
 			list.add(form);

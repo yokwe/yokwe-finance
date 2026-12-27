@@ -1,6 +1,5 @@
 package yokwe.finance.stock.jp;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
@@ -9,6 +8,7 @@ import yokwe.finance.data.jita.StorageJITA;
 import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.jreit.StorageJREIT;
 import yokwe.finance.data.type.DailyValue;
+import yokwe.finance.data.type.StockPrice;
 import yokwe.util.Makefile;
 import yokwe.util.update.UpdateBase;
 
@@ -20,11 +20,10 @@ public class UpdateStockDivPrice extends UpdateBase {
 			StorageStockJP.StockInfoJP,
 			StorageStockJP.FundFactor,
 			StorageJPX.PriceHistoryDayCSV,
-			StorageJITA.FundPrice,
 			StorageJPX.StockDiv,
 			StorageJITA.FundDiv,
 			StorageJREIT.JREITDiv).
-		output(StorageStockJP.StockPrice, StorageStockJP.StockDiv, StorageStockJP.StockVol).
+		output(StorageStockJP.StockPrice, StorageStockJP.StockDiv).
 		build();
 
 	public static void main(String[] args) {
@@ -39,9 +38,6 @@ public class UpdateStockDivPrice extends UpdateBase {
 		var factorMap = StorageStockJP.FundFactor.getList().stream().collect(Collectors.toMap(o -> o.stockCode, o -> o.factor));
 
 		int count  = 0;
-		int countA = 0;
-		int countB = 0;
-		int countC = 0;
 		var scaleMap = new TreeMap<Integer, Integer>();
 
 		for(var e: list) {
@@ -54,35 +50,13 @@ public class UpdateStockDivPrice extends UpdateBase {
 //				logger.info("{}  /  {}", count, list.size());
 			}
 
-			// calculate scale
-			final int scale;
-			{
-				int myScale = 0;
-				if (e.type.isETF()) {
-					var factor = factorMap.get(e.stockCode);
-					if (factor == null) {
-						countA++;
-					} else {
-						countB++;
-						myScale = factor.scale();
-					}
-				} else {
-					countC++;
-				}
-				scale = myScale;
-
-				scaleMap.put(scale, scaleMap.containsKey(scale) ? scaleMap.get(scale) + 1 : 1);
-			}
+			final int scale = factorMap.containsKey(stockCode) ? factorMap.get(stockCode).scale() : 0;
+			scaleMap.put(scale, scaleMap.containsKey(scale) ? scaleMap.get(scale) + 1 : 1);
 
 			var printOHLCVList = StorageJPX.PriceHistoryDayCSV.getList(stockCode);
 			// update stockPrice
 			{
-				List<DailyValue> priceList;
-				if (e.type.isETF()) {
-					priceList = StorageJITA.FundPrice.getList(isinCode).stream().map(o -> new DailyValue(o.date, o.price.movePointLeft(scale))).collect(Collectors.toList());
-				} else {
-					priceList = printOHLCVList.stream().map(o -> new DailyValue(o.date, o.close)).collect(Collectors.toList());
-				}
+				var priceList = printOHLCVList.stream().map(o -> new StockPrice(o.date, o.close, o.volume)).collect(Collectors.toList());
 				StorageStockJP.StockPrice.save(e.stockCode, priceList);
 			}
 			// update stockDiv
@@ -98,19 +72,11 @@ public class UpdateStockDivPrice extends UpdateBase {
 
 				StorageStockJP.StockDiv.save(e.stockCode, divList);
 			}
-			// update StockVol
-			{
-				var volList   = printOHLCVList.stream().map(o -> new DailyValue(o.date, BigDecimal.valueOf(o.volume))).collect(Collectors.toList());
-				StorageStockJP.StockVol.save(stockCode, volList);
-			}
 		}
-		logger.info("countA    {}", countA);
-		logger.info("countB    {}", countB);
-		logger.info("countC    {}", countC);
+
 		logger.info("scaleMap  {}", scaleMap);
 
 		StorageStockJP.StockDiv.touch();
 		StorageStockJP.StockPrice.touch();
-		StorageStockJP.StockVol.touch();
 	}
 }

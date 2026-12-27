@@ -133,8 +133,8 @@ public final class SubArray implements Iterable<Double> {
 	public double reduce(ReduceOperator operator) {
 		Objects.requireNonNull(operator);
 
-		for(double e: array) {
-			operator.accept(e);
+		for(var i: range) {
+			operator.accept(array[i]);
 		}
 		return operator.getAsDouble();
 	}
@@ -142,7 +142,7 @@ public final class SubArray implements Iterable<Double> {
 		Objects.requireNonNull(operator);
 
 		var ret = Double.NaN;
-		for(double e: array) {
+		for(double e: this) {
 			ret = operator.applyAsDouble(e);
 		}
 		return ret;
@@ -151,8 +151,8 @@ public final class SubArray implements Iterable<Double> {
 		Objects.requireNonNull(operator);
 
 		var ret = Double.NaN;
-		for(double e: array) {
-			ret = operator.applyAsDouble(e);
+		for(var i: range) {
+			ret = operator.applyAsDouble(array[i]);
 		}
 		return ret;
 	}

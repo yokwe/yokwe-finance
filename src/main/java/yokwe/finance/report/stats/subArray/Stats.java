@@ -29,6 +29,9 @@ public final class Stats {
 		array.reduce(operator);
 		return operator.getAsInt();
 	}
+	public static int count(DateArray array) {
+		return array.range.length;
+	}
 
 	public static Covariance covariance(SubArray left, SubArray right) {
 		var operator = new Covariance();

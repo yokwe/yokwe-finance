@@ -3,7 +3,7 @@ package yokwe.finance.data.jpx;
 import yokwe.finance.data.StorageData;
 import yokwe.finance.data.type.CodeName;
 import yokwe.finance.data.type.DailyValue;
-import yokwe.finance.data.type.StockPrice;
+import yokwe.finance.data.type.StockPriceDay;
 import yokwe.finance.data.type.StockPriceIntra;
 import yokwe.util.Storage;
 
@@ -21,12 +21,12 @@ public class StorageJPX {
 
 	public static final Storage.LoadSaveDirectoryList<StockPriceIntra>
 		PriceHistoryIntraCSV = new Storage.LoadSaveDirectoryList<StockPriceIntra>(StockPriceIntra.class, storage, "price-history-intra", o -> o + ".csv");
-	public static final Storage.LoadSaveDirectoryList<StockPrice>
-		PriceHistoryDayCSV = new Storage.LoadSaveDirectoryList<StockPrice>(StockPrice.class, storage, "price-history-day", o -> o + ".csv");
-	public static final Storage.LoadSaveDirectoryList<StockPrice>
-		PriceHistoryMonthCSV = new Storage.LoadSaveDirectoryList<StockPrice>(StockPrice.class, storage, "price-history-month", o -> o + ".csv");
-	public static final Storage.LoadSaveDirectoryList<StockPrice>
-		PriceHistoryWeekCSV = new Storage.LoadSaveDirectoryList<StockPrice>(StockPrice.class, storage, "price-history-week", o -> o + ".csv");
+	public static final Storage.LoadSaveDirectoryList<StockPriceDay>
+		PriceHistoryDayCSV = new Storage.LoadSaveDirectoryList<StockPriceDay>(StockPriceDay.class, storage, "price-history-day", o -> o + ".csv");
+	public static final Storage.LoadSaveDirectoryList<StockPriceDay>
+		PriceHistoryMonthCSV = new Storage.LoadSaveDirectoryList<StockPriceDay>(StockPriceDay.class, storage, "price-history-month", o -> o + ".csv");
+	public static final Storage.LoadSaveDirectoryList<StockPriceDay>
+		PriceHistoryWeekCSV = new Storage.LoadSaveDirectoryList<StockPriceDay>(StockPriceDay.class, storage, "price-history-week", o -> o + ".csv");
 
 	public static final Storage.LoadSaveFileList<MarketMaker>
 		MarketMakerCSV = new Storage.LoadSaveFileList<>(MarketMaker.class,  storage, "market-maker.csv");

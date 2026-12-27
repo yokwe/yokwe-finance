@@ -44,4 +44,5 @@ public class DateArray extends SubArrayObject<LocalDate> {
 		var dateB = array[range.stopIndexPlusOne];
 		return Period.between(dateA, dateB);
 	}
+
 }

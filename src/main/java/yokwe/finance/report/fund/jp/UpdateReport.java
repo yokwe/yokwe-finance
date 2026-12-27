@@ -17,6 +17,7 @@ import yokwe.finance.brokerage.rakuten.StorageRakuten;
 import yokwe.finance.brokerage.smtb.StorageSMTB;
 import yokwe.finance.brokerage.sony.StorageSony;
 import yokwe.finance.data.nikkei.StorageNikkei;
+import yokwe.finance.data.type.DailyValue;
 import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.finance.report.stats.MonthlyStats;
 import yokwe.finance.report.stats.online.BigDecimalSMA;
@@ -123,7 +124,7 @@ public class UpdateReport extends UpdateBase {
 
 			MonthlyStats  monthlyStats;
 			{
-				var priceList = StorageFundJP.FundPrice.getList(isinCode);
+				var priceList = StorageFundJP.FundPrice.getList(isinCode).stream().map(o -> new DailyValue(o.date, o.price)).toList();
 				if (priceList.isEmpty()) {
 					countNoPrice++;
 					continue;

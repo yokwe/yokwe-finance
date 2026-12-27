@@ -7,28 +7,19 @@ import java.time.LocalDate;
 
 public class StockPrice implements Comparable<StockPrice> {
 	public LocalDate  date;
-	public BigDecimal open;
-	public BigDecimal high;
-	public BigDecimal low;
-	public BigDecimal close;
+	public BigDecimal price;
 	public long       volume;
 
-	public StockPrice(LocalDate date, BigDecimal open, BigDecimal high, BigDecimal low, BigDecimal close, long volume) {
+	public StockPrice(LocalDate date, BigDecimal price, long volume) {
 		this.date   = date;
-		this.open   = normalize(open);
-		this.high   = normalize(high);
-		this.low    = normalize(low);
-		this.close  = normalize(close);
+		this.price  = normalize(price);
 		this.volume = volume;
 	}
 	public StockPrice() {}
 
-	public boolean isEmpty() {
+	public boolean isEmpt() {
 		return
-			open.compareTo(BigDecimal.ZERO) == 0 &&
-			high.compareTo(BigDecimal.ZERO) == 0 &&
-			low.compareTo(BigDecimal.ZERO) == 0 &&
-			close.compareTo(BigDecimal.ZERO) == 0 &&
+			price.compareTo(BigDecimal.ZERO) == 0 &&
 			volume == 0;
 	}
 
@@ -38,8 +29,8 @@ public class StockPrice implements Comparable<StockPrice> {
 
 	@Override
 	public String toString() {
-		return String.format("{%s %s %s %s %s %d}",
-			date.toString(), open.toPlainString(), high.toPlainString(), low.toPlainString(), close.toPlainString(), volume);
+		return String.format("{%s %s %d}",
+			date.toString(), price.toPlainString(), volume);
 	}
 	@Override
 	public int compareTo(StockPrice that) {
@@ -51,10 +42,7 @@ public class StockPrice implements Comparable<StockPrice> {
 			StockPrice that = (StockPrice)o;
 			return
 				this.date.equals(that.date) &&
-				this.open.equals(that.open) &&
-				this.high.equals(that.high) &&
-				this.low.equals(that.low) &&
-				this.close.equals(that.close) &&
+				this.price.compareTo(that.price) == 0 &&
 				this.volume == that.volume;
 		} else {
 			return false;

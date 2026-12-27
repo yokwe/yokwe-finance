@@ -2,7 +2,6 @@ package yokwe.finance.report.stats.subArray;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -12,7 +11,7 @@ import yokwe.finance.report.stats.subArray.operator.RSI_Cutler;
 import yokwe.finance.report.stats.subArray.operator.RSI_Wilder;
 import yokwe.finance.stock.jp.StorageStockJP;
 
-public final class StatsForPriceDiv {
+public class StatsForPriceDiv {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	public final String           code;
@@ -26,12 +25,12 @@ public final class StatsForPriceDiv {
 		this.code       = code;
 
 		// add dummy data for stopIndexPlusOne
-		var newPriceList = new ArrayList<DailyValue>(priceList);
-		var lastEntry = newPriceList.getLast();
-		newPriceList.add(new DailyValue(lastEntry.date.plusDays(1), BigDecimal.ONE.negate()));
+//		var newPriceList = new ArrayList<DailyValue>(priceList);
+//		var lastEntry = newPriceList.getLast();
+//		newPriceList.add(new DailyValue(lastEntry.date.plusDays(1), BigDecimal.ONE.negate()));
 
-		var dateArray   = newPriceList.stream().map(o -> o.date).toArray(LocalDate[]::new);
-		var priceArray  = newPriceList.stream().mapToDouble(o -> o.value.doubleValue()).toArray();
+		var dateArray   = priceList.stream().map(o -> o.date).toArray(LocalDate[]::new);
+		var priceArray  = priceList.stream().mapToDouble(o -> o.value.doubleValue()).toArray();
 
 		this.dateRange  = new DateRange(dateArray);
 		this.priceArray = new SubArray(priceArray, dateRange.range);
@@ -78,6 +77,7 @@ public final class StatsForPriceDiv {
 		return !date.isBefore(fromDate) && date.isBefore(toDate);
 	}
 
+
 	public static void main(String[] args) {
 		logger.info("START");
 		test();
@@ -88,7 +88,7 @@ public final class StatsForPriceDiv {
 
 		var stockName = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).map(o -> o.name).findAny().get();
 		logger.info("{}  {}", stockCode, stockName);
-		var priceList = StorageStockJP.StockPrice.getList(stockCode);
+		var priceList = StorageStockJP.StockPrice.getList(stockCode).stream().map(o -> new DailyValue(o.date, o.price)).toList();
 		var divList   = StorageStockJP.StockDiv.getList(stockCode);
 
 //		priceList.removeIf(o -> o.date.isAfter(LocalDate.of(2026, 12, 23)));

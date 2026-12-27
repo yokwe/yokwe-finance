@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 import yokwe.finance.data.jpx.JSONType.StockDetail;
 import yokwe.finance.data.type.StockCodeJP;
-import yokwe.finance.data.type.StockPrice;
+import yokwe.finance.data.type.StockPriceDay;
 import yokwe.util.UnexpectedException;
 import yokwe.util.json.JSON;
 import yokwe.util.update.UpdateBase;
@@ -83,8 +83,8 @@ public class UpdateStockPriceOHLCV  extends UpdateBase {
 			StorageJPX.PriceHistoryDayCSV.save(stockCode, oldList);
 		}
 	}
-	private List<StockPrice> getPriceList(StockDetail.Data data) {
-		List<StockPrice> priceList = new ArrayList<>();
+	private List<StockPriceDay> getPriceList(StockDetail.Data data) {
+		List<StockPriceDay> priceList = new ArrayList<>();
 		if (data.A_HISTDAYL.isEmpty()) {
 			return priceList;
 		}
@@ -137,7 +137,7 @@ public class UpdateStockPriceOHLCV  extends UpdateBase {
 
 				var date = LocalDate.parse(dateString.replace('/', '-'));
 
-				priceList.add(new StockPrice(date, o, h, l, c, v));
+				priceList.add(new StockPriceDay(date, o, h, l, c, v));
 			}
 
 			// FIXME add latest price

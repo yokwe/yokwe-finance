@@ -10,7 +10,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import yokwe.finance.data.type.StockPrice;
+import yokwe.finance.data.type.StockPriceDay;
 import yokwe.finance.data.type.StockPriceIntra;
 import yokwe.util.ToString;
 import yokwe.util.UnexpectedException;
@@ -597,7 +597,7 @@ public class JSONType {
 			return ToString.withFieldName(this);
 		}
 
-		public List<StockPrice> toStockPriceList() {
+		public List<StockPriceDay> toStockPriceList() {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
 					var data = section1.data.values().stream().findFirst().get();
@@ -607,7 +607,7 @@ public class JSONType {
 				logger.error("  data  {}", section1.data.size());
 				throw new UnexpectedException("Unexpected section1.data");
 			} else {
-				return new ArrayList<StockPrice>(0);
+				return new ArrayList<StockPriceDay>(0);
 			}
 		}
 	}
@@ -668,7 +668,7 @@ public class JSONType {
 			return ToString.withFieldName(this);
 		}
 
-		public List<StockPrice> toStockPriceList() {
+		public List<StockPriceDay> toStockPriceList() {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
 					var data = section1.data.values().stream().findFirst().get();
@@ -678,7 +678,7 @@ public class JSONType {
 				logger.error("  data  {}", section1.data.size());
 				throw new UnexpectedException("Unexpected section1.data");
 			} else {
-				return new ArrayList<StockPrice>(0);
+				return new ArrayList<StockPriceDay>(0);
 			}
 		}
 	}
@@ -738,7 +738,7 @@ public class JSONType {
 			return ToString.withFieldName(this);
 		}
 
-		public List<StockPrice> toStockPriceList() {
+		public List<StockPriceDay> toStockPriceList() {
 			if (section1.data != null) {
 				if (section1.data.size() == 1) {
 					var data = section1.data.values().stream().findFirst().get();
@@ -748,13 +748,13 @@ public class JSONType {
 				logger.error("  data  {}", section1.data.size());
 				throw new UnexpectedException("Unexpected section1.data");
 			} else {
-				return new ArrayList<StockPrice>(0);
+				return new ArrayList<StockPriceDay>(0);
 			}
 		}
 	}
 
-	private static List<StockPrice> toStockPriceList(String[][] array) {
-		var ret = new ArrayList<StockPrice>(array.length);
+	private static List<StockPriceDay> toStockPriceList(String[][] array) {
+		var ret = new ArrayList<StockPriceDay>(array.length);
 
 		BigDecimal lastOpen  = null;
 		BigDecimal lastHigh  = null;
@@ -778,7 +778,7 @@ public class JSONType {
 				var volume = new BigDecimal(e[5]).longValue();
 
 				if (open != null) {
-					ret.add(new StockPrice(date, open, high, low, close, volume));
+					ret.add(new StockPriceDay(date, open, high, low, close, volume));
 
 					lastOpen  = open;
 					lastHigh  = high;
