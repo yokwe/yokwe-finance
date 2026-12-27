@@ -84,10 +84,11 @@ public class StatsForPriceDiv {
 		logger.info("STOP");
 	}
 	private static void test() {
-		var stockCode = "13010";
+		var stockCode = "13050";
 
-		var stockName = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).map(o -> o.name).findAny().get();
-		logger.info("{}  {}", stockCode, stockName);
+		var stockInfo = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).findAny().get();
+		logger.info("{}  {}  {}", stockInfo.stockCode, stockInfo.isinCode, stockInfo.name);
+
 		var priceList = StorageStockJP.StockPrice.getList(stockCode).stream().map(o -> new DailyValue(o.date, o.price)).toList();
 		var divList   = StorageStockJP.StockDiv.getList(stockCode);
 
@@ -111,5 +112,4 @@ public class StatsForPriceDiv {
 		logger.info("rsi         {}", String.format("%.2f", Stats.rsi(priceArray, new RSI_Wilder(7))));
 		logger.info("rsi         {}", String.format("%.2f", Stats.rsi(priceArray, new RSI_Cutler(14))));
 	}
-
 }

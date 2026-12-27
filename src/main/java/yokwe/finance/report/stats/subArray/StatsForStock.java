@@ -36,8 +36,9 @@ public class StatsForStock extends StatsForPriceDiv {
 	private static void test() {
 		var stockCode = "13050";
 
-		var stockName = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).map(o -> o.name).findAny().get();
-		logger.info("{}  {}", stockCode, stockName);
+		var stockInfo = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).findAny().get();
+		logger.info("{}  {}  {}", stockInfo.stockCode, stockInfo.isinCode, stockInfo.name);
+
 		var priceList = StorageStockJP.StockPrice.getList(stockCode);
 		var divList   = StorageStockJP.StockDiv.getList(stockCode);
 

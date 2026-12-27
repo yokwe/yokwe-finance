@@ -40,8 +40,9 @@ public class StatsForFund extends StatsForPriceDiv {
 
 		var isinCode = "JP3027620008";
 
-		var stockName = StorageFundJP.FundInfo.getList().stream().filter(o -> o.isinCode.equals(isinCode)).map(o -> o.name).findAny().get();
-		logger.info("{}  {}", isinCode, stockName);
+		var fundInfo = StorageFundJP.FundInfo.getList().stream().filter(o -> o.isinCode.equals(isinCode)).findAny().get();
+		logger.info("{}  {}  {}", fundInfo.isinCode, fundInfo.stockCode, fundInfo.name);
+
 		var priceList = StorageFundJP.FundPrice.getList(isinCode);
 		var divList   = StorageFundJP.FundDiv.getList(isinCode);
 
@@ -70,7 +71,6 @@ public class StatsForFund extends StatsForPriceDiv {
 		logger.info("first       {}  {}", dateArray.getStart(), priceArray.getStart());
 		logger.info("lastPlusOne {}  {}", dateArray.getStopPlusOne(), priceArray.getStopPlusOne());
 		logger.info("count       {}", Stats.count(priceArray));
-		logger.info("count       {}", Stats.count(dateArray));
 		logger.info("sum         {}", Stats.sum(priceArray));
 
 		logger.info("rsi         {}", String.format("%.2f", Stats.rsi(priceArray, new RSI_Wilder(14))));
