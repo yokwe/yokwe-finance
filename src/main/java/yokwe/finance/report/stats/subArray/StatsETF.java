@@ -5,13 +5,13 @@ import yokwe.finance.report.stats.subArray.operator.RSI_Wilder;
 import yokwe.finance.stock.jp.StorageStockJP;
 import yokwe.util.UnexpectedException;
 
-public class ETFStats {
+public class StatsETF {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
-	private final StockStats statsStock;
-	private final FundStats  statsFund;
+	private final StatsStock statsStock;
+	private final StatsFund  statsFund;
 
-	public ETFStats(String stockCode) {
+	public StatsETF(String stockCode) {
 		// sanity check
 		var stockInfo = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).findAny().orElse(null);
 		if (stockInfo == null || !stockInfo.type.isETF()) {
@@ -21,8 +21,8 @@ public class ETFStats {
 		}
 		var isinCode = stockInfo.isinCode;
 
-		this.statsStock = new StockStats(stockCode);
-		this.statsFund  = new FundStats(isinCode);
+		this.statsStock = new StatsStock(stockCode);
+		this.statsFund  = new StatsFund(isinCode);
 	}
 
 	@Override
@@ -30,6 +30,10 @@ public class ETFStats {
 		return "{stock  %s  fund  %s".formatted(statsStock, statsFund);
 	}
 
+
+	//
+	// code
+	//
 	public String stockCode() {
 		return statsStock.code;
 	}
@@ -92,6 +96,7 @@ public class ETFStats {
 	}
 
 
+
 	public static void main(String[] args) {
 		logger.info("START");
 		test();
@@ -103,7 +108,7 @@ public class ETFStats {
 		var stockInfo = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).findAny().get();
 		logger.info("{}  {}  {}", stockInfo.stockCode, stockInfo.isinCode, stockInfo.name);
 
-		var stats = new ETFStats(stockCode);
+		var stats = new StatsETF(stockCode);
 
 		logger.info("stats  {}", stats);
 

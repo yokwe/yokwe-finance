@@ -12,7 +12,7 @@ import yokwe.finance.report.stats.subArray.operator.RSI_Wilder;
 import yokwe.finance.stock.jp.StorageStockJP;
 import yokwe.util.UnexpectedException;
 
-public class FundStats extends PriceDivStats {
+public class StatsFund extends StatsPriceDiv {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	private static final Map<String, Integer> SCALE_MAP = StorageStockJP.FundFactor.getList().stream().collect(Collectors.toMap(o -> o.isinCode, o -> o.factor.scale()));
@@ -21,7 +21,7 @@ public class FundStats extends PriceDivStats {
 	private final SubArray navArray;
 	private final SubArray unitArray;
 
-	public FundStats(String isinCode) {
+	public StatsFund(String isinCode) {
 		// sanity check
 		var fundInfo = StorageFundJP.FundInfo.getList().stream().filter(o -> o.isinCode.equals(isinCode)).findAny().orElse(null);
 		if (fundInfo == null) {
@@ -78,6 +78,7 @@ public class FundStats extends PriceDivStats {
 	}
 
 
+
 	public static void main(String[] args) {
 		logger.info("START");
 		test();
@@ -107,7 +108,7 @@ public class FundStats extends PriceDivStats {
 
 //		priceList.removeIf(o -> o.date.isAfter(LocalDate.of(2026, 12, 23)));
 
-		var stats = new FundStats(isinCode);
+		var stats = new StatsFund(isinCode);
 		logger.info("stats  {}", stats);
 
 		var range = new Range(12, 0);

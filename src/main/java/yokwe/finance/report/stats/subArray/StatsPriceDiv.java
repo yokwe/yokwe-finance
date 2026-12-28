@@ -11,7 +11,7 @@ import yokwe.finance.report.stats.subArray.operator.RSI_Cutler;
 import yokwe.finance.report.stats.subArray.operator.RSI_Wilder;
 import yokwe.finance.stock.jp.StorageStockJP;
 
-public class PriceDivStats {
+public class StatsPriceDiv {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	protected final String           code;
@@ -21,7 +21,7 @@ public class PriceDivStats {
 	protected final SubArray         divArray;  // for rate of return
 
 
-	public PriceDivStats(String code, List<DailyValue> priceList, List<DailyValue> divList) {
+	public StatsPriceDiv(String code, List<DailyValue> priceList, List<DailyValue> divList) {
 		this.code       = code;
 
 		var dateArray   = priceList.stream().map(o -> o.date).toArray(LocalDate[]::new);
@@ -54,7 +54,7 @@ public class PriceDivStats {
 	}
 
 	public ArrayRange arrayRange(Range range) {
-		return dateRange.getArrayRange(range.duration, range.offset);
+		return dateRange.getArrayRange(range);
 	}
 
 	//
@@ -70,10 +70,7 @@ public class PriceDivStats {
 	//
 	public SubArray priceArray(Range range) {
 		var arrayRange = arrayRange(range);
-		return priceArray(arrayRange);
-	}
-	public SubArray priceArray(ArrayRange range) {
-		return priceArray.subArray(range);
+		return priceArray.subArray(arrayRange);
 	}
 
 
@@ -82,28 +79,21 @@ public class PriceDivStats {
 	//
 	public int divCount(Range range) {
 		var arrayRange = arrayRange(range);
-		return divCount(arrayRange);
-	}
-	public int divCount(ArrayRange range) {
-		var subArray = dateRange.dateArray.subArray(range);
-		var fromDate = subArray.getStart().minusDays(7);
-		var toDate   = subArray.getStopPlusOne();
+		var subArray   = dateRange.dateArray.subArray(arrayRange);
+		var fromDate   = subArray.getStart().minusDays(7);
+		var toDate     = subArray.getStopPlusOne();
 
 		return (int)divList.stream().filter(o -> between(o.date, fromDate, toDate)).count();
 	}
-
 
 	//
 	// divRange
 	//
 	public double divValue(Range range) {
 		var arrayRange = arrayRange(range);
-		return divValue(arrayRange);
-	}
-	public double divValue(ArrayRange range) {
-		var subArray  = dateRange.dateArray.subArray(range);
-		var fromDate = subArray.getStart().minusDays(7);
-		var toDate   = subArray.getStopPlusOne();
+		var subArray   = dateRange.dateArray.subArray(arrayRange);
+		var fromDate   = subArray.getStart().minusDays(7);
+		var toDate     = subArray.getStopPlusOne();
 
 		var sum = divList.stream().filter(o -> between(o.date, fromDate, toDate)).map(o -> o.value).reduce(BigDecimal.ZERO, BigDecimal::add);
 		return sum.doubleValue();
@@ -118,10 +108,7 @@ public class PriceDivStats {
 	//
 	public double ror_noReinvest(Range range) {
 		var arrayRange = arrayRange(range);
-		return ror_noReinvest(arrayRange);
-	}
-	public double ror_noReinvest(ArrayRange range) {
-		return Stats.ror_noReinvest(priceArray.subArray(range), divArray.subArray(range));
+		return Stats.ror_noReinvest(priceArray.subArray(arrayRange), divArray.subArray(arrayRange));
 	}
 
 
@@ -130,11 +117,9 @@ public class PriceDivStats {
 	//
 	public double ror_reinvest(Range range) {
 		var arrayRange = arrayRange(range);
-		return ror_reinvest(arrayRange);
+		return Stats.ror_reinvest(priceArray.subArray(arrayRange), divArray.subArray(arrayRange));
 	}
-	public double ror_reinvest(ArrayRange range) {
-		return Stats.ror_reinvest(priceArray.subArray(range), divArray.subArray(range));
-	}
+
 
 
 	public static void main(String[] args) {
@@ -153,7 +138,7 @@ public class PriceDivStats {
 
 //		priceList.removeIf(o -> o.date.isAfter(LocalDate.of(2026, 12, 23)));
 
-		var stats = new PriceDivStats(stockCode, priceList, divList);
+		var stats = new StatsPriceDiv(stockCode, priceList, divList);
 		logger.info("stats  {}", stats);
 
 		var range = new Range(12, 0);

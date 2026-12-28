@@ -89,30 +89,24 @@ public final class DateRange {
 
 
 	// NOTE unit of duration and offset is month
-	public boolean contains(int duration, int offset) {
-		int nWeek   = toWeek(duration);
-		int nOffset = toWeek(offset);
+	public boolean contains(Range range) {
+		int nWeek   = toWeek(range.duration);
+		int nOffset = toWeek(range.offset);
 
 		var startPos = nOffset;
 		var stopPos  = nOffset + nWeek;
 		return 0 <= startPos && stopPos < indexArray.length && startPos <= stopPos;
 	}
 
-	// NOTE unit of duration and offset is month
 	public ArrayRange getArrayRange(Range range) {
-		return getArrayRange(range.duration, range.offset);
-	}
-	public ArrayRange getArrayRange(int duration, int offset) {
-		int nWeek   = toWeek(duration);
-		int nOffset = toWeek(offset);
+		int nWeek   = toWeek(range.duration);
+		int nOffset = toWeek(range.offset);
 
-		if (!contains(duration, offset)) {
+		if (!contains(range)) {
 			logger.error("out of range");
-			logger.error("  duration {}", duration);
-			logger.error("  offset   {}", offset);
+			logger.error("  range    {}", range);
 			logger.error("  nWeek    {}", nWeek);
 			logger.error("  nOffset  {}", nOffset);
-			logger.error("  length   {}", indexArray.length);
 			throw new UnexpectedException("out of range");
 		}
 
@@ -122,20 +116,12 @@ public final class DateRange {
 		// check against arrayLength
 		Objects.checkFromToIndex(startIndex, stopIndexPlusOne, arrayLength);
 
-		return new ArrayRange(startIndex, stopIndexPlusOne, duration);
+		return new ArrayRange(startIndex, stopIndexPlusOne, range.duration);
 	}
 	public ArrayRange getRange() {
 		return arrayRange;
 	}
 
-	// NOTE unit of duration and offset is month
-	public Period getPeriod(int duration, int offset) {
-		var range = getArrayRange(duration, offset);
-		return getPeriod(range);
-	}
-	public Period getPeriod(ArrayRange range) {
-		return dateArray.subArray(range).getPeriod();
-	}
 
 	public DateArray getDateArray(Range range) {
 		var arrayRange = getArrayRange(range);

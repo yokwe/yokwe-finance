@@ -9,12 +9,12 @@ import yokwe.finance.report.stats.subArray.operator.RSI_Wilder;
 import yokwe.finance.stock.jp.StorageStockJP;
 import yokwe.util.UnexpectedException;
 
-public class StockStats extends PriceDivStats {
+public class StatsStock extends StatsPriceDiv {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	private final SubArray volArray;
 
-	public StockStats(String stockCode) {
+	public StatsStock(String stockCode) {
 		// sanity check
 		var stockInfo = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).findAny().orElse(null);
 		if (stockInfo == null) {
@@ -45,10 +45,6 @@ public class StockStats extends PriceDivStats {
 		var arrayRange = arrayRange(range);
 		return volArray.subArray(arrayRange);
 	}
-	public SubArray volArray(ArrayRange arrayRange) {
-		return volArray.subArray(arrayRange);
-	}
-
 
 
 	public static void main(String[] args) {
@@ -63,7 +59,7 @@ public class StockStats extends PriceDivStats {
 		logger.info("{}  {}  {}", stockInfo.stockCode, stockInfo.isinCode, stockInfo.name);
 
 
-		var stats = new StockStats(stockCode);
+		var stats = new StatsStock(stockCode);
 		logger.info("stats  {}", stats);
 
 		var range = new Range(12, 0);
