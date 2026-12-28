@@ -21,14 +21,14 @@ public final class DateRange {
 		return (year * WEEK_PER_YEAR) + Math.round(month * WEEK_PER_MONTH);
 	}
 
-	public final int       arrayLength;
-	public final int[]     indexArray;
-	public final Range     range;
+	public final int        arrayLength;
+	public final int[]      indexArray;
+	public final ArrayRange arrayRange;
 
-	public final DateArray dateArray;
-	public final LocalDate firstDate;
-	public final LocalDate lastPlusOneDate;
-	public final Period    period; // YY.MM
+	public final DateArray  dateArray;
+	public final LocalDate  firstDate;
+	public final LocalDate  lastPlusOneDate;
+	public final Period     period; // YY.MM
 
 
 	public DateRange(LocalDate[] dateArray) {
@@ -39,7 +39,7 @@ public final class DateRange {
 		// special case  -  dateArray is empty
 		if (dateArray.length < 14) {
 			indexArray = new int[0];
-			range      = new Range(0, 0);
+			arrayRange = new ArrayRange(0, 0);
 		} else {
 			var lastDate = dateArray[dateArray.length - 1];
 			var lastWeekNumber = -1;
@@ -61,7 +61,7 @@ public final class DateRange {
 			}
 
 			indexArray = list.stream().mapToInt(o -> o).toArray();
-			range = new Range(indexArray[0], indexArray[indexArray.length - 1]);
+			arrayRange = new ArrayRange(indexArray[0], indexArray[indexArray.length - 1]);
 
 //			for(int i = 20; i < 28; i++) {
 //				logger.info("indexArray  {}  {}  {}", i, indexArray[i], dateArray[indexArray[i]]);
@@ -71,7 +71,7 @@ public final class DateRange {
 //			}
 		}
 
-		this.dateArray       = new DateArray(dateArray, range);
+		this.dateArray       = new DateArray(dateArray, arrayRange);
 		this.firstDate       = this.dateArray.getStart();
 		this.lastPlusOneDate = this.dateArray.getStopPlusOne();
 		this.period          = this.dateArray.getPeriod();
@@ -84,7 +84,7 @@ public final class DateRange {
 	}
 
 	public boolean isEmpty() {
-		return range.isEmpty();
+		return arrayRange.isEmpty();
 	}
 
 
@@ -99,7 +99,10 @@ public final class DateRange {
 	}
 
 	// NOTE unit of duration and offset is month
-	public Range getRange(int duration, int offset) {
+	public ArrayRange getArrayRange(Range range) {
+		return getArrayRange(range.duration, range.offset);
+	}
+	public ArrayRange getArrayRange(int duration, int offset) {
 		int nWeek   = toWeek(duration);
 		int nOffset = toWeek(offset);
 
@@ -119,26 +122,23 @@ public final class DateRange {
 		// check against arrayLength
 		Objects.checkFromToIndex(startIndex, stopIndexPlusOne, arrayLength);
 
-		return new Range(startIndex, stopIndexPlusOne, duration);
+		return new ArrayRange(startIndex, stopIndexPlusOne, duration);
 	}
-	public Range getRange() {
-		return range;
+	public ArrayRange getRange() {
+		return arrayRange;
 	}
 
 	// NOTE unit of duration and offset is month
 	public Period getPeriod(int duration, int offset) {
-		var range = getRange(duration, offset);
+		var range = getArrayRange(duration, offset);
 		return getPeriod(range);
 	}
-	public Period getPeriod(Range range) {
+	public Period getPeriod(ArrayRange range) {
 		return dateArray.subArray(range).getPeriod();
 	}
 
-	public DateArray getDateArray(int duration, int offset) {
-		var range = getRange(duration, offset);
-		return getDateArray(range);
-	}
 	public DateArray getDateArray(Range range) {
-		return dateArray.subArray(range);
+		var arrayRange = getArrayRange(range);
+		return dateArray.subArray(arrayRange);
 	}
 }

@@ -10,29 +10,29 @@ import yokwe.util.UnexpectedException;
 public class SubArrayObject<T> implements Iterable<T>{
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
-	public final T[]   array; // array object
-	public final Range range;
+	public final T[]        array; // array object
+	public final ArrayRange arrayRange;
 
-	public SubArrayObject(T[] array, Range range) {
+	public SubArrayObject(T[] array, ArrayRange range) {
 		Objects.requireNonNull(array);
 		Objects.requireNonNull(range);
 		Objects.checkFromToIndex(range.startIndex, range.stopIndexPlusOne, array.length);
 
-		this.array = array;
-		this.range = range;
+		this.array      = array;
+		this.arrayRange = range;
 	}
 
 	public SubArrayObject(T[] array) {
 		Objects.requireNonNull(array);
 
-		this(array, new Range(array));
+		this(array, new ArrayRange(array));
 	}
 
 	public SubArrayObject<T> subArray(int startIndex, int stopIndexPlusOne) {
-		var newRange = range.subRange(startIndex, stopIndexPlusOne);
+		var newRange = arrayRange.subRange(startIndex, stopIndexPlusOne);
 		return new SubArrayObject<T>(array, newRange);
 	}
-	public SubArrayObject<T> subArray(Range range) {
+	public SubArrayObject<T> subArray(ArrayRange range) {
 		return new SubArrayObject<T>(array, range);
 	}
 	public <S> SubArrayObject<T> subArray(SubArrayObject<S> that) {
@@ -45,7 +45,7 @@ public class SubArrayObject<T> implements Iterable<T>{
 			throw new UnexpectedException("Unexpected value");
 		}
 
-		return new SubArrayObject<T>(this.array, that.range);
+		return new SubArrayObject<T>(this.array, that.arrayRange);
 	}
 
 	@Override
@@ -61,15 +61,15 @@ public class SubArrayObject<T> implements Iterable<T>{
 	// access array element
 	//
 	public T getStart() {
-		return array[range.startIndex];
+		return array[arrayRange.startIndex];
 	}
 	public T getStopPlusOne() {
-		return array[range.stopIndexPlusOne];
+		return array[arrayRange.stopIndexPlusOne];
 	}
 
 	// Convert to List<T>
 	public List<T> toList() {
-		return List.of(array).subList(range.startIndex, range.stopIndexPlusOne);
+		return List.of(array).subList(arrayRange.startIndex, arrayRange.stopIndexPlusOne);
 	}
 
 

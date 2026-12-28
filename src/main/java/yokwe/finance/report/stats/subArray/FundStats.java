@@ -1,8 +1,7 @@
 package yokwe.finance.report.stats.subArray;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import yokwe.finance.data.type.DailyValue;
@@ -11,22 +10,71 @@ import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.finance.report.stats.subArray.operator.RSI_Cutler;
 import yokwe.finance.report.stats.subArray.operator.RSI_Wilder;
 import yokwe.finance.stock.jp.StorageStockJP;
+import yokwe.util.UnexpectedException;
 
-public class StatsForFund extends StatsForPriceDiv {
+public class FundStats extends PriceDivStats {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
-	public final SubArray         navArray;
+	private static final Map<String, Integer> SCALE_MAP = StorageStockJP.FundFactor.getList().stream().collect(Collectors.toMap(o -> o.isinCode, o -> o.factor.scale()));
 
-	public StatsForFund(String code, List<FundPrice> fundPriceList, List<DailyValue> divList) {
-		var list = new ArrayList<>(fundPriceList);
+
+	private final SubArray navArray;
+	private final SubArray unitArray;
+
+	public FundStats(String isinCode) {
+		// sanity check
+		var fundInfo = StorageFundJP.FundInfo.getList().stream().filter(o -> o.isinCode.equals(isinCode)).findAny().orElse(null);
+		if (fundInfo == null) {
+			logger.error("Unexpeced isinCode");
+			logger.error("  {}", isinCode);
+			throw new UnexpectedException("Unexpeced isinCode");
+		}
+
+		var fundPriceList = StorageFundJP.FundPrice.getList(isinCode);
+		var divList       = StorageFundJP.FundDiv.getList(isinCode);
+
+		// apply scale if necessary
+		final int scale = SCALE_MAP.containsKey(isinCode) ? SCALE_MAP.get(isinCode) : 0;
+		if (scale != 0) {
+			for(var e: fundPriceList) {
+				e.price = e.price.movePointLeft(scale);
+			}
+			for(var e: divList) {
+				e.value = e.value.movePointLeft(scale);
+			}
+		}
+
 		// add dummy data for stopIndexPlusOne
-		list.add(new FundPrice(list.getLast().date, BigDecimal.ONE.negate(), BigDecimal.ONE.negate()));
+		fundPriceList.add(new FundPrice(fundPriceList.getLast().date.plusDays(1), BigDecimal.ONE.negate(), BigDecimal.ONE.negate()));
 
-		var priceList = list.stream().map(o -> new DailyValue(o.date, o.price)).toList();
-		super(code, priceList, divList);
+		var priceList = fundPriceList.stream().map(o -> new DailyValue(o.date, o.price)).toList();
+		super(isinCode, priceList, divList);
 
-		var navArray = list.stream().mapToDouble(o -> o.nav.doubleValue()).toArray();
-		this.navArray = new SubArray(navArray);
+		var navArray = fundPriceList.stream().mapToDouble(o -> o.nav.doubleValue()).toArray();
+		// NOTE navArray and priceArray must have same range
+		this.navArray = new SubArray(navArray, super.priceArray.arrayRange);
+
+		var unitArray = fundPriceList.stream().mapToDouble(o -> o.nav.doubleValue() / o.price.doubleValue()).toArray();
+		// NOTE unitArray and priceArray must have same range
+		this.unitArray = new SubArray(unitArray, super.priceArray.arrayRange);
+	}
+
+
+	//
+	// navArray
+	//
+	public SubArray navArray(Range range) {
+		var arrayRange = arrayRange(range);
+		return navArray.subArray(arrayRange);
+	}
+
+
+	//
+	// unitArray
+	//
+	public SubArray unitArray(Range range) {
+		var arrayRange = arrayRange(range);
+		return unitArray.subArray(arrayRange);
 	}
 
 
@@ -59,10 +107,10 @@ public class StatsForFund extends StatsForPriceDiv {
 
 //		priceList.removeIf(o -> o.date.isAfter(LocalDate.of(2026, 12, 23)));
 
-		var stats = new StatsForFund(isinCode, priceList, divList);
+		var stats = new FundStats(isinCode);
 		logger.info("stats  {}", stats);
 
-		var range = stats.range(12, 0);
+		var range = new Range(12, 0);
 
 		var dateArray  = stats.dateArray(range);
 		var priceArray = stats.priceArray(range);

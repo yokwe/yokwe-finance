@@ -1,96 +1,28 @@
 package yokwe.finance.report.stats.subArray;
 
-import java.util.Objects;
-import java.util.PrimitiveIterator;
-import java.util.stream.IntStream;
-
 import yokwe.util.UnexpectedException;
 
-public final class Range implements Iterable<Integer> {
+public final class Range {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
-	public final int startIndex;
-	public final int stopIndexPlusOne;
-	public final int length;
-	public final int duration;
+	final int duration;
+	final int offset;
 
-	public Range(int startIndex, int stopIndexPlusOne, int duration) {
+	public Range(int duration, int offset) {
 		// sanity check
-		if (startIndex < 0 || stopIndexPlusOne < 0 || stopIndexPlusOne < startIndex) {
+		if (duration < 0 || offset < 0) {
 			logger.error("Unexpected value");
-			logger.error("  {}", startIndex);
-			logger.error("  {}", stopIndexPlusOne);
+			logger.error("  {}", duration);
+			logger.error("  {}", offset);
 			throw new UnexpectedException("Unexpected value");
 		}
 
-		this.startIndex       = startIndex;
-		this.stopIndexPlusOne = stopIndexPlusOne;
-		this.length           = stopIndexPlusOne - startIndex;
-		this.duration         = duration;
-	}
-	public Range(int startIndex, int stopIndexPlusOne) {
-		this(startIndex, stopIndexPlusOne, -1);
-	}
-	public Range(double[] array) {
-		Objects.nonNull(array);
-		this(0, array.length);
-	}
-	public <T> Range(T[] array) {
-		Objects.nonNull(array);
-		this(0, array.length);
+		this.duration = duration;
+		this.offset   = offset;
 	}
 
 	@Override
 	public String toString() {
-		return "{%d  %d}".formatted(startIndex, stopIndexPlusOne);
-	}
-
-	@Override
-	public boolean equals(Object object) {
-		if (object != null && object instanceof Range) {
-			var that = (Range)object;
-			return this.startIndex == that.startIndex && this.stopIndexPlusOne == that.stopIndexPlusOne;
-		} else {
-			return false;
-		}
-	}
-
-	public boolean isEmpty() {
-		return length == 0;
-	}
-
-	//
-	// Implements Iterable<Integer>
-	//
-
-	@Override
-	public PrimitiveIterator.OfInt iterator() {
-		return toIntStream().iterator();
-	}
-
-	//
-	// Convert to IntStream
-	//
-	public IntStream toIntStream() {
-		return IntStream.range(startIndex, stopIndexPlusOne);
-	}
-
-
-	public Range subRange(int startIndex_, int stopIndexPlusOne_) {
-		var offset = this.startIndex;
-		var newStartIndex       = offset + startIndex_;
-		var newStopIndexPlusOne = offset + stopIndexPlusOne_;
-
-		// sanity check
-		if (newStartIndex < startIndex || stopIndexPlusOne < newStopIndexPlusOne || newStopIndexPlusOne < newStartIndex) {
-			logger.error("Unexpected value");
-			logger.error("  {}", startIndex);
-			logger.error("  {}", stopIndexPlusOne);
-			logger.error("  {}", startIndex_);
-			logger.error("  {}", stopIndexPlusOne_);
-			throw new UnexpectedException("Unexpected value");
-		}
-
-		return new Range(newStartIndex, newStopIndexPlusOne);
+		return "{%d  %d}".formatted(duration, offset);
 	}
 }

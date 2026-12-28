@@ -1,31 +1,54 @@
 package yokwe.finance.report.stats.subArray;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 
 import yokwe.finance.data.type.DailyValue;
 import yokwe.finance.data.type.StockPrice;
 import yokwe.finance.report.stats.subArray.operator.RSI_Cutler;
 import yokwe.finance.report.stats.subArray.operator.RSI_Wilder;
 import yokwe.finance.stock.jp.StorageStockJP;
+import yokwe.util.UnexpectedException;
 
-public class StatsForStock extends StatsForPriceDiv {
+public class StockStats extends PriceDivStats {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
-	public final SubArray         volArray;
+	private final SubArray volArray;
 
-	public StatsForStock(String code, List<StockPrice> stockPriceList, List<DailyValue> divList) {
-		var list = new ArrayList<>(stockPriceList);
+	public StockStats(String stockCode) {
+		// sanity check
+		var stockInfo = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).findAny().orElse(null);
+		if (stockInfo == null) {
+			logger.error("Unexpeced stockCode");
+			logger.error("  {}", stockCode);
+			throw new UnexpectedException("Unexpeced stockCode");
+		}
+
+		var stockPriceList = StorageStockJP.StockPrice.getList(stockCode);
+		var divList        = StorageStockJP.StockDiv.getList(stockCode);
+
 		// add dummy data for stopIndexPlusOne
-		list.add(new StockPrice(list.getLast().date, BigDecimal.ONE.negate(), -1));
+		stockPriceList.add(new StockPrice(stockPriceList.getLast().date.plusDays(1), BigDecimal.ONE.negate(), -1));
 
-		var priceList = list.stream().map(o -> new DailyValue(o.date, o.price)).toList();
-		super(code, priceList, divList);
+		var priceList = stockPriceList.stream().map(o -> new DailyValue(o.date, o.price)).toList();
+		super(stockCode, priceList, divList);
 
-		var volArray = list.stream().mapToDouble(o -> (double)o.volume).toArray();
-		this.volArray = new SubArray(volArray);
+		var volArray = stockPriceList.stream().mapToDouble(o -> (double)o.volume).toArray();
+		// NOTE volArray and priceArray must have same range
+		this.volArray = new SubArray(volArray, this.priceArray.arrayRange);
 	}
+
+
+	//
+	// volArray
+	//
+	public SubArray volArray(Range range) {
+		var arrayRange = arrayRange(range);
+		return volArray.subArray(arrayRange);
+	}
+	public SubArray volArray(ArrayRange arrayRange) {
+		return volArray.subArray(arrayRange);
+	}
+
 
 
 	public static void main(String[] args) {
@@ -39,15 +62,11 @@ public class StatsForStock extends StatsForPriceDiv {
 		var stockInfo = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).findAny().get();
 		logger.info("{}  {}  {}", stockInfo.stockCode, stockInfo.isinCode, stockInfo.name);
 
-		var priceList = StorageStockJP.StockPrice.getList(stockCode);
-		var divList   = StorageStockJP.StockDiv.getList(stockCode);
 
-//		priceList.removeIf(o -> o.date.isAfter(LocalDate.of(2026, 12, 23)));
-
-		var stats = new StatsForStock(stockCode, priceList, divList);
+		var stats = new StockStats(stockCode);
 		logger.info("stats  {}", stats);
 
-		var range = stats.range(12, 0);
+		var range = new Range(12, 0);
 
 		var dateArray  = stats.dateArray(range);
 		var priceArray = stats.priceArray(range);

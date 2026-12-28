@@ -15,26 +15,33 @@ import yokwe.util.UnexpectedException;
 public final class SubArray implements Iterable<Double> {
 	static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
-	public final double[] array; // array object
-	public final Range    range;
+	public final double[]   array; // array object
+	public final ArrayRange arrayRange;
 
-	public SubArray(double[] array, Range range) {
+	public SubArray(double[] array, ArrayRange range) {
 		Objects.requireNonNull(array);
 		Objects.requireNonNull(range);
-		Objects.checkFromToIndex(range.startIndex, range.stopIndexPlusOne, array.length);
+
+		if (range.startIndex < 0 || range.stopIndexPlusOne < 0 || range.stopIndexPlusOne < range.startIndex || array.length <= range.stopIndexPlusOne) {
+			logger.error("Unepxpected value");
+			logger.error("  {}", array.length);
+			logger.error("  {}", range.startIndex);
+			logger.error("  {}", range.stopIndexPlusOne);
+			throw new UnexpectedException("Unepxpected value");
+		}
 
 		this.array = array;
-		this.range = range;
+		this.arrayRange = range;
 	}
 
 	public SubArray(double[] array) {
 		Objects.requireNonNull(array);
 
-		this(array, new Range(array));
+		this(array, new ArrayRange(array));
 	}
 
 	public SubArray subArray(int startIndex, int stopIndexPlusOne) {
-		var newRange = range.subRange(startIndex, stopIndexPlusOne);
+		var newRange = arrayRange.subRange(startIndex, stopIndexPlusOne);
 		return new SubArray(array, newRange);
 	}
 
@@ -48,7 +55,7 @@ public final class SubArray implements Iterable<Double> {
 			throw new UnexpectedException("Unexpected value");
 		}
 
-		return new SubArray(this.array, that.range);
+		return new SubArray(this.array, that.arrayRange);
 	}
 	public <T> SubArray subArray(SubArrayObject<T> that) {
 		Objects.requireNonNull(that);
@@ -60,16 +67,16 @@ public final class SubArray implements Iterable<Double> {
 			throw new UnexpectedException("Unexpected value");
 		}
 
-		return new SubArray(this.array, that.range);
+		return new SubArray(this.array, that.arrayRange);
 	}
 
-	public SubArray subArray(Range range) {
+	public SubArray subArray(ArrayRange range) {
 		return new SubArray(array, range);
 	}
 
 	@Override
 	public String toString() {
-		return "{{%d .. %d}  [%s .. %s)}".formatted(range.startIndex, range.stopIndexPlusOne, getStart(), getStopPlusOne());
+		return "{{%d .. %d}  [%s .. %s)}".formatted(arrayRange.startIndex, arrayRange.stopIndexPlusOne, getStart(), getStopPlusOne());
 	}
 
 	public String toStringArray() {
@@ -82,10 +89,10 @@ public final class SubArray implements Iterable<Double> {
 	// access array element
 	//
 	public double getStart() {
-		return array[range.startIndex];
+		return array[arrayRange.startIndex];
 	}
 	public double getStopPlusOne() {
-		return array[range.stopIndexPlusOne];
+		return array[arrayRange.stopIndexPlusOne];
 	}
 
 
@@ -95,7 +102,7 @@ public final class SubArray implements Iterable<Double> {
 
 	@Override
 	public PrimitiveIterator.OfDouble iterator() {
-		return new IteratorOfDouble(array, range.iterator());
+		return new IteratorOfDouble(array, arrayRange.iterator());
 	}
 	private static class IteratorOfDouble implements PrimitiveIterator.OfDouble {
 		double[]                array;
@@ -122,7 +129,7 @@ public final class SubArray implements Iterable<Double> {
 	// Convert to DoubleStream
 	//
 	public DoubleStream toDoubleStream() {
-		return Arrays.stream(array, range.startIndex, range.stopIndexPlusOne);
+		return Arrays.stream(array, arrayRange.startIndex, arrayRange.stopIndexPlusOne);
 	}
 
 
@@ -133,7 +140,7 @@ public final class SubArray implements Iterable<Double> {
 	public double reduce(ReduceOperator operator) {
 		Objects.requireNonNull(operator);
 
-		for(var i: range) {
+		for(var i: arrayRange) {
 			operator.accept(array[i]);
 		}
 		return operator.getAsDouble();
@@ -151,7 +158,7 @@ public final class SubArray implements Iterable<Double> {
 		Objects.requireNonNull(operator);
 
 		var ret = Double.NaN;
-		for(var i: range) {
+		for(var i: arrayRange) {
 			ret = operator.applyAsDouble(array[i]);
 		}
 		return ret;
@@ -160,14 +167,14 @@ public final class SubArray implements Iterable<Double> {
 		Objects.requireNonNull(operator);
 		Objects.requireNonNull(left);
 		Objects.requireNonNull(right);
-		if (!left.range.equals(right.range)) {
+		if (!left.arrayRange.equals(right.arrayRange)) {
 			logger.error("range not equals");
-			logger.error("  left   {}", left.range);
-			logger.error("  right  {}", right.range);
+			logger.error("  left   {}", left.arrayRange);
+			logger.error("  right  {}", right.arrayRange);
 			throw new UnexpectedException("range not equals");
 		}
 
-		for(var i: left.range) {
+		for(var i: left.arrayRange) {
 			operator.accept(left.array[i], right.array[i]);
 		}
 		return operator.getAsDouble();
@@ -176,7 +183,7 @@ public final class SubArray implements Iterable<Double> {
 	public double[] map(MapOperator operator) {
 		Objects.requireNonNull(operator);
 
-		var ret = new double[range.length];
+		var ret = new double[arrayRange.length];
 		var i = 0;
 		for(var e: array) {
 			ret[i++] = operator.applyAsDouble(e);
@@ -187,16 +194,16 @@ public final class SubArray implements Iterable<Double> {
 		Objects.requireNonNull(operator);
 		Objects.requireNonNull(left);
 		Objects.requireNonNull(right);
-		if (!left.range.equals(right.range)) {
+		if (!left.arrayRange.equals(right.arrayRange)) {
 			logger.error("range not equals");
-			logger.error("  left   {}", left.range);
-			logger.error("  right  {}", right.range);
+			logger.error("  left   {}", left.arrayRange);
+			logger.error("  right  {}", right.arrayRange);
 			throw new UnexpectedException("range not equals");
 		}
 
-		var ret = new double[left.range.length];
+		var ret = new double[left.arrayRange.length];
 		var j = 0;
-		for(var i: left.range) {
+		for(var i: left.arrayRange) {
 			ret[j++] = operator.applyAsDouble(left.array[i], right.array[i]);
 		}
 		return ret;

@@ -6,7 +6,7 @@ import java.time.Period;
 public class DateArray extends SubArrayObject<LocalDate> {
 //	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
-	public DateArray(LocalDate[] array, Range range) {
+	public DateArray(LocalDate[] array, ArrayRange range) {
 		super(array, range);
 	}
 	public DateArray(LocalDate[] array) {
@@ -15,20 +15,20 @@ public class DateArray extends SubArrayObject<LocalDate> {
 
 	@Override
 	public DateArray subArray(int startIndex, int stopIndexPlusOne) {
-		var newRange = range.subRange(startIndex, stopIndexPlusOne);
+		var newRange = arrayRange.subRange(startIndex, stopIndexPlusOne);
 		return new DateArray(array, newRange);
 	}
 
 	@Override
-	public DateArray subArray(Range range) {
+	public DateArray subArray(ArrayRange range) {
 		return new DateArray(array, range);
 	}
 
 	@Override
 	public String toString() {
-		if (range.duration != -1) {
-			var year  = range.duration / 12;
-			var month = range.duration % 12;
+		if (arrayRange.duration != -1) {
+			var year  = arrayRange.duration / 12;
+			var month = arrayRange.duration % 12;
 			return "{%d.%02d# %s}".formatted(year, month, super.toString());
 		} else {
 			var period = getPeriod();
@@ -40,8 +40,8 @@ public class DateArray extends SubArrayObject<LocalDate> {
 	}
 
 	public Period getPeriod() {
-		var dateA = array[range.startIndex];
-		var dateB = array[range.stopIndexPlusOne];
+		var dateA = array[arrayRange.startIndex];
+		var dateB = array[arrayRange.stopIndexPlusOne];
 		return Period.between(dateA, dateB);
 	}
 

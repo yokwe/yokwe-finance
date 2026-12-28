@@ -30,7 +30,7 @@ public final class Stats {
 		return operator.getAsInt();
 	}
 	public static int count(DateArray array) {
-		return array.range.length;
+		return array.arrayRange.length;
 	}
 
 	public static Covariance covariance(SubArray left, SubArray right) {
