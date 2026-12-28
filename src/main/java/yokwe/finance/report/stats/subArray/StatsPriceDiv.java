@@ -82,10 +82,19 @@ public class StatsPriceDiv {
 	// divCount
 	//
 	public int divCount(Range range) {
-		var arrayRange = arrayRange(range);
-		var subArray   = dateRange.dateArray.subArray(arrayRange);
-		var fromDate   = subArray.getStart().minusDays(7);
-		var toDate     = subArray.getStopPlusOne();
+		LocalDate fromDate;
+		LocalDate toDate;
+
+		if (contans(range)) {
+			var arrayRange = arrayRange(range);
+			var subArray   = dateRange.dateArray.subArray(arrayRange);
+
+			fromDate = subArray.getStart().minusDays(7);
+			toDate   = subArray.getStopPlusOne();
+		} else {
+			fromDate = dateRange.firstDate;
+			toDate   = dateRange.lastPlusOneDate;
+		}
 
 		return (int)divList.stream().filter(o -> between(o.date, fromDate, toDate)).count();
 	}
@@ -94,10 +103,19 @@ public class StatsPriceDiv {
 	// divRange
 	//
 	public BigDecimal divValue(Range range) {
-		var arrayRange = arrayRange(range);
-		var subArray   = dateRange.dateArray.subArray(arrayRange);
-		var fromDate   = subArray.getStart().minusDays(7);
-		var toDate     = subArray.getStopPlusOne();
+		LocalDate fromDate;
+		LocalDate toDate;
+
+		if (contans(range)) {
+			var arrayRange = arrayRange(range);
+			var subArray   = dateRange.dateArray.subArray(arrayRange);
+
+			fromDate = subArray.getStart().minusDays(7);
+			toDate   = subArray.getStopPlusOne();
+		} else {
+			fromDate = dateRange.firstDate;
+			toDate   = dateRange.lastPlusOneDate;
+		}
 
 		var sum = divList.stream().filter(o -> between(o.date, fromDate, toDate)).map(o -> o.value).reduce(BigDecimal.ZERO, BigDecimal::add);
 		return sum;
