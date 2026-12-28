@@ -1,6 +1,8 @@
 package yokwe.finance.report.stats.subArray;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import yokwe.finance.data.type.DailyValue;
 import yokwe.finance.data.type.StockPrice;
@@ -14,7 +16,7 @@ public class StatsStock extends StatsPriceDiv {
 
 	private final SubArray volArray;
 
-	public StatsStock(String stockCode) {
+	public StatsStock(String stockCode, List<StockPrice> stockPriceList_, List<DailyValue> stockDivList) {
 		// sanity check
 		var stockInfo = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).findAny().orElse(null);
 		if (stockInfo == null) {
@@ -23,18 +25,18 @@ public class StatsStock extends StatsPriceDiv {
 			throw new UnexpectedException("Unexpeced stockCode");
 		}
 
-		var stockPriceList = StorageStockJP.StockPrice.getList(stockCode);
-		var divList        = StorageStockJP.StockDiv.getList(stockCode);
+		var stockPriceList = stockPriceList_.stream().collect(Collectors.toList());
 
 		// add dummy data for stopIndexPlusOne
 		stockPriceList.add(new StockPrice(stockPriceList.getLast().date.plusDays(1), BigDecimal.ONE.negate(), -1));
 
 		var priceList = stockPriceList.stream().map(o -> new DailyValue(o.date, o.price)).toList();
-		super(stockCode, priceList, divList);
+		var volArray  = stockPriceList.stream().mapToDouble(o -> (double)o.volume).toArray();
 
-		var volArray = stockPriceList.stream().mapToDouble(o -> (double)o.volume).toArray();
+		super(stockCode, priceList, stockDivList);
+
 		// NOTE volArray and priceArray must have same range
-		this.volArray = new SubArray(volArray, this.priceArray.arrayRange);
+		this.volArray = new SubArray(volArray, this.priceArray);
 	}
 
 
@@ -58,8 +60,10 @@ public class StatsStock extends StatsPriceDiv {
 		var stockInfo = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).findAny().get();
 		logger.info("{}  {}  {}", stockInfo.stockCode, stockInfo.isinCode, stockInfo.name);
 
+		var stockPriceList = StorageStockJP.StockPrice.getList(stockCode);
+		var stockDivList   = StorageStockJP.StockDiv.getList(stockCode);
 
-		var stats = new StatsStock(stockCode);
+		var stats = new StatsStock(stockCode, stockPriceList, stockDivList);
 		logger.info("stats  {}", stats);
 
 		var range = new Range(12, 0);

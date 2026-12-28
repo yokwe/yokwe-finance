@@ -2,6 +2,7 @@ package yokwe.finance.report.stats.subArray;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,12 +29,12 @@ public class StatsPriceDiv {
 		var priceArray  = priceList.stream().mapToDouble(o -> o.value.doubleValue()).toArray();
 
 		this.dateRange  = new DateRange(dateArray);
-		this.priceArray = new SubArray(priceArray, dateRange.arrayRange);
+		this.priceArray = new SubArray(priceArray, dateRange);
 		this.divList    = divList;
 
 		var divMap     = this.divList.stream().collect(Collectors.toMap(o -> o.date, o -> o.value));
 		var divArray   = Arrays.asList(dateArray).stream().mapToDouble(o -> divMap.containsKey(o) ? divMap.get(o).doubleValue() : 0).toArray();
-		this.divArray  = new SubArray(divArray, dateRange.arrayRange);
+		this.divArray  = new SubArray(divArray, dateRange);
 	}
 
 	@Override
@@ -43,6 +44,10 @@ public class StatsPriceDiv {
 
 	public String code() {
 		return code;
+	}
+
+	public boolean contans(Range range) {
+		return dateRange.contains(range);
 	}
 
 	public DateRange dateRange() {
@@ -55,6 +60,10 @@ public class StatsPriceDiv {
 
 	public ArrayRange arrayRange(Range range) {
 		return dateRange.getArrayRange(range);
+	}
+
+	public Period period() {
+		return dateRange.period;
 	}
 
 	//
@@ -89,14 +98,14 @@ public class StatsPriceDiv {
 	//
 	// divRange
 	//
-	public double divValue(Range range) {
+	public BigDecimal divValue(Range range) {
 		var arrayRange = arrayRange(range);
 		var subArray   = dateRange.dateArray.subArray(arrayRange);
 		var fromDate   = subArray.getStart().minusDays(7);
 		var toDate     = subArray.getStopPlusOne();
 
 		var sum = divList.stream().filter(o -> between(o.date, fromDate, toDate)).map(o -> o.value).reduce(BigDecimal.ZERO, BigDecimal::add);
-		return sum.doubleValue();
+		return sum;
 	}
 	private static final boolean between(LocalDate date, LocalDate fromDate, LocalDate toDate) { // fromDate is inclusive toDate is exclusive
 		return !date.isBefore(fromDate) && date.isBefore(toDate);

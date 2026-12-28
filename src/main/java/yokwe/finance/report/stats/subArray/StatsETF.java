@@ -1,5 +1,12 @@
 package yokwe.finance.report.stats.subArray;
 
+import java.math.BigDecimal;
+import java.util.List;
+
+import yokwe.finance.data.type.DailyValue;
+import yokwe.finance.data.type.FundPrice;
+import yokwe.finance.data.type.StockPrice;
+import yokwe.finance.fund.jp.StorageFundJP;
 import yokwe.finance.report.stats.subArray.operator.RSI_Cutler;
 import yokwe.finance.report.stats.subArray.operator.RSI_Wilder;
 import yokwe.finance.stock.jp.StorageStockJP;
@@ -8,10 +15,10 @@ import yokwe.util.UnexpectedException;
 public class StatsETF {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
-	private final StatsStock statsStock;
-	private final StatsFund  statsFund;
+	public final StatsStock statsStock;
+	public final StatsFund  statsFund;
 
-	public StatsETF(String stockCode) {
+	public StatsETF(String stockCode, List<StockPrice> stockPriceList, List<DailyValue> stockDivList, List<FundPrice> fundPriceList, List<DailyValue> fundDivList) {
 		// sanity check
 		var stockInfo = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).findAny().orElse(null);
 		if (stockInfo == null || !stockInfo.type.isETF()) {
@@ -21,8 +28,8 @@ public class StatsETF {
 		}
 		var isinCode = stockInfo.isinCode;
 
-		this.statsStock = new StatsStock(stockCode);
-		this.statsFund  = new StatsFund(isinCode);
+		this.statsStock = new StatsStock(stockCode, stockPriceList, stockDivList);
+		this.statsFund  = new StatsFund(isinCode, fundPriceList, fundDivList);
 	}
 
 	@Override
@@ -39,6 +46,21 @@ public class StatsETF {
 	}
 	public String isinCode() {
 		return statsFund.code;
+	}
+
+	public boolean contains(Range range) {
+		return statsFund.contans(range);
+	}
+
+
+	//
+	// return data period as month
+	//
+	public int fundPeriod() {
+		return (int)statsFund.period().toTotalMonths();
+	}
+	public int stockPeriod() {
+		return (int)statsStock.period().toTotalMonths();
 	}
 
 
@@ -67,7 +89,7 @@ public class StatsETF {
 	public int divCount(Range range) {
 		return statsFund.divCount(range);
 	}
-	public double divValue(Range range) {
+	public BigDecimal divValue(Range range) {
 		return statsFund.divValue(range);
 	}
 
@@ -108,7 +130,15 @@ public class StatsETF {
 		var stockInfo = StorageStockJP.StockInfoJP.getList().stream().filter(o -> o.stockCode.equals(stockCode)).findAny().get();
 		logger.info("{}  {}  {}", stockInfo.stockCode, stockInfo.isinCode, stockInfo.name);
 
-		var stats = new StatsETF(stockCode);
+		var isinCode = stockInfo.isinCode;
+
+		var stockPriceList = StorageStockJP.StockPrice.getList(stockCode);
+		var stockDivList   = StorageStockJP.StockDiv.getList(stockCode);
+		var fundPriceList  = StorageFundJP.FundPrice.getList(isinCode);
+		var fundDivList    = StorageFundJP.FundDiv.getList(isinCode);
+
+
+		var stats = new StatsETF(stockCode, stockPriceList, stockDivList, fundPriceList, fundDivList);
 
 		logger.info("stats  {}", stats);
 

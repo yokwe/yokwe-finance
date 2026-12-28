@@ -28,7 +28,7 @@ public final class DateRange {
 	public final DateArray  dateArray;
 	public final LocalDate  firstDate;
 	public final LocalDate  lastPlusOneDate;
-	public final Period     period; // YY.MM
+	public final Period     period; // whole
 
 
 	public DateRange(LocalDate[] dateArray) {
@@ -95,6 +95,7 @@ public final class DateRange {
 
 		var startPos = nOffset;
 		var stopPos  = nOffset + nWeek;
+
 		return 0 <= startPos && stopPos < indexArray.length && startPos <= stopPos;
 	}
 
@@ -107,6 +108,7 @@ public final class DateRange {
 			logger.error("  range    {}", range);
 			logger.error("  nWeek    {}", nWeek);
 			logger.error("  nOffset  {}", nOffset);
+			logger.error("  length   {}", indexArray.length);
 			throw new UnexpectedException("out of range");
 		}
 

@@ -1,6 +1,7 @@
 package yokwe.finance.report.stats.subArray;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -21,7 +22,7 @@ public class StatsFund extends StatsPriceDiv {
 	private final SubArray navArray;
 	private final SubArray unitArray;
 
-	public StatsFund(String isinCode) {
+	public StatsFund(String isinCode, List<FundPrice> fundPriceList_, List<DailyValue> fundDivList_) {
 		// sanity check
 		var fundInfo = StorageFundJP.FundInfo.getList().stream().filter(o -> o.isinCode.equals(isinCode)).findAny().orElse(null);
 		if (fundInfo == null) {
@@ -30,8 +31,8 @@ public class StatsFund extends StatsPriceDiv {
 			throw new UnexpectedException("Unexpeced isinCode");
 		}
 
-		var fundPriceList = StorageFundJP.FundPrice.getList(isinCode);
-		var divList       = StorageFundJP.FundDiv.getList(isinCode);
+		var fundPriceList = fundPriceList_.stream().collect(Collectors.toList());
+		var fundDivList   = fundDivList_.stream().collect(Collectors.toList());
 
 		// apply scale if necessary
 		final int scale = SCALE_MAP.containsKey(isinCode) ? SCALE_MAP.get(isinCode) : 0;
@@ -39,7 +40,7 @@ public class StatsFund extends StatsPriceDiv {
 			for(var e: fundPriceList) {
 				e.price = e.price.movePointLeft(scale);
 			}
-			for(var e: divList) {
+			for(var e: fundDivList) {
 				e.value = e.value.movePointLeft(scale);
 			}
 		}
@@ -48,15 +49,15 @@ public class StatsFund extends StatsPriceDiv {
 		fundPriceList.add(new FundPrice(fundPriceList.getLast().date.plusDays(1), BigDecimal.ONE.negate(), BigDecimal.ONE.negate()));
 
 		var priceList = fundPriceList.stream().map(o -> new DailyValue(o.date, o.price)).toList();
-		super(isinCode, priceList, divList);
+		super(isinCode, priceList, fundDivList);
 
-		var navArray = fundPriceList.stream().mapToDouble(o -> o.nav.doubleValue()).toArray();
-		// NOTE navArray and priceArray must have same range
-		this.navArray = new SubArray(navArray, super.priceArray.arrayRange);
-
+		var navArray  = fundPriceList.stream().mapToDouble(o -> o.nav.doubleValue()).toArray();
 		var unitArray = fundPriceList.stream().mapToDouble(o -> o.nav.doubleValue() / o.price.doubleValue()).toArray();
+
+		// NOTE navArray and priceArray must have same range
+		this.navArray  = new SubArray(navArray, super.priceArray);
 		// NOTE unitArray and priceArray must have same range
-		this.unitArray = new SubArray(unitArray, super.priceArray.arrayRange);
+		this.unitArray = new SubArray(unitArray, super.priceArray);
 	}
 
 
@@ -108,7 +109,7 @@ public class StatsFund extends StatsPriceDiv {
 
 //		priceList.removeIf(o -> o.date.isAfter(LocalDate.of(2026, 12, 23)));
 
-		var stats = new StatsFund(isinCode);
+		var stats = new StatsFund(isinCode, priceList, divList);
 		logger.info("stats  {}", stats);
 
 		var range = new Range(12, 0);

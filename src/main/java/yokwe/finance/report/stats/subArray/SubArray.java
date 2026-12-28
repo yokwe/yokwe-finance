@@ -18,20 +18,26 @@ public final class SubArray implements Iterable<Double> {
 	public final double[]   array; // array object
 	public final ArrayRange arrayRange;
 
-	public SubArray(double[] array, ArrayRange range) {
+	public SubArray(double[] array, SubArray that) {
+		this(array, that.arrayRange);
+	}
+	public SubArray(double[] array, DateRange that) {
+		this(array, that.arrayRange);
+	}
+	private SubArray(double[] array, ArrayRange arrayRange) {
 		Objects.requireNonNull(array);
-		Objects.requireNonNull(range);
+		Objects.requireNonNull(arrayRange);
 
-		if (range.startIndex < 0 || range.stopIndexPlusOne < 0 || range.stopIndexPlusOne < range.startIndex || array.length <= range.stopIndexPlusOne) {
+		if (arrayRange.startIndex < 0 || arrayRange.stopIndexPlusOne < 0 || arrayRange.stopIndexPlusOne < arrayRange.startIndex || array.length <= arrayRange.stopIndexPlusOne) {
 			logger.error("Unepxpected value");
 			logger.error("  {}", array.length);
-			logger.error("  {}", range.startIndex);
-			logger.error("  {}", range.stopIndexPlusOne);
+			logger.error("  {}", arrayRange.startIndex);
+			logger.error("  {}", arrayRange.stopIndexPlusOne);
 			throw new UnexpectedException("Unepxpected value");
 		}
 
-		this.array = array;
-		this.arrayRange = range;
+		this.array      = array;
+		this.arrayRange = arrayRange;
 	}
 
 	public SubArray(double[] array) {

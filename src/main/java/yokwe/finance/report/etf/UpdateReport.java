@@ -16,6 +16,8 @@ import yokwe.finance.data.analysis.StorageAnalysis;
 import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.moneybu.StorageMoneybu;
 import yokwe.finance.fund.jp.StorageFundJP;
+import yokwe.finance.report.stats.subArray.Range;
+import yokwe.finance.report.stats.subArray.StatsETF;
 import yokwe.finance.stock.jp.StorageStockJP;
 import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
@@ -67,11 +69,16 @@ public class UpdateReport extends UpdateBase {
 		logger.info("marketMaker  {}", marketMakerMap.size());
 		logger.info("moneybu      {}", moneybuMap.size());
 
-		var fundInfoList = fundInfoMap.values().stream().collect(Collectors.toList());
+		var fundInfoList = StorageFundJP.FundInfo.getList();
+		logger.info("fundInfoList {}", fundInfoList.size());
+		fundInfoList.removeIf(o -> o.stockCode.isEmpty());
 		logger.info("fundInfoList {}", fundInfoList.size());
 
 		var list = new ArrayList<ReportForm>(fundInfoList.size());
 
+		var range = new Range(12, 0);
+
+		int count  = 0;
 		int countA = 0;
 		int countB = 0;
 		int countC = 0;
@@ -80,20 +87,37 @@ public class UpdateReport extends UpdateBase {
 		for(var fundInfo: fundInfoList) {
 			var stockCode = fundInfo.stockCode;
 			var isinCode  = fundInfo.isinCode;
+			var name      = fundInfo.name;
+
+			if ((++count % 50) == 1) {
+				logger.info("{} / {}  {}", count, fundInfoList.size(), isinCode);
+			} else {
+//				logger.info("{} / {}  {}", count, fundInfoList.size(), isinCode);
+			}
+
 
 			var stockPriceList = StorageStockJP.StockPrice.getList(stockCode);
+			var stockDivList   = StorageStockJP.StockDiv.getList(stockCode);
 			var fundPriceList  = StorageFundJP.FundPrice.getList(isinCode);
-			var divList        = StorageStockJP.StockDiv.getList(stockCode);
+			var fundDivList    = StorageFundJP.FundDiv.getList(isinCode);
 
-			var lastStockPrice = stockPriceList.getLast();
-			var lastFundPrice  = fundPriceList.getLast();
+//			if (stockPriceList.size() < 14) {
+//				logger.warn("stockPriceList is too small  {}", stockPriceList.size());
+//				continue;
+//			}
+//			if (fundPriceList.size() < 14) {
+//				logger.warn("fundPriceList  is too small  {}", fundPriceList.size());
+//				continue;
+//			}
 
 			var stockInfo = stockInfoMap.get(stockCode);
 			if (stockInfo == null) {
-				logger.error("unexpected stockCode");
-				logger.error("  {}!", stockCode);
-				throw new UnexpectedException("unexpected stockCode");
+				throw new UnexpectedException("Unexpected");
 			}
+
+
+			var lastStockPrice = stockPriceList.getLast();
+			var lastFundPrice  = fundPriceList.getLast();
 
 			var marketMaker = marketMakerMap.get(stockCode);
 			if (marketMaker == null) {
@@ -107,6 +131,13 @@ public class UpdateReport extends UpdateBase {
 				logger.error("unexpected stockCode");
 				logger.error("  {}!", stockCode);
 				throw new UnexpectedException("unexpected stockCode");
+			}
+
+
+			var stats = new StatsETF(stockCode, stockPriceList, stockDivList, fundPriceList, fundDivList);
+			if (!stats.contains(range)) {
+				logger.warn("not contains  {}  {}  {}  {}  {}", stockCode, range, stats.fundPeriod(), stats.stockPeriod(), name);
+				continue;
 			}
 
 			{
@@ -138,8 +169,12 @@ public class UpdateReport extends UpdateBase {
 			form.mm        = marketMaker.type.toString();
 			form.inav      = moneybu.inav ? "1" : "0";
 
-			form.divc           = fundInfo.divFreq;
-			form.divList        = divList.size();
+			var divFreq    = fundInfo.divFreq;
+			var divCount   = stats.divCount(range);
+			var divValue   = stats.divValue(range);
+
+			form.divc      = divFreq;
+			form.divList   = divCount;
 
 			if (moneybu.hasDivYield()) {
 				countA++;
@@ -148,41 +183,31 @@ public class UpdateReport extends UpdateBase {
 			} else {
 				form.divYield = BigDecimal.ONE.negate();
 
-				var divListSize = divList.size();
-				if (divListSize == 0) {
+				if (form.divList == 0) {
 					countB++;
 					// no dividend
-				} else if (divListSize < form.divc) {
+				} else if (form.divList < form.divc) {
 					countC++;
 					// less than one year dividend
-					var divValue = BigDecimal.ZERO;
-					for(var i = 0; i < divListSize; i++) {
-						divValue = divValue.add(divList.get(i).value);
-					}
 					// convert to one year divValue
-					var numerator   = divValue.multiply(BigDecimal.valueOf(form.divc));
-					var denominator = lastStockPrice.price.multiply(BigDecimal.valueOf(divListSize));
+					var numerator   = divValue.multiply(BigDecimal.valueOf(divFreq));
+					var denominator = lastStockPrice.price.multiply(BigDecimal.valueOf(divCount));
 
 					form.divYield = numerator.divide(denominator, 4, RoundingMode.HALF_EVEN);
 //					logger.info("CC  {}  {}  {}  {}", stockCode, divValue.toPlainString(), lastPrice.close, info.divYield.toPlainString());
 				} else {
 					countD++;
 					// more than one year dividend
-					var divValue = BigDecimal.ZERO;
-					for(var i = 0; i < form.divc; i++) {
-						var n = divListSize - form.divc;
-						divValue = divValue.add(divList.get(n).value);
-					}
 
 					form.divYield = divValue.divide(lastStockPrice.price, 4, RoundingMode.HALF_EVEN);
 //					logger.info("DD  {}  {}  {}  {}", stockCode, divValue.toPlainString(), lastPrice.close, info.divYield.toPlainString());
 				}
 			}
 
-			if (divList.isEmpty()) {
+			if (stockDivList.isEmpty()) {
 				form.divYieldLast = BigDecimal.ONE.negate();
 			} else {
-				form.divYieldLast = divList.getLast().value.multiply(BigDecimal.valueOf(form.divc)).divide(lastStockPrice.price, 4, RoundingMode.HALF_EVEN);
+				form.divYieldLast = stockDivList.getLast().value.multiply(BigDecimal.valueOf(form.divc)).divide(lastStockPrice.price, 4, RoundingMode.HALF_EVEN);
 			}
 
 			list.add(form);

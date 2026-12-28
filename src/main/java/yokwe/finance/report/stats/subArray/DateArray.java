@@ -40,9 +40,9 @@ public class DateArray extends SubArrayObject<LocalDate> {
 	}
 
 	public Period getPeriod() {
-		var dateA = array[arrayRange.startIndex];
-		var dateB = array[arrayRange.stopIndexPlusOne];
-		return Period.between(dateA, dateB);
+		var dateStart       = array[arrayRange.startIndex];
+		var dateStopPlusOne = array[arrayRange.stopIndexPlusOne];
+		return Period.between(dateStart, dateStopPlusOne);
 	}
 
 }
