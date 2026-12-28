@@ -12,9 +12,8 @@ public final class ArrayRange implements Iterable<Integer> {
 	public final int startIndex;
 	public final int stopIndexPlusOne;
 	public final int length;
-	public final int duration;
 
-	public ArrayRange(int startIndex, int stopIndexPlusOne, int duration) {
+	public ArrayRange(int startIndex, int stopIndexPlusOne) {
 		// sanity check
 		if (startIndex < 0 || stopIndexPlusOne < 0 || stopIndexPlusOne < startIndex) {
 			logger.error("Unexpected value");
@@ -26,10 +25,6 @@ public final class ArrayRange implements Iterable<Integer> {
 		this.startIndex       = startIndex;
 		this.stopIndexPlusOne = stopIndexPlusOne;
 		this.length           = stopIndexPlusOne - startIndex;
-		this.duration         = duration;
-	}
-	public ArrayRange(int startIndex, int stopIndexPlusOne) {
-		this(startIndex, stopIndexPlusOne, -1);
 	}
 	public ArrayRange(double[] array) {
 		Objects.nonNull(array);

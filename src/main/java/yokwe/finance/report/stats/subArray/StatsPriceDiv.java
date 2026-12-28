@@ -2,7 +2,6 @@ package yokwe.finance.report.stats.subArray;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.Period;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -60,10 +59,6 @@ public class StatsPriceDiv {
 
 	public ArrayRange arrayRange(Range range) {
 		return dateRange.getArrayRange(range);
-	}
-
-	public Period period() {
-		return dateRange.period;
 	}
 
 	//

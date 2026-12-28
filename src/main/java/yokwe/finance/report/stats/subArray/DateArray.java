@@ -1,7 +1,6 @@
 package yokwe.finance.report.stats.subArray;
 
 import java.time.LocalDate;
-import java.time.Period;
 
 public class DateArray extends SubArrayObject<LocalDate> {
 //	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
@@ -26,23 +25,23 @@ public class DateArray extends SubArrayObject<LocalDate> {
 
 	@Override
 	public String toString() {
-		if (arrayRange.duration != -1) {
-			var year  = arrayRange.duration / 12;
-			var month = arrayRange.duration % 12;
-			return "{%d.%02d# %s}".formatted(year, month, super.toString());
-		} else {
-			var period = getPeriod();
-			var totalMonth = period.toTotalMonths();
-			var year  = totalMonth / 12;
-			var month = totalMonth % 12;
-			return "{%d.%02d* %s}".formatted(year, month, super.toString());
-		}
-	}
+		var n = DateRange.toMonth(arrayRange.length);
+		var y  = n / 12;
+		var m = (n % 12) + 1;
+		return "{%d.%02d %s}".formatted(y, m, super.toString());
 
-	public Period getPeriod() {
-		var dateStart       = array[arrayRange.startIndex];
-		var dateStopPlusOne = array[arrayRange.stopIndexPlusOne];
-		return Period.between(dateStart, dateStopPlusOne);
+//
+//		if (arrayRange.duration != -1) {
+//			var year  = arrayRange.duration / 12;
+//			var month = arrayRange.duration % 12;
+//			return "{%d.%02d# %s}".formatted(year, month, super.toString());
+//		} else {
+//			var period = getPeriod();
+//			var totalMonth = period.toTotalMonths();
+//			var year  = totalMonth / 12;
+//			var month = totalMonth % 12;
+//			return "{%d.%02d* %s}".formatted(year, month, super.toString());
+//		}
 	}
 
 }

@@ -136,8 +136,7 @@ public class UpdateReport extends UpdateBase {
 
 			var stats = new StatsETF(stockCode, stockPriceList, stockDivList, fundPriceList, fundDivList);
 			if (!stats.contains(range)) {
-				logger.warn("not contains  {}  {}  {}  {}  {}", stockCode, range, stats.fundPeriod(), stats.stockPeriod(), name);
-				continue;
+				logger.warn("not contains  {}  {}  {}", stockCode, stats.statsFund.dateRange().toString(), name);
 			}
 
 			{

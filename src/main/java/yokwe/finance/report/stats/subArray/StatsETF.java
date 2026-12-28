@@ -53,18 +53,6 @@ public class StatsETF {
 	}
 
 
-	//
-	// return data period as month
-	//
-	public int fundPeriod() {
-		return (int)statsFund.period().toTotalMonths();
-	}
-	public int stockPeriod() {
-		return (int)statsStock.period().toTotalMonths();
-	}
-
-
-	//
 	// dateRange
 	//
 	public DateArray dateArray(Range range) {

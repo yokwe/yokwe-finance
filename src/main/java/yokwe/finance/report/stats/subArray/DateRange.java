@@ -1,7 +1,6 @@
 package yokwe.finance.report.stats.subArray;
 
 import java.time.LocalDate;
-import java.time.Period;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Objects;
@@ -11,14 +10,32 @@ import yokwe.util.UnexpectedException;
 public final class DateRange {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
-	public static final int   WEEK_PER_YEAR  = 52;  // 52 week (364 day) for 1 year
-	public static final int   MONTH_PER_YEAR = 12;  // 12 month for 1 year
-	public static final float WEEK_PER_MONTH = (float)WEEK_PER_YEAR / (float)MONTH_PER_YEAR;
+
+	public static final int MONTH_PER_YEAR   = 12;  // 12 month for 1 year
+	public static final int WEEK_PER_YEAR    = 52;  // 52 week for 1 year
+	public static final int WEEK_PER_3_MONTH = 13;
+
+	private static final int[]  TO_WEEK = {
+		0,   // 0 month
+		4,   // 1 month
+		9,   // 2 month
+	};
 
 	public static final int toWeek(int nMonth) {
-		int year  = nMonth / 12;
-		int month = nMonth % 12;
-		return (year * WEEK_PER_YEAR) + Math.round(month * WEEK_PER_MONTH);
+		int a = nMonth / 3;
+		int b = nMonth % 3;
+		return WEEK_PER_3_MONTH * a + TO_WEEK[b];
+	}
+
+	private static final int[] TO_MONTH = {
+		0, 0, 0, 0,     // 4  0 month
+		1, 1, 1, 1, 1,  // 5  1 month
+		2, 2, 2, 2,     // 4  2 month
+	};
+	public static final int toMonth(int nWeek) {
+		int a = nWeek / WEEK_PER_3_MONTH;
+		int b = nWeek % WEEK_PER_3_MONTH;
+		return a * 3 + TO_MONTH[b];
 	}
 
 	public final int        arrayLength;
@@ -28,7 +45,6 @@ public final class DateRange {
 	public final DateArray  dateArray;
 	public final LocalDate  firstDate;
 	public final LocalDate  lastPlusOneDate;
-	public final Period     period; // whole
 
 
 	public DateRange(LocalDate[] dateArray) {
@@ -74,21 +90,29 @@ public final class DateRange {
 		this.dateArray       = new DateArray(dateArray, arrayRange);
 		this.firstDate       = this.dateArray.getStart();
 		this.lastPlusOneDate = this.dateArray.getStopPlusOne();
-		this.period          = this.dateArray.getPeriod();
 	}
 
 
 	@Override
 	public String toString() {
-		return dateArray.toString();
+		var n = toMonth();
+		var y = n / 12;
+		var m = n % 12;
+
+		return "{%d.%02d [%s .. %s)}".formatted(y, m, firstDate, lastPlusOneDate);
 	}
 
 	public boolean isEmpty() {
 		return arrayRange.isEmpty();
 	}
 
+	public int toMonth() {
+		return DateRange.toMonth(indexArray.length);
+	}
+	public int toWeek() {
+		return indexArray.length;
+	}
 
-	// NOTE unit of duration and offset is month
 	public boolean contains(Range range) {
 		int nWeek   = toWeek(range.duration);
 		int nOffset = toWeek(range.offset);
@@ -96,7 +120,7 @@ public final class DateRange {
 		var startPos = nOffset;
 		var stopPos  = nOffset + nWeek;
 
-		return 0 <= startPos && stopPos < indexArray.length && startPos <= stopPos;
+		return 0 <= startPos && stopPos <= indexArray.length && startPos <= stopPos;
 	}
 
 	public ArrayRange getArrayRange(Range range) {
@@ -118,7 +142,7 @@ public final class DateRange {
 		// check against arrayLength
 		Objects.checkFromToIndex(startIndex, stopIndexPlusOne, arrayLength);
 
-		return new ArrayRange(startIndex, stopIndexPlusOne, range.duration);
+		return new ArrayRange(startIndex, stopIndexPlusOne);
 	}
 	public ArrayRange getRange() {
 		return arrayRange;
