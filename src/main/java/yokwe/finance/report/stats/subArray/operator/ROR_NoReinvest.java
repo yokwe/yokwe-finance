@@ -1,9 +1,9 @@
 package yokwe.finance.report.stats.subArray.operator;
 
-import yokwe.finance.report.stats.subArray.Operators.ReduceOperator2;
+import yokwe.finance.report.stats.subArray.Operators.MapOperator2;
 import yokwe.util.UnexpectedException;
 
-public final class ROR_NoReinvest implements ReduceOperator2 {
+public final class ROR_NoReinvest implements MapOperator2 {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 	// https://www.nikkei.com/help/contents/markets/fund/
@@ -17,7 +17,7 @@ public final class ROR_NoReinvest implements ReduceOperator2 {
 	private double value    = Double.NaN;
 
 	@Override
-	public void accept(double price, double div) {
+	public double applyAsDouble(double price, double div) {
 		// sanity check
 		if (Double.isInfinite(price)) {
 			logger.error("price is infinite");
@@ -33,10 +33,7 @@ public final class ROR_NoReinvest implements ReduceOperator2 {
 		// update for later use
 		totalDiv += div;
 		value = price + totalDiv;
-	}
 
-	@Override
-	public double getAsDouble() {
 		return value;
 	}
 }
