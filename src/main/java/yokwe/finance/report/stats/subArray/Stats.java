@@ -1,5 +1,6 @@
 package yokwe.finance.report.stats.subArray;
 
+import yokwe.finance.report.stats.subArray.operator.CompoundReturn;
 import yokwe.finance.report.stats.subArray.operator.Correlation;
 import yokwe.finance.report.stats.subArray.operator.Count;
 import yokwe.finance.report.stats.subArray.operator.Covariance;
@@ -53,11 +54,6 @@ public final class Stats {
 		return operator;
 	}
 
-	public static double[] logReturn(SubArray array) {
-		var operator = new LogReturn();
-		return array.map(operator);
-	}
-
 	public static double mean(SubArray array) {
 		var operator = new Mean();
 		return array.reduce(operator);
@@ -87,17 +83,36 @@ public final class Stats {
 		return operator;
 	}
 
-	public static double[] simpleReturn(SubArray array) {
-		var operator = new SimpleReturn();
-		return array.map(operator);
-	}
-
 	public static double[] sma(SubArray array, SMA operator) {
 		return array.map(operator);
 	}
 
 	public static double sum(SubArray array) {
 		var operator = new Sum();
+		return array.reduce(operator);
+	}
+
+	// Compound Annual Growth Rate
+	public static double cagr(double beginningValue, double endingValue, int nMonth) {
+		var a = endingValue / beginningValue;
+		var b = 12 / (double)nMonth;
+		var c = Math.pow(a, b);
+		return c - 1.0;
+	}
+
+	//
+	// XXXReturn
+	//
+	public static double simpleReturn(SubArray array) {
+		var operator = new SimpleReturn();
+		return array.reduce(operator);
+	}
+	public static double compoundReturn (SubArray array) {
+		var operator = new CompoundReturn();
+		return array.reduce(operator);
+	}
+	public static double logReturn(SubArray array) {
+		var operator = new LogReturn();
 		return array.reduce(operator);
 	}
 
