@@ -1,6 +1,6 @@
 package yokwe.finance.report.stats.subArray;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -31,8 +31,8 @@ public class StatsFund extends StatsPriceDiv {
 			throw new UnexpectedException("Unexpeced isinCode");
 		}
 
-		var fundPriceList = fundPriceList_.stream().collect(Collectors.toList());
-		var fundDivList   = fundDivList_.stream().collect(Collectors.toList());
+		var fundPriceList = new ArrayList<>(fundPriceList_);
+		var fundDivList   = new ArrayList<>(fundDivList_);
 
 		// apply scale if necessary
 		final int scale = SCALE_MAP.containsKey(isinCode) ? SCALE_MAP.get(isinCode) : 0;
@@ -44,9 +44,6 @@ public class StatsFund extends StatsPriceDiv {
 				e.value = e.value.movePointLeft(scale);
 			}
 		}
-
-		// add dummy data for stopIndexPlusOne
-		fundPriceList.add(new FundPrice(fundPriceList.getLast().date.plusDays(1), BigDecimal.ONE.negate(), BigDecimal.ONE.negate()));
 
 		var priceList = fundPriceList.stream().map(o -> new DailyValue(o.date, o.price)).toList();
 		super(isinCode, priceList, fundDivList);

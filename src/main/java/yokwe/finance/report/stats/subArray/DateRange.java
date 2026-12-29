@@ -63,7 +63,7 @@ public final class DateRange {
 			var list = new ArrayList<Integer>((dateArray.length / 5) + 1);
 			for(int i = 1; i < dateArray.length; i++) {
 				var date = dateArray[i];
-				int days = (int)ChronoUnit.DAYS.between(date, lastDate) + 6;
+				int days = (int)ChronoUnit.DAYS.between(date, lastDate) + 5;  // 5 to make yesterday as last entry of index
 				var weekNumber = days / 7;
 
 				if (lastWeekNumber != weekNumber) {
@@ -79,10 +79,10 @@ public final class DateRange {
 			indexArray = list.stream().mapToInt(o -> o).toArray();
 			arrayRange = new ArrayRange(indexArray[0], indexArray[indexArray.length - 1]);
 
-//			for(int i = 20; i < 28; i++) {
+//			for(int i = 0; i < 5; i++) {
 //				logger.info("indexArray  {}  {}  {}", i, indexArray[i], dateArray[indexArray[i]]);
 //			}
-//			for(int i = indexArray.length - 3; i < indexArray.length; i++) {
+//			for(int i = indexArray.length - 5; i < indexArray.length; i++) {
 //				logger.info("indexArray  {}  {}  {}", i, indexArray[i], dateArray[indexArray[i]]);
 //			}
 		}

@@ -125,24 +125,6 @@ public class StatsPriceDiv {
 	}
 
 
-	//
-	// ror_noReinvest
-	//
-	public double ror_noReinvest(Range range) {
-		var arrayRange = arrayRange(range);
-		return Stats.ror_noReinvest(priceArray.subArray(arrayRange), divArray.subArray(arrayRange));
-	}
-
-
-	//
-	// ror_reinvest
-	//
-	public double ror_reinvest(Range range) {
-		var arrayRange = arrayRange(range);
-		return Stats.ror_reinvest(priceArray.subArray(arrayRange), divArray.subArray(arrayRange));
-	}
-
-
 
 	public static void main(String[] args) {
 		logger.info("START");

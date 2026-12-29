@@ -1,8 +1,7 @@
 package yokwe.finance.report.stats.subArray;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import yokwe.finance.data.type.DailyValue;
 import yokwe.finance.data.type.StockPrice;
@@ -25,10 +24,7 @@ public class StatsStock extends StatsPriceDiv {
 			throw new UnexpectedException("Unexpeced stockCode");
 		}
 
-		var stockPriceList = stockPriceList_.stream().collect(Collectors.toList());
-
-		// add dummy data for stopIndexPlusOne
-		stockPriceList.add(new StockPrice(stockPriceList.getLast().date.plusDays(1), BigDecimal.ONE.negate(), -1));
+		var stockPriceList = new ArrayList<>(stockPriceList_);
 
 		var priceList = stockPriceList.stream().map(o -> new DailyValue(o.date, o.price)).toList();
 		var volArray  = stockPriceList.stream().mapToDouble(o -> (double)o.volume).toArray();
