@@ -63,6 +63,11 @@ public final class Stats {
 		var operator = new ROR_NoReinvest();
 		return SubArray.reduce2(operator, priceArray, divArray);
 	}
+	public static double[] ror_noReinvestMap(SubArray priceArray, SubArray divArray) {
+		var operator = new ROR_NoReinvest();
+		return SubArray.map2(operator, priceArray, divArray);
+	}
+
 
 	public static double ror_reinvest(SubArray priceArray, SubArray divArray) {
 		var operator = new ROR_Reinvest();
