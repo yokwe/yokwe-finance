@@ -46,11 +46,6 @@ public final class SubArray implements Iterable<Double> {
 		this(array, new ArrayRange(array));
 	}
 
-	public SubArray subArray(int startIndex, int stopIndexPlusOne) {
-		var newRange = arrayRange.subRange(startIndex, stopIndexPlusOne);
-		return new SubArray(array, newRange);
-	}
-
 	public SubArray subArray(SubArray that) {
 		Objects.requireNonNull(that);
 
@@ -184,6 +179,23 @@ public final class SubArray implements Iterable<Double> {
 			operator.accept(left.array[i], right.array[i]);
 		}
 		return operator.getAsDouble();
+	}
+	public static double reduce2(MapOperator2 operator, SubArray left, SubArray right) {
+		Objects.requireNonNull(operator);
+		Objects.requireNonNull(left);
+		Objects.requireNonNull(right);
+		if (!left.arrayRange.equals(right.arrayRange)) {
+			logger.error("range not equals");
+			logger.error("  left   {}", left.arrayRange);
+			logger.error("  right  {}", right.arrayRange);
+			throw new UnexpectedException("range not equals");
+		}
+
+		double ret = Double.NaN;
+		for(var i: left.arrayRange) {
+			ret = operator.applyAsDouble(left.array[i], right.array[i]);
+		}
+		return ret;
 	}
 
 	public double[] map(MapOperator operator) {
