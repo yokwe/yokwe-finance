@@ -11,8 +11,8 @@ public final class DateRange {
 	private static final org.slf4j.Logger logger = yokwe.util.LoggerUtil.getLogger();
 
 
-	public static final int MONTH_PER_YEAR   = 12;  // 12 month for 1 year
-	public static final int WEEK_PER_YEAR    = 52;  // 52 week for 1 year
+	public static final int MONTH_PER_YEAR   = 12;  // 12 month per year
+	public static final int WEEK_PER_YEAR    = 52;  // 52 week  per year
 	public static final int WEEK_PER_3_MONTH = 13;
 
 	private static final int[]  TO_WEEK = {
@@ -61,7 +61,7 @@ public final class DateRange {
 			var lastWeekNumber = -1;
 
 			var list = new ArrayList<Integer>((dateArray.length / 5) + 1);
-			for(int i = 1; i < dateArray.length; i++) {
+			for(int i = 0; i < dateArray.length; i++) {
 				var date = dateArray[i];
 				int days = (int)ChronoUnit.DAYS.between(date, lastDate) + 5;  // 5 to make yesterday as last entry of index
 				var weekNumber = days / 7;
@@ -114,8 +114,8 @@ public final class DateRange {
 	}
 
 	public boolean contains(Range range) {
-		int nWeek   = toWeek(range.duration);
-		int nOffset = toWeek(range.offset);
+		int nWeek   = toWeek(range.duration());
+		int nOffset = toWeek(range.offset());
 
 		var startPos = nOffset;
 		var stopPos  = nOffset + nWeek;
@@ -124,8 +124,8 @@ public final class DateRange {
 	}
 
 	public ArrayRange getArrayRange(Range range) {
-		int nWeek   = toWeek(range.duration);
-		int nOffset = toWeek(range.offset);
+		int nWeek   = toWeek(range.duration());
+		int nOffset = toWeek(range.offset());
 
 		if (!contains(range)) {
 			logger.error("out of range");
