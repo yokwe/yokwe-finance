@@ -69,22 +69,31 @@ public class StatsPriceDiv {
 		var y = n / 12;
 		var m = n % 12;
 
-//		return "{%d.%02d [%s .. %s]}".formatted(y, m, dateList.getFirst(), dateList.getLast());
-		return "{%d.%02d [%s .. %s)}".formatted(y, m, dateList.get(weekList.getFirst()), dateList.get(weekList.getLast()));
+		if (week() == 0) {
+			return "{%d.%02d []}".formatted(y, m);
+		} else {
+//			return "{%d.%02d [%s .. %s]}".formatted(y, m, dateList.getFirst(), dateList.getLast());
+			return "{%d.%02d [%s .. %s)}".formatted(y, m, dateList.get(weekList.getFirst()), dateList.get(weekList.getLast()));
+		}
 	}
 
 
 	public boolean contains(Range range) {
-		var weekIndexRange = toWeekIndexRange(range);
-		return weekIndexRange.toIndex() <= weekList.size();
+		int nWeek   = toWeek(range.duration());
+		int nOffset = toWeek(range.offset());
+
+		var fromIndex = week() - 1 - nOffset - nWeek;
+		var toIndex   = week() - 1 - nOffset;
+
+		return 0 <= fromIndex && toIndex <= week();
 	}
 
 	public IndexRange toWeekIndexRange(Range range) {
 		int nWeek   = toWeek(range.duration());
 		int nOffset = toWeek(range.offset());
 
-		var fromIndex = weekList.size() - 1 - nOffset - nWeek;
-		var toIndex   = weekList.size() - 1 - nOffset;
+		var fromIndex = week() - 1 - nOffset - nWeek;
+		var toIndex   = week() - 1 - nOffset;
 
 		return new IndexRange(fromIndex, toIndex);
 	}
@@ -93,6 +102,7 @@ public class StatsPriceDiv {
 		// sanity check
 		if (weekList.size() < weekIndexRange.toIndex()) {
 			logger.error("Unexpected value");
+			logger.error("  {}", code);
 			logger.error("  {}", weekIndexRange);
 			logger.error("  {}", weekList.size());
 			throw new UnexpectedException("Unexpected value");
@@ -112,12 +122,12 @@ public class StatsPriceDiv {
 	}
 
 	public List<DailyValue> divList(Range range) {
-		var dateList = dateList(range);
+		var dateList = contains(range) ? dateList(range) : this.dateList;
 		return divList.stream().filter(o -> !o.date.isBefore(dateList.getFirst()) && o.date.isBefore(dateList.getLast())).toList();
 	}
-	public double divValue(Range range) {
+	public BigDecimal divValue(Range range) {
 		var list = divList(range);
-		return list.stream().map(o -> o.value).reduce(BigDecimal.ZERO, BigDecimal::add).doubleValue();
+		return list.stream().map(o -> o.value).reduce(BigDecimal.ZERO, BigDecimal::add);
 	}
 	public int divCount(Range range) {
 		var list = divList(range);
@@ -135,7 +145,7 @@ public class StatsPriceDiv {
 			var lastDate = dateList.getLast();
 			int lastWeekNumber = -1;
 
-			logger.info("lastDate  {}", lastDate);
+//			logger.info("lastDate  {}", lastDate);
 
 			for(int i = 1; i < dateListSize; i++) {
 				var date = dateList.get(i);
@@ -152,7 +162,7 @@ public class StatsPriceDiv {
 				}
 			}
 		}
-		if (true) {
+		if (false) {
 			var listSize = list.size();
 			var delta    = Math.min(3, listSize);
 			logger.info("listSize  {}", listSize);

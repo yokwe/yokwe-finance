@@ -16,8 +16,8 @@ import yokwe.finance.data.analysis.StorageAnalysis;
 import yokwe.finance.data.jpx.StorageJPX;
 import yokwe.finance.data.moneybu.StorageMoneybu;
 import yokwe.finance.fund.jp.StorageFundJP;
-import yokwe.finance.report.stats.subArray.Range;
-import yokwe.finance.report.stats.subArray.StatsETF;
+import yokwe.finance.report.stats.list.Range;
+import yokwe.finance.report.stats.list.StatsETF;
 import yokwe.finance.stock.jp.StorageStockJP;
 import yokwe.util.FileUtil;
 import yokwe.util.Makefile;
@@ -62,6 +62,7 @@ public class UpdateReport extends UpdateBase {
 		var stockInfoMap   = StorageStockJP.StockInfoJP.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
 		var fundInfoMap    = StorageFundJP.FundInfo.getList().stream().filter(o -> !o.stockCode.isEmpty()).collect(Collectors.toMap(o -> o.isinCode, Function.identity()));
 		var moneybuMap     = StorageMoneybu.StockInfoMoneybu.getList().stream().collect(Collectors.toMap(o -> o.stockCode, Function.identity()));
+		var scaleMap       = StorageStockJP.FundFactor.getList().stream().collect(Collectors.toMap(o -> o.stockCode, o -> o.factor.scale()));
 
 		logger.info("taxAdjust    {}", taxAdjustedSet.size());
 		logger.info("stockInfo    {}", stockInfoMap.size());
@@ -95,11 +96,21 @@ public class UpdateReport extends UpdateBase {
 //				logger.info("{} / {}  {}", count, fundInfoList.size(), isinCode);
 			}
 
-
 			var stockPriceList = StorageStockJP.StockPrice.getList(stockCode);
 			var stockDivList   = StorageStockJP.StockDiv.getList(stockCode);
 			var fundPriceList  = StorageFundJP.FundPrice.getList(isinCode);
 			var fundDivList    = StorageFundJP.FundDiv.getList(isinCode);
+
+			// apply scale if necessary
+			final int scale = scaleMap.containsKey(stockCode) ? scaleMap.get(stockCode) : 0;
+			if (scale != 0) {
+				for(var e: fundPriceList) {
+					e.price = e.price.movePointLeft(scale);
+				}
+				for(var e: fundDivList) {
+					e.value = e.value.movePointLeft(scale);
+				}
+			}
 
 //			if (stockPriceList.size() < 14) {
 //				logger.warn("stockPriceList is too small  {}", stockPriceList.size());
@@ -135,8 +146,8 @@ public class UpdateReport extends UpdateBase {
 
 
 			var stats = new StatsETF(stockCode, stockPriceList, stockDivList, fundPriceList, fundDivList);
-			if (!stats.contains(range)) {
-				logger.warn("not contains  {}  {}  {}", stockCode, stats.statsFund.dateRange().toString(), name);
+			if (!stats.containsFund(range)) {
+				logger.warn("not contains  {}  {}  {}", stockCode, stats.statsFund, name);
 			}
 
 			{

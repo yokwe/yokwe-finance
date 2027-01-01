@@ -1,5 +1,6 @@
 package yokwe.finance.report.stats.list;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import yokwe.finance.data.type.DailyValue;
@@ -40,6 +41,16 @@ public class StatsETF {
 	}
 
 	//
+	// contain
+	//
+	public boolean containsStock(Range range) {
+		return statsStock.contains(range);
+	}
+	public boolean containsFund(Range range) {
+		return statsFund.contains(range);
+	}
+
+	//
 	// price
 	//
 	public DoubleList stockPriceList(Range range) {
@@ -55,7 +66,7 @@ public class StatsETF {
 	public int divCount(Range range) {
 		return statsFund.divCount(range);
 	}
-	public double divValue(Range range) {
+	public BigDecimal divValue(Range range) {
 		return statsFund.divValue(range);
 	}
 
