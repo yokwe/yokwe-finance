@@ -95,5 +95,8 @@ public final class IntList implements Iterable<Integer> {
 		var offset = this.fromIndex;
 		return new IntList(array, offset + fromIndex, offset + toIndex);
 	}
+	public IntList subList(IndexRange indexRange) {
+		return subList(indexRange.fromIndex(), indexRange.toIndex());
+	}
 
 }

@@ -43,18 +43,19 @@ public class StatsPriceDiv {
 	}
 
 
-
+	public final String         code;
 	public final DateList       dateList;
 	public final DoubleList     priceList;
 	public final IntList        weekList;
 	public final DailyValueList divList;
 
 
-	public StatsPriceDiv(List<DailyValue> priceList_, List<DailyValue> divList_) {
+	public StatsPriceDiv(String code, List<DailyValue> priceList_, List<DailyValue> divList_) {
 		var list = new ArrayList<>(priceList_);
 		// add dummy data for toDate
 		list.add(new DailyValue(list.getLast().date.plusDays(1), BigDecimal.ONE.negate()));
 
+		this.code      = code;
 		this.dateList  = new DateList(list.stream().map(o -> o.date).collect(Collectors.toList()));
 		this.priceList = new DoubleList(list.stream().map(o -> Double.valueOf(o.value.doubleValue())).collect(Collectors.toList()));
 
@@ -103,11 +104,11 @@ public class StatsPriceDiv {
 
 	public DateList dateList(Range range) {
 		var indexRange = toDateIndexRange(range);
-		return dateList.subList(indexRange.fromIndex(), indexRange.toIndex());
+		return dateList.subList(indexRange);
 	}
 	public DoubleList priceList(Range range) {
 		var indexRange = toDateIndexRange(range);
-		return priceList.subList(indexRange.fromIndex(), indexRange.toIndex());
+		return priceList.subList(indexRange);
 	}
 
 	public List<DailyValue> divList(Range range) {
@@ -204,7 +205,7 @@ public class StatsPriceDiv {
 //		priceList_.removeIf(o -> o.date.isAfter(LocalDate.of(2026, 12, 17)));
 
 
-		var stats = new StatsPriceDiv(priceList_, divList_);
+		var stats = new StatsPriceDiv(stockCode, priceList_, divList_);
 		logger.info("stats  {}", stats);
 		logger.info("dateList   {}  {}  {}", stats.dateList.size(), stats.dateList.getFirst(), stats.dateList.getLast());
 		logger.info("weekList   {}  {}  {}", stats.weekList.size(), stats.weekList.getFirst(), stats.weekList.getLast());

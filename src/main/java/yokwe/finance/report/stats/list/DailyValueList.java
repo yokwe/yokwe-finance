@@ -20,5 +20,7 @@ public class DailyValueList extends ObjectList<DailyValue> {
 		var offset = this.fromIndex;
 		return new DailyValueList(array, offset + fromIndex, offset + toIndex);
 	}
-
+	public DailyValueList subList(IndexRange indexRange) {
+		return subList(indexRange.fromIndex(), indexRange.toIndex());
+	}
 }

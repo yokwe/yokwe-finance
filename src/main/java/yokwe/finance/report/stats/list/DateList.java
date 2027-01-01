@@ -20,4 +20,7 @@ public class DateList extends ObjectList<LocalDate> {
 		var offset = this.fromIndex;
 		return new DateList(array, offset + fromIndex, offset + toIndex);
 	}
+	public DateList subList(IndexRange indexRange) {
+		return subList(indexRange.fromIndex(), indexRange.toIndex());
+	}
 }

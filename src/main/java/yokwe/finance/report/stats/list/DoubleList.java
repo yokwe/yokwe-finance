@@ -94,6 +94,9 @@ public class DoubleList implements Iterable<Double> {
 		var offset = this.fromIndex;
 		return new DoubleList(array, offset + fromIndex, offset + toIndex);
 	}
+	public DoubleList subList(IndexRange indexRange) {
+		return subList(indexRange.fromIndex(), indexRange.toIndex());
+	}
 
 
 }
