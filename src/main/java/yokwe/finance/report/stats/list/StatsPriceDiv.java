@@ -66,8 +66,8 @@ public class StatsPriceDiv {
 	@Override
 	public String toString() {
 		var n = month();
-		var y = n / 12;
-		var m = n % 12;
+		var y = n / MONTH_PER_YEAR;
+		var m = n % MONTH_PER_YEAR;
 
 		if (week() == 0) {
 			return "{%d.%02d []}".formatted(y, m);
@@ -140,7 +140,7 @@ public class StatsPriceDiv {
 
 		final int dateListSize = dateList.size();
 		if (14 <= dateListSize) {
-			list.ensureCapacity(dateListSize / 5);
+			list.ensureCapacity(dateListSize / 5); // 5 days a week
 
 			var lastDate = dateList.getLast();
 			int lastWeekNumber = -1;
@@ -236,7 +236,6 @@ public class StatsPriceDiv {
 		logger.info("rsi        {}", String.format("%.2f", new RSI_Wilder(14).reduce(priceList)));
 		logger.info("rsi        {}", String.format("%.2f", new RSI_Wilder(7).reduce(priceList)));
 		logger.info("rsi        {}", String.format("%.2f", new RSI_Wilder(14).reduce(priceList)));
-
 
 	}
 
