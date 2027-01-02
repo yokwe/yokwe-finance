@@ -1,11 +1,13 @@
 package yokwe.finance.report.stats.list;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import yokwe.finance.data.type.DailyValue;
 import yokwe.finance.report.stats.list.operator.RSI_Wilder;
@@ -189,8 +191,21 @@ public class StatsPriceDiv {
 		return week() == 0;
 	}
 
-	public Iterator<Integer>  weekIterator() {
-		return weekList.iterator();
+
+	public IntStream weekStream(Range range) {
+		var indexRange = toWeekIndexRange(range);
+		return weekList.subList(indexRange).stream();
+	}
+	public Iterator<Integer>  weekIterator(Range range) {
+		return weekStream(range).iterator();
+	}
+	public DateList dateWeekList(Range range) {
+		var array = weekStream(range).mapToObj(o -> dateList.get(o)).toArray(LocalDate[]::new);
+		return new DateList(array);
+	}
+	public DoubleList priceWeekList(Range range) {
+		var array = weekStream(range).mapToDouble(o -> priceList.get(o)).toArray();
+		return new DoubleList(array);
 	}
 
 

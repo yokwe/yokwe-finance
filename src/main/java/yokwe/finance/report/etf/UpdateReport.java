@@ -91,9 +91,9 @@ public class UpdateReport extends UpdateBase {
 			var name      = fundInfo.name;
 
 			if ((++count % 50) == 1) {
-				logger.info("{} / {}  {}", count, fundInfoList.size(), isinCode);
+				logger.info("{} / {}  {}", count, fundInfoList.size(), stockCode);
 			} else {
-//				logger.info("{} / {}  {}", count, fundInfoList.size(), isinCode);
+//				logger.info("{} / {}  {}", count, fundInfoList.size(), stockCode);
 			}
 
 			var stockPriceList = StorageStockJP.StockPrice.getList(stockCode);
@@ -146,8 +146,8 @@ public class UpdateReport extends UpdateBase {
 
 
 			var stats = new StatsETF(stockCode, stockPriceList, stockDivList, fundPriceList, fundDivList);
-			if (!stats.containsFund(range)) {
-				logger.warn("not contains  {}  {}  {}", stockCode, stats.statsFund, name);
+			if (!stats.fund.contains(range)) {
+				logger.warn("not contains  {}  {}  {}", stockCode, stats.fund, name);
 			}
 
 			{
@@ -180,8 +180,8 @@ public class UpdateReport extends UpdateBase {
 			form.inav      = moneybu.inav ? "1" : "0";
 
 			var divFreq    = fundInfo.divFreq;
-			var divCount   = stats.divCount(range);
-			var divValue   = stats.divValue(range);
+			var divCount   = stats.fund.divCount(range);
+			var divValue   = stats.fund.divValue(range);
 
 			form.divc      = divFreq;
 			form.divList   = divCount;
